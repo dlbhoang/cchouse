@@ -1,0 +1,355 @@
+.onboarding-page {
+  display: grid;
+  min-height: var(--app-vh100);
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #b8b8b8;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.onboarding-shell {
+  display: grid;
+  grid-template-columns: 418px 560px;
+  gap: 72px;
+  width: min(1152px, 100%);
+  min-height: min(976px, calc(var(--app-vh100) - 48px));
+  padding: 24px 72px 24px 30px;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.onboarding-steps {
+  padding: 24px;
+  background: #f1f1f1;
+  border-radius: 16px;
+}
+
+.onboarding-logo {
+  display: block;
+  width: 238px;
+  height: 80px;
+  margin-bottom: 82px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.onboarding-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 102px;
+  color: #363636;
+}
+
+.onboarding-step:not(:last-child)::after {
+  position: absolute;
+  top: 44px;
+  bottom: 0;
+  left: 21px;
+  width: 1px;
+  background: #d7d7d7;
+  content: "";
+}
+
+.onboarding-step-icon {
+  z-index: 1;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: #555;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.onboarding-step.is-current .onboarding-step-icon,
+.onboarding-step.is-complete .onboarding-step-icon {
+  color: #fff;
+  background: #0588f0;
+}
+
+.onboarding-step strong {
+  display: block;
+  padding-top: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 24px;
+}
+
+.onboarding-step p {
+  margin: 4px 0 0;
+  color: #898989;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.onboarding-content {
+  width: 560px;
+  align-self: stretch;
+  justify-self: start;
+  padding: 59px 0;
+  box-sizing: border-box;
+}
+
+.onboarding-content h1 {
+  margin: 0;
+  color: #303030;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 36px;
+}
+
+.onboarding-subtitle {
+  margin: 10px 0 0;
+  color: #9a9a9a;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.onboarding-form .ant-form-item {
+  margin-bottom: 18px;
+}
+
+.onboarding-form .ant-form-item-label > label,
+.onboarding-password-fields > label {
+  color: #777;
+  font-size: 12px;
+}
+
+.onboarding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.onboarding-grid .ant-picker {
+  width: 100%;
+}
+
+.onboarding-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.onboarding-actions .ant-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #0588f0;
+  border-color: #0588f0;
+}
+
+.onboarding-upload-label,
+.onboarding-password-fields > label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.onboarding-upload-label span,
+.onboarding-password-fields > label span {
+  color: #ef4444;
+}
+
+.onboarding-upload-tiles {
+  display: flex;
+  gap: 86px;
+  margin-top: 40px;
+}
+
+.onboarding-upload-tiles .ant-upload-wrapper .ant-upload.ant-upload-select,
+.onboarding-upload-tiles .ant-upload-wrapper .ant-upload-list-item-container {
+  width: 96px;
+  height: 96px;
+  margin: 0;
+}
+
+.onboarding-upload-tiles .ant-upload-wrapper .ant-upload.ant-upload-select {
+  border: 0;
+  border-radius: 10px;
+  background: #f5f5f5;
+}
+
+.onboarding-upload-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #8a8a8a;
+  font-size: 12px;
+}
+
+.onboarding-upload-card {
+  margin-top: 24px;
+}
+
+/* .ant-upload-wrapper outranks antd's height: 100%, which pushes the box over the next row. */
+.onboarding-upload-card .ant-upload-wrapper .ant-upload-drag {
+  height: auto;
+  min-height: 166px;
+  border: 1px solid #ededed;
+  border-radius: 10px;
+  background: #f5f5f5;
+}
+
+.onboarding-upload-card .ant-upload-wrapper .ant-upload-drag .ant-upload-btn {
+  display: flex;
+  min-height: 164px;
+  align-items: center;
+  justify-content: center;
+}
+
+.onboarding-upload-card .ant-upload-drag-container {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #666;
+  font-size: 12px;
+}
+
+.onboarding-upload-button {
+  padding: 6px 16px;
+  color: #0588f0;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #0588f0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.onboarding-actions-split {
+  justify-content: space-between;
+}
+
+/* Xanh nhạt như bản vẽ, thay cho màu xám mặc định của antd. */
+.onboarding-actions .ant-btn.ant-btn-primary:disabled {
+  color: #fff;
+  border-color: #96c9f8;
+  background: #96c9f8;
+}
+
+.onboarding-password-fields > label {
+  margin: 18px 0 8px;
+}
+
+.onboarding-password-rules {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 22px;
+  padding-left: 18px;
+  color: #929292;
+  font-size: 11px;
+}
+
+.onboarding-password-rules .is-valid {
+  color: #15803d;
+}
+
+.onboarding-error {
+  margin-bottom: 18px;
+}
+
+.onboarding-success {
+  padding-top: 140px;
+  text-align: center;
+}
+
+.onboarding-success-icon {
+  display: inline-grid;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  place-items: center;
+  color: #fff;
+  background: #22c55e;
+  border-radius: 50%;
+}
+
+.onboarding-success p {
+  margin: 8px 0 24px;
+  color: #777;
+}
+
+@media (max-width: 760px) {
+  .onboarding-page {
+    padding: 0;
+    background: #fff;
+  }
+
+  .onboarding-shell {
+    display: block;
+    min-height: var(--app-vh100);
+    padding: 12px;
+  }
+
+  .onboarding-steps {
+    display: flex;
+    gap: 12px;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .onboarding-logo {
+    display: none;
+  }
+
+  .onboarding-step {
+    grid-template-columns: 32px;
+    min-height: 32px;
+  }
+
+  .onboarding-step:not(:last-child)::after {
+    display: none;
+  }
+
+  .onboarding-step > div {
+    display: none;
+  }
+
+  .onboarding-content {
+    width: 100%;
+    padding: 28px 8px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1200px) {
+  .onboarding-shell {
+    grid-template-columns: minmax(270px, 0.75fr) minmax(0, 1fr);
+    gap: 32px;
+    padding: 24px;
+  }
+
+  .onboarding-content {
+    width: min(560px, 100%);
+  }
+}
+
+@media (max-width: 520px) {
+  .onboarding-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Nhãn nổi trên viền ô, theo bản vẽ. */
+.onboarding-form .ant-form-item-row { position: relative; }
+.onboarding-form .ant-form-item-label {
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  /* Trên các ô ghép của Space.Compact (antd đặt z-index tới 3). */
+  z-index: 4;
+  padding: 0 4px !important;
+  background: #fff;
+  line-height: 16px;
+}
+.onboarding-form .ant-form-item-label > label { height: 16px; font-size: 12px; }
+.onboarding-email-note { display: flex; align-items: center; gap: 6px; margin: -12px 0 24px; color: #dc3e42; font-size: 12px; }
+.onboarding-subtitle + .onboarding-form, .onboarding-content .onboarding-form { margin-top: 24px; }
+.onboarding-form .onboarding-grid > :nth-child(n + 5) { grid-column: 1 / -1; }
+.onboarding-form .ant-select.onboarding-email-domain { width: 140px; flex-shrink: 0; }

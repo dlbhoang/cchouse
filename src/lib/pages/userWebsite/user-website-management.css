@@ -1,0 +1,180 @@
+.user-website-management-page {
+  min-height: 100%;
+  padding: 18px;
+  background: #fbfbfd;
+  color: #0a0a0a;
+  font-family: Inter, sans-serif;
+}
+
+.user-website-management-page .ant-card {
+  border-color: #e5e5e5;
+  border-radius: 12px;
+}
+
+.user-website-filter-panel .ant-card-body {
+  padding: 18px 20px 10px;
+}
+
+.user-website-filter-panel .ant-form {
+  display: grid;
+  grid-template-columns: minmax(130px, .8fr) minmax(130px, 1fr) minmax(140px, 1fr) minmax(220px, 1.25fr) minmax(330px, 2fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.user-website-filter-panel .ant-form-item {
+  width: 100%;
+  margin: 0;
+}
+
+.user-website-filter-panel .ant-select {
+  width: 100%;
+}
+
+.user-website-filter-label {
+  color: #737373;
+  font-size: 12px;
+}
+
+.user-website-filter-label span {
+  color: #ef4444;
+}
+
+.user-website-date-filter > .user-website-filter-label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.user-website-date-filter [aria-expanded="false"] {
+  border: 1px solid #e5e5e5 !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-size: 14px !important;
+}
+
+.user-website-filter-panel .ant-form-item-hidden {
+  display: none;
+}
+
+.user-website-filter-panel [aria-expanded="true"] {
+  border-color: #0688f0 !important;
+}
+
+.user-website-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.user-website-results-heading {
+  margin-top: 24px;
+}
+
+.user-website-results-heading .ant-typography {
+  margin: 0;
+  color: #0a0a0a;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.user-website-type-tabs {
+  margin-bottom: -12px;
+}
+
+.user-website-type-tabs .ant-tabs-tab:hover,
+.user-website-type-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #0688f0;
+}
+
+.user-website-type-tabs .ant-tabs-ink-bar {
+  background: #0688f0;
+}
+
+.user-website-management-page .ant-segmented-item-selected {
+  color: #0688f0;
+  background: #eff6ff;
+}
+
+.user-website-management-page .ant-segmented-item:hover:not(.ant-segmented-item-selected) {
+  color: #0688f0;
+}
+
+.user-website-management-page .ant-table-wrapper .ant-table-thead > tr > th {
+  color: #0a0a0a;
+  background: #f5f5f5;
+  border-bottom-color: #e5e5e5;
+}
+
+.user-website-management-page .ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom-color: #ededed;
+  transition: background-color 140ms ease;
+}
+
+.user-website-management-page .ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: #f8fbff !important;
+}
+
+.user-website-management-page .ant-badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  color: #737373;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 999px;
+}
+
+.user-website-management-page .ant-badge-status-dot {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  background: transparent !important;
+  border: 1px solid #a3a3a3;
+  box-shadow: none !important;
+}
+
+.user-website-management-page .ant-badge-status-processing::before {
+  display: none;
+}
+
+.user-website-management-page .ant-badge-status-text {
+  margin-left: 0;
+}
+
+.user-website-management-page .ant-btn-primary {
+  background: #0688f0;
+  border-color: #0688f0;
+}
+
+@media (max-width: 720px) {
+  .user-website-management-page {
+    padding: 10px;
+  }
+
+  .user-website-filter-panel .ant-card-body {
+    padding: 12px;
+  }
+
+  .user-website-heading {
+    align-items: flex-start;
+  }
+
+  .user-website-filter-panel .ant-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1100px) {
+  .user-website-filter-panel .ant-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.user-website-heading .ant-segmented-item-label {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+}

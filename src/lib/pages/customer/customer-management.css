@@ -1,0 +1,187 @@
+.customer-management-page {
+  min-height: 100%;
+  padding: 18px;
+  background: #fbfbfd;
+  color: #0a0a0a;
+  font-family: Inter, sans-serif;
+}
+
+.customer-management-card {
+  border-color: #e5e5e5;
+  border-radius: 12px;
+}
+
+.customer-management-card .ant-card-body {
+  padding: 20px;
+}
+
+.customer-management-page .ant-tabs .ant-tabs-tab:hover,
+.customer-management-page .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #0688f0;
+}
+
+.customer-management-page .ant-tabs .ant-tabs-ink-bar {
+  background: #0688f0;
+}
+
+.customer-management-page .ant-table-wrapper .ant-table {
+  color: #0a0a0a;
+}
+
+.customer-management-page .ant-table-wrapper .ant-table-thead > tr > th {
+  color: #0a0a0a;
+  background: #f5f5f5;
+  border-bottom-color: #e5e5e5;
+}
+
+.customer-management-page .ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom-color: #ededed;
+  transition: background-color 140ms ease;
+}
+
+.customer-management-page .ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: #f8fbff !important;
+}
+
+.customer-management-page .ant-btn-primary {
+  background: #0688f0;
+  border-color: #0688f0;
+}
+
+.customer-management-page .customer-phone {
+  color: #0a0a0a;
+  text-decoration: none;
+}
+
+.customer-management-page .customer-phone:hover {
+  color: #0688f0;
+}
+
+.customer-create-modal .ant-modal-content {
+  overflow: hidden;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.customer-create-modal .ant-modal-header {
+  box-sizing: border-box;
+  height: 60px;
+  margin: 0;
+  padding: 16px 24px 14px;
+  background: #fbfbfd;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.customer-create-modal .ant-modal-title {
+  color: #0a0a0a;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.customer-create-modal .ant-modal-close {
+  top: 18px;
+  inset-inline-end: 24px;
+  width: 24px;
+  height: 24px;
+  color: #0a0a0a;
+}
+
+.customer-create-modal .ant-modal-body {
+  box-sizing: border-box;
+  max-height: calc(var(--app-vh100) - 220px);
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden; /* gutter của Row tràn 12px, tránh thanh cuộn ngang trên Windows */
+  padding: 24px;
+}
+
+/* Room for the first row's floating label, which sits 8px above its field. */
+.customer-create-modal .ant-modal-body > :first-child {
+  padding-top: 8px;
+}
+
+.customer-create-modal .ant-modal-body .ant-form-item {
+  position: relative;
+  margin-bottom: 0;
+}
+
+.customer-create-modal .ant-modal-body .ant-form-item-label {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  left: 10px;
+  padding: 0 4px;
+  background: #fff;
+  line-height: 16px;
+}
+
+.customer-create-modal .ant-modal-body .ant-form-item-label > label {
+  height: auto;
+  color: #737373;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.customer-create-modal .ant-modal-body .ant-form-item-control-input {
+  min-height: 40px;
+}
+
+.customer-create-modal .customer-demand-field {
+  margin-top: 8px;
+}
+
+.customer-create-modal .customer-access-field {
+  margin-top: 32px;
+}
+
+.customer-create-modal .ant-modal-body .ant-input,
+.customer-create-modal .ant-modal-body .ant-input-affix-wrapper,
+.customer-create-modal .ant-modal-body .ant-select-selector {
+  border-radius: 10px;
+}
+
+.customer-create-modal .ant-modal-footer {
+  box-sizing: border-box;
+  display: flex;
+  height: 72px;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 15px 24px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.customer-create-modal .ant-modal-footer .ant-btn {
+  height: 40px;
+  border-radius: 10px;
+  padding-inline: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.customer-create-modal .ant-modal-footer .ant-btn-primary {
+  background: #0688f0;
+  border-color: #0688f0;
+}
+
+@media (max-width: 720px) {
+  .customer-management-page {
+    padding: 10px;
+  }
+
+  .customer-management-card .ant-card-body {
+    padding: 12px;
+  }
+
+  .customer-create-modal .ant-modal-body {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: calc(var(--app-vh100) - 180px);
+  }
+}
+
+.customer-management-page [aria-label="Lịch sử ghi chú"] {
+  color: #0588f0;
+}

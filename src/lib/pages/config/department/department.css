@@ -1,0 +1,36 @@
+/* Figma: nhãn nổi trên viền ô, công tắc chỉ xem vẫn xanh đậm. */
+.department-status > span {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  z-index: 1;
+  padding: 0 4px;
+  background: #fff;
+  color: #737373;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.department-page .role-table .ant-switch.ant-switch-disabled {
+  opacity: 1;
+}
+
+.department-page .department-form .ant-form-item:not(.department-switch) {
+  position: relative;
+}
+
+.department-page .department-form .ant-form-item:not(.department-switch) .ant-form-item-label {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  z-index: 1;
+  padding: 0 4px;
+  background: #fff;
+  text-align: left;
+}
+
+.department-page .department-form .ant-form-item-label > label {
+  height: 16px;
+  color: #737373;
+  font-size: 12px;
+}

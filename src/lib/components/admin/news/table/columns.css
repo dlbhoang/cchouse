@@ -1,0 +1,275 @@
+/* columns.css
+ * Style cho các cell của bảng tin tức (News table), tách ra từ cấu trúc/thiết kế
+ * gốc trong index.jsx + index.css. Import file này vào columns.tsx.
+ */
+
+/* ---- Mã tin / Lượt xem: số nhỏ căn giữa ---- */
+.news-id-badge,
+.news-viewcount {
+  display: block;
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #0a0a0a;
+  text-align: left;
+}
+
+/* ---- Loại tin ---- */
+.news-type-text {
+  display: block;
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #0a0a0a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+/* ---- Hình ảnh ---- */
+.news-thumbnail, .news-thumb-placeholder {
+  width: 48px; max-width: 48px; height: 40px; border-radius: 6px;
+  object-fit: cover; display: block; margin: 0;
+}
+.news-thumbnail-button {
+  display: block;
+  width: 48px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.news-thumbnail-button:focus-visible { outline: 2px solid #0588f0; outline-offset: 2px; }
+.news-thumb-placeholder { background: #f5f5f5; }
+
+/* ---- Tiêu đề ---- */
+.news-title-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.news-title-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.news-title-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 220px;
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #0a0a0a;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-see-more {
+  flex-shrink: 0;
+  margin-left: 0;
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #0588f0 !important;
+  background: none !important;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.news-see-more:hover {
+  color: #0d74ce !important;
+  text-decoration: underline;
+}
+
+.news-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 4px 12px;
+  background: #0588f0 !important;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff !important;
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.news-view-btn:hover {
+  background: #0d74ce !important;
+  color: #ffffff !important;
+}
+
+/* ---- Nguồn/ Người đăng ---- */
+.news-source-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.news-source-line {
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #0a0a0a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Ngày ra tin / ngày duyệt ---- */
+.news-date-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.news-date {
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #0a0a0a;
+}
+
+.news-time {
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #a1a1aa;
+}
+
+/* ---- Trạng thái ----
+ * Dùng class theo trạng thái + !important để đảm bảo không bị style khác
+ * (theme mặc định của thư viện UI, CSS ngoài...) đè mất màu đúng thiết kế.
+ */
+.news-status-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 22px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.news-status-tag.news-status-pending {
+  background: #dbeafe !important; /* Chờ duyệt */
+  color: #3b82f6 !important;
+}
+.news-status-tag.news-status-approved {
+  background: #dcfce7 !important; /* Đã duyệt / Đang hiển thị */
+  color: #22c55e !important;
+}
+.news-status-tag.news-status-hidden {
+  background: #f4f4f5 !important; /* Đã ẩn */
+  color: #71717a !important;
+}
+.news-status-tag.news-status-rejected {
+  background: #fee2e2 !important; /* Từ chối / lỗi */
+  color: #ef4444 !important;
+}
+.news-status-tag.news-status-expired {
+  background: #f4f4f5 !important;
+  color: #71717a !important;
+}
+.news-status-tag.news-status-default {
+  background: #f4f4f5 !important;
+  color: #71717a !important;
+}
+
+/* ---- Người duyệt ---- */
+.news-approver-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.news-approver-name {
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #0a0a0a;
+}
+
+/* ---- Chức năng ---- */
+.news-action-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.news-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  color: #000000;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.news-action-btn:hover {
+  background: #ffffff;
+  border-color: #aeb4bf;
+}
+ 
+
+/* ---- Header ---- */
+.news-th-label {
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #a1a1aa;
+}
+.news-approver-empty {
+  color: #a1a1aa;
+  font-size: 14px;
+}
+.news-reject-reason {
+  font-family: Inter, var(--default-font-family, sans-serif);
+  font-size: 12px;
+  color: #ef4444;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

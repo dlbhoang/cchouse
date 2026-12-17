@@ -1,0 +1,550 @@
+/* Property detail overlay follows Figma node 2350-128765. */
+.property-detail-dialog-root .ant-modal-mask {
+  background: transparent !important;
+}
+
+.property-detail-dialog-modal {
+  max-width: calc(var(--app-vw100) - 32px);
+  padding-bottom: 0;
+}
+
+.property-detail-dialog-modal .ant-modal-content {
+  display: flex;
+  height: auto;
+  max-height: calc(var(--app-vh100) - 80px);
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.16);
+}
+
+.property-detail-dialog-modal .ant-modal-close {
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  color: #111827;
+}
+
+.property-detail-dialog-modal .ant-modal-close:hover {
+  background: #f3f4f6;
+}
+
+.property-detail-dialog-modal .ant-modal-body {
+  display: flex;
+  min-height: 0;
+  flex: 0 1 auto;
+  max-height: calc(var(--app-vh100) - 128px);
+  padding: 0;
+}
+
+.property-detail-dialog {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-height: inherit;
+  flex-direction: column;
+  color: #111827;
+  font-family: var(--Font-family-Text, Inter), sans-serif;
+}
+
+.property-detail-dialog-header {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 52px 0 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.property-detail-dialog-header h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.property-detail-dialog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 42px;
+  align-items: stretch;
+  justify-content: space-between;
+  row-gap: 0;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.property-detail-dialog-tabs {
+  display: flex;
+  flex: 1 1 500px;
+  min-width: 0;
+  align-items: stretch;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.property-detail-dialog-tabs button {
+  position: relative;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #667085;
+  font-family: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.property-detail-dialog-tabs button.is-active {
+  color: #111827;
+  font-weight: 600;
+}
+
+.property-detail-dialog-tabs button.is-active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #111827;
+  content: "";
+}
+
+.property-detail-dialog-audit {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: #9299a2;
+  font-size: 10px;
+  white-space: normal;
+}
+
+.property-detail-dialog-audit strong {
+  color: #737b86;
+  font-weight: 500;
+}
+
+.property-detail-dialog-summary {
+  display: grid;
+  grid-template-columns: minmax(84px, 0.7fr) minmax(0, 5fr);
+  gap: 16px;
+  padding: 14px 24px 12px;
+  border-bottom: 1px solid #f0f1f3;
+}
+
+.property-detail-dialog-summary > div,
+.property-detail-dialog-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.property-detail-dialog-summary span,
+.property-detail-dialog-field > span {
+  color: #8b929b;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.property-detail-dialog-summary strong,
+.property-detail-dialog-field strong {
+  overflow-wrap: anywhere;
+  color: #151a20;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.property-detail-dialog-scroll {
+  min-height: 0;
+  flex: 0 1 auto;
+  max-height: calc(var(--app-vh100) - 224px);
+  overflow: auto;
+  padding: 12px 24px 18px;
+  scrollbar-color: #b8bec7 transparent;
+  scrollbar-width: thin;
+}
+
+.property-detail-dialog-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.property-detail-dialog-section {
+  min-width: 0;
+}
+
+.property-detail-dialog-section h3 {
+  margin: 0 0 5px;
+  color: #183b72;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.property-detail-dialog-grid {
+  display: grid;
+  width: min(100%, 820px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 8px;
+  row-gap: 8px;
+}
+
+.property-detail-dialog-field strong {
+  font-weight: 500;
+}
+
+.property-detail-dialog-note,
+.property-detail-dialog-phone,
+.property-detail-dialog-history,
+.property-detail-dialog-media-content {
+  color: #303840;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.property-detail-dialog-media {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.property-detail-dialog-media-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.property-detail-dialog-media-heading button { border: 0; background: transparent; color: #078bf2; font-size: 12px; cursor: pointer; }
+.property-detail-dialog-media-list { display: flex; flex-wrap: wrap; gap: 16px; }
+.property-detail-dialog-media-item { display: flex; width: 96px; flex-direction: column; gap: 3px; }
+.property-detail-dialog-media-item :is(.ant-image, img, video) { width: 96px !important; height: 96px !important; object-fit: cover; border-radius: 10px; }
+.property-detail-dialog-media-item strong { color: #0a0a0a; font-size: 11px; font-weight: 500; }
+.property-detail-dialog-media-item span { color: #9299a2; font-size: 10px; }
+
+.property-detail-dialog-media .property-detail-dialog-grid {
+  display: block;
+}
+
+.property-detail-dialog-media .ant-image,
+.property-detail-dialog-media img {
+  max-width: 160px;
+}
+
+.property-detail-dialog-media .react-player,
+.property-detail-dialog-media iframe {
+  max-width: 720px;
+}
+
+@media (max-width: 767px) {
+  .property-detail-dialog-modal {
+    max-width: calc(var(--app-vw100) - 16px);
+    margin: 8px auto;
+  }
+
+  .property-detail-dialog-modal .ant-modal-content {
+    height: auto;
+    max-height: calc(var(--app-vh100) - 16px);
+  }
+
+  .property-detail-dialog-modal .ant-modal-body {
+    max-height: calc(var(--app-vh100) - 64px);
+  }
+
+  .property-detail-dialog-toolbar {
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    padding: 0 12px 8px;
+  }
+
+  .property-detail-dialog-tabs {
+    gap: 8px;
+    min-height: 48px;
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+
+  .property-detail-dialog-audit {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .property-detail-dialog-summary,
+  .property-detail-dialog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .property-detail-dialog-summary {
+    padding: 12px 16px;
+  }
+
+  .property-detail-dialog-scroll {
+    max-height: calc(var(--app-vh100) - 190px);
+    padding: 12px 16px 20px;
+  }
+}
+
+.property-detail-dialog-loading {
+  display: flex;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* Full detail states from the property design frames. */
+.property-detail-dialog-modal { top: 88px; width: calc(var(--app-vw100) - 116px) !important; max-width: 1324px; margin-left: 92px; }
+.property-detail-dialog-modal .ant-modal-content { height: calc(var(--app-vh100) - 104px); max-height: calc(var(--app-vh100) - 104px); border-radius: 4px; box-shadow: none; }
+.property-detail-dialog-modal .ant-modal-body { height: 100%; max-height: calc(var(--app-vh100) - 104px); }
+.property-detail-dialog-modal .ant-modal-close { display: none; }
+.property-detail-dialog { height: 100%; max-height: calc(var(--app-vh100) - 104px); color: #0a0a0a; }
+.property-detail-dialog-header { min-height: 80px; padding: 12px 24px; gap: 10px; background: #fbfbfd; border: 0; }
+.property-detail-dialog-header button { border: 0; background: transparent; cursor: pointer; padding: 0; }
+.property-detail-dialog-header h2 { font-size: 24px; line-height: 32px; font-weight: 600; }
+.property-detail-dialog-header span { color: #737373; font-size: 14px; }
+.property-detail-dialog-toolbar { min-height: 64px; padding: 0 24px; }
+.property-detail-dialog-tabs { gap: 8px; }
+.property-detail-dialog-tabs button { padding: 0 8px; color: #0a0a0a; font-size: 12px; font-weight: 600; }
+.property-detail-dialog-tabs button.is-active::after { background: #078bf2; }
+.property-detail-dialog-audit { font-size: 11px; gap: 12px; }
+.property-detail-dialog-audit strong { color: #0a0a0a; }
+.property-detail-dialog-summary { border: 0; padding: 32px 36px 18px; grid-template-columns: 160px 1fr; }
+.property-detail-dialog-summary span, .property-detail-dialog-field > span { color: #828282; font-size: 14px; line-height: 20px; }
+.property-detail-dialog-summary strong, .property-detail-dialog-field strong { color: #0a0a0a; font-size: 14px; line-height: 20px; }
+.property-detail-dialog-scroll { flex: 1 1 auto; max-height: none; padding: 36px; }
+.property-detail-dialog-overview { gap: 34px; }
+.property-detail-dialog-section h3 { color: #244797; font-size: 16px; line-height: 24px; margin-bottom: 16px; }
+.property-detail-dialog-grid { width: 100%; grid-template-columns: repeat(4,minmax(0,1fr)) minmax(0,1.9fr); column-gap: 24px; row-gap: 24px; }
+.property-detail-dialog-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid #e5e5e5; }
+.property-detail-dialog-header, .property-detail-dialog-toolbar, .property-detail-dialog-summary, .property-detail-dialog-footer { flex-shrink: 0; }
+.property-detail-dialog-footer button { border: 1px solid #078bf2; border-radius: 10px; color: #078bf2; background: #fff; padding: 8px 16px; cursor: pointer; }
+.property-detail-dialog-footer button:last-child { color: #fff; background: #078bf2; }
+.property-detail-dialog-phone { display: grid; grid-template-columns: 340px 1fr; gap: 12px 16px; font-size: 14px; }
+.property-detail-dialog-phone > div:first-child { display: contents; }
+.property-detail-dialog-phone > div:first-child .pd-contact-row:first-child { grid-column: 1; grid-row: 1; }
+.property-detail-dialog-phone > div:first-child .pd-contact-row:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+.property-detail-dialog-phone > .pd-contact-row { grid-column: 2; grid-row: 1; }
+.property-detail-dialog-phone > .pd-warehouse { grid-column: 1 / -1; grid-row: 3; }
+.property-detail-dialog-history { font-size: 14px; }
+.property-detail-dialog .pd-map-box { top: 160px; left: 8px; width: min(90%, 376px); transform: none; }
+.property-detail-dialog-grid:has(.pd-map-frame), .property-detail-dialog-grid:has(.pd-warehouse), .property-detail-dialog-grid:has(.property-detail-dialog-history) { display: block; }
+@media (max-width: 767px) {
+  .property-detail-dialog-modal { top: 0; width: var(--app-vw100) !important; max-width: var(--app-vw100); margin: 0; }
+  .property-detail-dialog-root .ant-modal-mask { background: rgba(0,0,0,.3) !important; }
+  .property-detail-dialog-modal .ant-modal-content, .property-detail-dialog-modal .ant-modal-body, .property-detail-dialog { max-height: var(--app-vh100); }
+  .property-detail-dialog-header { min-height: 70px; padding: 10px 16px; }
+  .property-detail-dialog-header h2 { font-size: 18px; line-height: 26px; }
+  .property-detail-dialog-toolbar { min-height: 0; height: auto; flex-direction: column; align-items: stretch; padding: 0 12px 8px; }
+  .property-detail-dialog-tabs { min-height: 48px; flex-shrink: 0; }
+  .property-detail-dialog-tabs button { padding: 8px; }
+  .property-detail-dialog-audit { min-height: 24px; gap: 4px 12px; flex-wrap: wrap; font-size: 11px; }
+  .property-detail-dialog-summary { grid-template-columns: 90px 1fr; padding: 20px 16px; }
+  .property-detail-dialog-scroll { padding: 20px 16px; }
+  .property-detail-dialog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .property-detail-dialog-phone { grid-template-columns: 1fr; }
+  .property-detail-dialog-phone > div:first-child .pd-contact-row:first-child,
+  .property-detail-dialog-phone > div:first-child .pd-contact-row:nth-child(2),
+  .property-detail-dialog-phone > .pd-contact-row,
+  .property-detail-dialog-phone > .pd-warehouse { grid-column: 1; grid-row: auto; }
+}
+
+/* Keep the detail toolbar and actions visible while the property fields scroll. */
+.property-detail-page { width: 100%; min-width: 0; background: white; }
+.property-detail-page .property-detail-dialog { height: auto; max-height: none; }
+.property-detail-page .property-detail-dialog-scroll { overflow: visible; max-height: none; }
+.property-detail-page .property-detail-dialog-footer { background: white; }
+@media (min-width: 768px) {
+  .property-detail-page { width: calc(100% - 16px); height: calc(var(--app-vh100) - 72px); margin-top: -24px; background: transparent; }
+  .property-detail-page .property-detail-dialog { height: 100%; }
+  .property-detail-page .property-detail-dialog-header { min-height: 64px; padding: 0; }
+  .property-detail-page .property-detail-dialog-toolbar { min-height: 46px; background: white; }
+  .property-detail-page .property-detail-dialog-summary { padding: 20px 26px 12px; background: white; }
+  .property-detail-page .property-detail-dialog-scroll { min-height: 0; overflow: auto; padding: 20px 26px; background: white; }
+  .property-detail-page .property-detail-dialog-overview { gap: 24px; }
+  .property-detail-page .property-detail-dialog-section h3 { margin-bottom: 10px; font-size: 13px; line-height: 18px; }
+  .property-detail-page .property-detail-dialog-grid { width: min(100%, 900px); row-gap: 10px; }
+  .property-detail-page .property-detail-dialog-field > span,
+  .property-detail-page .property-detail-dialog-field strong { font-size: 12px; line-height: 16px; }
+  .property-detail-page .property-detail-dialog-footer { padding: 5px 16px; }
+  .property-detail-page:not(.property-detail-page--overview) { height: auto; }
+  .property-detail-page:not(.property-detail-page--overview) .property-detail-dialog { height: auto; }
+  .property-detail-page:not(.property-detail-page--overview) .property-detail-dialog-scroll { flex: 0 1 auto; max-height: calc(var(--app-vh100) - 220px); }
+}
+  .property-detail-dialog-summary .property-detail-dialog-address-old {
+    display: block;
+    margin-top: 2px;
+    color: #737373;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+  }
+@media (max-width: 767px) {
+  .property-detail-page .property-detail-dialog-header { padding: 16px; }
+  .property-detail-page .property-detail-dialog-header h2 { font-size: 20px; }
+  .property-detail-page .property-detail-dialog-toolbar { padding: 0 16px; flex-wrap: wrap; }
+  .property-detail-page .property-detail-dialog-tabs { overflow-x: auto; max-width: 100%; }
+  .property-detail-page .property-detail-dialog-tabs button { white-space: nowrap; }
+  .property-detail-page .property-detail-dialog-summary,
+  .property-detail-page .property-detail-dialog-grid { grid-template-columns: 1fr; }
+}
+
+.property-map-detail-root .ant-modal-mask {
+  background: rgba(0, 0, 0, 0.32) !important;
+}
+
+.property-map-detail-modal {
+  top: 40px;
+  max-width: calc(var(--app-vw100) - 32px);
+  padding-bottom: 0;
+}
+
+.property-map-detail-modal .ant-modal-content {
+  display: flex;
+  max-height: calc(var(--app-vh100) - 80px);
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.property-map-detail-modal .ant-modal-header {
+  flex: 0 0 60px;
+  margin: 0;
+  padding: 18px 24px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.property-map-detail-modal .ant-modal-title {
+  color: #0a0a0a;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.property-map-detail-modal .ant-modal-close {
+  top: 14px;
+  right: 16px;
+  display: flex;
+  color: #111827;
+}
+
+.property-map-detail-modal .ant-modal-body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  padding: 0;
+}
+
+.property-detail-page--map-overlay {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  margin: 0 !important;
+  overflow: hidden;
+  background: #fff;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog-header,
+.property-detail-page--map-overlay .property-detail-dialog-footer {
+  display: none;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog-toolbar {
+  min-height: 64px;
+  flex-wrap: nowrap;
+  padding: 0 24px;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog-tabs {
+  flex: 0 1 auto;
+  gap: 12px;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog-tabs button {
+  font-size: 12px;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog-audit {
+  font-size: 11px;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog-summary {
+  padding: 24px 24px 16px;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  max-height: none;
+  overflow: auto;
+  padding: 20px 24px;
+}
+
+.property-detail-page--map-overlay .property-detail-dialog-grid {
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .property-map-detail-modal {
+    top: 0;
+    max-width: var(--app-vw100);
+    margin: 0;
+  }
+
+  .property-map-detail-modal .ant-modal-content {
+    height: var(--app-vh100);
+    max-height: var(--app-vh100);
+    border-radius: 0;
+  }
+
+  .property-map-detail-modal .ant-modal-body {
+    max-height: calc(var(--app-vh100) - 60px);
+  }
+
+  .property-detail-page--map-overlay .property-detail-dialog-toolbar {
+    flex-direction: column;
+    padding: 0 12px 8px;
+  }
+
+  .property-detail-page--map-overlay .property-detail-dialog-tabs {
+    min-height: 48px;
+  }
+
+  .property-detail-page--map-overlay .property-detail-dialog-summary {
+    padding: 12px 16px;
+  }
+
+  .property-detail-page--map-overlay .property-detail-dialog-scroll {
+    padding: 12px 16px 20px;
+  }
+}
+
+.property-detail-dialog-media p { margin: 0; font-size: 12px; line-height: 18px; }
+.property-detail-dialog-grid:has(.pd-map-frame), .property-detail-dialog-grid:has(.property-detail-dialog-history) { width: 100%; }
+.property-detail-dialog-grid:has(.pd-map-frame) .property-detail { width: 100%; }
+
+/* Modal bản đồ co theo nội dung: overlay phải là phần tử co được trong cột, nếu không phần dưới bị cắt. */
+.property-map-detail-modal .ant-modal-body { flex-direction: column; }
+.property-map-detail-modal .property-detail-page--map-overlay { flex: 1 1 auto; height: auto !important; min-height: 0 !important; }
+
+/* Cỡ chữ theo bản vẽ: nhãn/giá trị 14px, tiêu đề mục 16px, tab 14px. */
+.property-detail-page .property-detail-dialog :is(.property-detail-dialog-summary, .property-detail-dialog-field) > span,
+.property-detail-page .property-detail-dialog :is(.property-detail-dialog-summary, .property-detail-dialog-field) strong { font-size: 14px; line-height: 20px; }
+.property-detail-page .property-detail-dialog .property-detail-dialog-field > span::after { content: ":"; }
+.property-detail-page .property-detail-dialog .property-detail-dialog-section h3 { font-size: 16px; line-height: 24px; }
+.property-detail-page .property-detail-dialog .property-detail-dialog-tabs button { font-size: 14px; }
+.property-detail-page .property-detail-dialog-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.property-detail-dialog-collapse > summary { margin-bottom: 8px; cursor: pointer; font-size: 16px; font-weight: 700; }
+.property-detail-dialog-collapse { grid-column: 1 / -1; }
+@media (min-width: 768px) { .property-detail-page .property-detail-dialog .property-detail-dialog-header { padding-top: 40px; } }

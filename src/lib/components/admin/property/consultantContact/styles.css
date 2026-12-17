@@ -1,0 +1,15 @@
+.feed-contact { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+.feed-contact h3 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid #e5e5e5; color: #1f3a8a; font-size: 18px; font-weight: 700; line-height: 28px; }
+.feed-contact-author { display: flex; align-items: center; gap: 12px; }
+.feed-contact-author .ant-avatar { flex-shrink: 0; }
+.feed-contact-identity { min-width: 0; }
+.feed-contact h4 { font-size: 24px; font-weight: 700; line-height: 32px; margin: 0 0 8px; overflow-wrap: anywhere; }
+.feed-contact-role { display: inline-block; border-radius: 41px; padding: 4px 12px; color: #1f3a8a; background: #eff6ff; font-size: 14px; line-height: 20px; }
+.feed-contact-actions { display: flex; flex-direction: column; gap: 12px; }
+.feed-contact-action-row { display: flex; gap: 12px; }
+.feed-contact-action-row .ant-btn { flex: 1; min-width: 0; height: 48px; padding: 12px; border-radius: 10px; font-size: 16px; font-weight: 500; box-shadow: none; }
+.feed-contact-phone { display: flex; justify-content: center; align-items: center; gap: 8px; height: 48px; border-radius: 10px; background: #0688f0; color: white; }
+.feed-contact-phone button { color: white; font-size: 16px; font-weight: 500; height: 48px; }
+.feed-contact-qr { display: flex; flex-direction: column; align-items: center; gap: 16px; font-size: 14px; line-height: 20px; font-weight: 500; }
+
+.feed-contact-certificate, .feed-contact-count { display: flex; align-items: center; gap: 8px; color: #737373; font-size: 14px; line-height: 20px; margin-top: -16px; }

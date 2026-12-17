@@ -1,0 +1,12 @@
+/* Match the antd selects next to these triggers (controlHeight 40px, #d9d9d9, radius 10 — see AntProvider). */
+.compact-filter-triggers .property-custom-dropdown-trigger,
+.compact-filter-triggers .property-price-trigger {
+  height: 40px !important;
+  min-height: 40px !important;
+  border: 1px solid #d9d9d9 !important;
+  border-radius: 10px !important;
+}
+
+.compact-filter-triggers .property-custom-dropdown-label {
+  font-weight: 400 !important;
+}

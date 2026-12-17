@@ -1,0 +1,58 @@
+.property-status-confirm .ant-modal-content {
+  padding: 0;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.property-status-confirm .ant-modal-header {
+  margin: 0;
+  padding: 24px 24px 8px;
+  border: 0;
+}
+
+.property-status-confirm .ant-modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.property-status-confirm .ant-modal-body {
+  padding: 0 24px 24px;
+  color: #737373;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.property-status-confirm .ant-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 24px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.property-status-confirm .ant-modal-footer .ant-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.property-status-confirm .ant-modal-footer .ant-btn-primary {
+  background: var(--admin-brand, #0688f0);
+  border-color: var(--admin-brand, #0688f0);
+}
+
+.property-status-confirm .ant-modal-title {
+  text-transform: none;
+}
+
+.ant-modal.property-status-confirm .ant-modal-header {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e5e5e5;
+}

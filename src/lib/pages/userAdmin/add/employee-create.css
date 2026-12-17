@@ -1,0 +1,327 @@
+.employee-create-page {
+  padding: 24px;
+  background: #fbfbfd;
+  color: #131142;
+}
+.employee-create-heading {
+  margin-bottom: 20px;
+}
+.employee-create-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  color: #0a0a0a;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+.employee-create-heading .ant-btn {
+  padding: 0;
+  width: 24px;
+}
+.employee-create-heading > div {
+  font-size: 14px;
+  color: #737373;
+}
+.employee-create-heading span {
+  padding-inline: 8px;
+}
+.employee-create-form.ant-form {
+  padding: 24px 40px;
+  background: #fff;
+  border-radius: 8px;
+}
+.employee-create-sections.ant-collapse {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px 64px;
+}
+.employee-create-sections.ant-collapse > .ant-collapse-item {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.employee-create-sections.ant-collapse > .ant-collapse-item:nth-child(4) {
+  grid-column: 1;
+}
+.employee-create-sections.ant-collapse > .ant-collapse-item:nth-child(5) {
+  grid-column: 2;
+}
+.employee-create-sections.ant-collapse
+  > .ant-collapse-item
+  > .ant-collapse-header {
+  padding: 0 0 24px;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 700;
+}
+.employee-create-sections.ant-collapse
+  .ant-collapse-content
+  > .ant-collapse-content-box {
+  padding: 24px 0 0;
+}
+.employee-create-sections .ant-form-item {
+  margin-bottom: 24px;
+}
+.employee-create-work-time {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+  padding: 20px 0;
+  border-top: 1px solid #e5e5e5;
+  color: #0a0a0a;
+  font-size: 14px;
+  line-height: 22px;
+}
+.employee-create-work-time > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.employee-create-work-time b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.employee-create-work-time span {
+  color: #737373;
+}
+.employee-create-sections .ant-form-item-label > label {
+  color: #0a0a0a;
+  font-size: 14px;
+}
+.employee-create-sections .ant-input,
+.employee-create-sections .ant-select-selector,
+.employee-create-sections .ant-picker,
+.employee-create-sections .ant-input-number {
+  min-height: 40px;
+  border-color: #e5e5e5;
+  border-radius: 10px;
+}
+.employee-create-sections .ant-picker,
+.employee-create-sections .ant-input-number {
+  width: 100%;
+}
+.employee-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 48px;
+}
+.employee-create-actions .ant-btn {
+  border-radius: 10px;
+  background: #0688f0;
+  box-shadow: none;
+}
+@media (max-width: 767px) {
+  .employee-create-page {
+    padding: 12px;
+  }
+  .employee-create-form.ant-form {
+    padding: 20px 16px;
+  }
+  .employee-create-sections.ant-collapse {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .employee-create-sections.ant-collapse > .ant-collapse-item:nth-child(n) {
+    grid-column: 1;
+  }
+  .employee-create-sections .ant-space {
+    flex-wrap: wrap;
+  }
+  .employee-create-work-time {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .employee-create-actions .ant-btn {
+    width: 100%;
+  }
+}
+.employee-create-sections .ant-upload-wrapper .ant-upload-select {
+  width: 96px;
+  height: 96px;
+  margin: 0;
+  border: 1px dashed #e5e5e5;
+  border-radius: 16px;
+  background: #f5f5f5;
+  color: #a1a1aa;
+}
+.employee-create-sections .employee-field-identity {
+  width: 100%;
+  max-width: 100%;
+  flex: 0 0 100%;
+}
+@media (min-width: 1024px) {
+  .employee-create-sections .employee-personal-employee,
+  .employee-create-sections .employee-personal-contact {
+    display: grid;
+    gap: 0 24px;
+    margin-inline: 0 !important;
+  }
+  .employee-create-sections .employee-personal-employee {
+    grid-template-columns: 160px repeat(3, minmax(0, 1fr));
+  }
+  .employee-create-sections .employee-personal-contact {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .employee-create-sections
+    :is(.employee-personal-employee, .employee-personal-contact)
+    > .ant-col {
+    width: auto;
+    max-width: none;
+    padding-inline: 0 !important;
+  }
+  .employee-create-sections .employee-field-avatar {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+  .employee-create-sections .employee-field-name {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .employee-create-sections .employee-field-dateofbirth {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .employee-create-sections .employee-field-sex {
+    grid-row: 1;
+    grid-column: 4;
+  }
+  .employee-create-sections .employee-field-literacy {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .employee-create-sections .employee-field-date-start {
+    grid-row: 2;
+    grid-column: 4;
+  }
+  .employee-create-sections .employee-field-address,
+  .employee-create-sections .employee-field-tempaddress {
+    grid-column: span 2;
+    order: -1;
+  }
+  .employee-create-sections .employee-field-sim {
+    grid-column: span 2;
+  }
+}
+.employee-create-sections .employee-personal-identity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  margin-inline: 0 !important;
+}
+.employee-create-sections .employee-personal-identity > .ant-col {
+  width: auto;
+  max-width: none;
+  padding-inline: 0 !important;
+}
+.employee-create-sections
+  :is(.employee-personal-employee, .employee-personal-contact, .employee-create-access)
+  .ant-form-item:not(:has(.ant-upload-wrapper, .ant-radio-group)) {
+  position: relative;
+}
+.employee-create-sections
+  :is(.employee-personal-employee, .employee-personal-contact, .employee-create-access)
+  .ant-form-item:not(:has(.ant-upload-wrapper, .ant-radio-group))
+  > .ant-form-item-row
+  > .ant-form-item-label {
+  position: absolute;
+  z-index: 3; /* above ant-input-number (2) */
+  top: -10px;
+  left: 12px;
+  padding: 0 4px;
+  background: #fff;
+}
+.employee-create-sections
+  :is(.employee-personal-employee, .employee-personal-contact, .employee-create-access)
+  .ant-form-item:not(:has(.ant-upload-wrapper, .ant-radio-group))
+  > .ant-form-item-row
+  > .ant-form-item-label
+  > label {
+  height: auto;
+  font-size: 12px;
+  line-height: 16px;
+  color: #737373;
+}
+.employee-create-sections
+  :is(.employee-personal-employee, .employee-personal-contact, .employee-create-access)
+  > .ant-col {
+  padding-top: 8px;
+}
+@media (min-width: 1024px) {
+  .employee-create-sections .employee-field-marital {
+    grid-column: 3;
+    grid-row: 2;
+  }
+}
+.employee-create-sections .ant-input-affix-wrapper { min-height: 40px; padding-block: 0; border-color: #e5e5e5; border-radius: 10px; }
+.employee-create-sections .ant-input-affix-wrapper .ant-input { min-height: 38px; }
+
+/* Nhãn luôn nằm trên viền như bản vẽ; z-index cao để ô đang chọn không che nhãn. */
+.employee-create-sections
+  :is(.employee-personal-employee, .employee-personal-contact, .employee-create-access)
+  .ant-form-item:not(:has(.ant-upload-wrapper, .ant-radio-group))
+  > .ant-form-item-row
+  > .ant-form-item-label {
+  z-index: 5;
+}
+.employee-create-sections
+  :is(.employee-personal-employee, .employee-personal-contact, .employee-create-access)
+  .ant-form-item:not(.ant-form-item-has-error):focus-within
+  :is(.ant-input:not(.ant-input-affix-wrapper .ant-input), .ant-input-affix-wrapper, .ant-input-number, .ant-picker, .ant-select:not(.ant-input-group-addon .ant-select) .ant-select-selector) {
+  border-color: #0688f0;
+  box-shadow: 0 0 0 1px #0688f0;
+}
+.employee-create-sections
+  :is(.employee-personal-employee, .employee-personal-contact, .employee-create-access)
+  .ant-form-item:not(.ant-form-item-has-error):focus-within
+  > .ant-form-item-row
+  > .ant-form-item-label
+  > label {
+  color: #0688f0;
+}
+.employee-create-sections .ant-form-item-has-error > .ant-form-item-row > .ant-form-item-label > label {
+  color: #ff4d4f;
+}
+/* Khung xám "Môi giới bán / thuê", tràn hết bề ngang form như bản vẽ. */
+.employee-create-broker {
+  margin: 0 -40px 24px;
+  padding: 20px 40px 0;
+  background: #f5f5f5;
+}
+.employee-create-broker strong {
+  display: block;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+.employee-create-broker .ant-select-selector {
+  background: #fff;
+}
+/* Nhãn chạy lên viền nằm trên nền xám nên bỏ nền trắng của phần nửa trên. */
+.employee-create-sections .employee-create-broker .ant-form-item > .ant-form-item-row > .ant-form-item-label {
+  background: linear-gradient(to bottom, transparent 50%, #fff 50%);
+}
+@media (max-width: 767px) {
+  .employee-create-broker {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+}
+
+.employee-create-work-time strong {
+  font-size: 18px;
+}
+.employee-create-work-time b,
+.employee-create-work-time span {
+  font-size: 16px;
+  line-height: 24px;
+}
+.employee-create-work-time em {
+  margin-left: 16px;
+  color: #0a0a0a;
+  font-style: normal;
+  font-weight: 700;
+}

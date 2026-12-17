@@ -1,0 +1,160 @@
+.registration-heading {
+  margin-bottom: 24px;
+  text-align: center;
+}
+.registration-heading h1 {
+  margin: 0 0 8px;
+  color: #0a0a0a;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+}
+.registration-heading p {
+  margin: 0;
+  color: #737373;
+  font-size: 16px;
+  line-height: 24px;
+}
+.registration-form .ant-form-item {
+  position: relative;
+  margin-bottom: 16px;
+}
+.registration-form .ant-form-item-label {
+  position: absolute;
+  z-index: 3;
+  top: -9px;
+  left: 12px;
+  padding: 0 4px;
+  background: #fff;
+}
+/* Outrank antd: its label padding and 40px height would paint over the placeholder. */
+.registration-form .ant-form-item .ant-form-item-label {
+  padding: 0 4px;
+  line-height: 16px;
+}
+
+.registration-form .ant-form-item .ant-form-item-label > label {
+  height: auto;
+  color: #737373;
+  font-size: 12px;
+  line-height: 16px;
+}
+.registration-form :is(.ant-input, .ant-select-selector, .ant-picker) {
+  min-height: 40px;
+  border-color: #e5e5e5;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.registration-form .ant-picker {
+  width: 100%;
+}
+.registration-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.registration-email .ant-space-compact {
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+}
+.registration-email .ant-space-compact .ant-input {
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+}
+.registration-email .ant-space-compact .ant-select {
+  width: 140px;
+  flex: none;
+}
+.registration-email .ant-select-selector {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.registration-email .ant-select::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  bottom: 10px;
+  border-left: 1px solid #a1a1aa;
+}
+.registration-form .registration-terms {
+  margin: 16px 0 24px;
+}
+.registration-terms .ant-checkbox-wrapper {
+  align-items: flex-start;
+  color: #737373;
+  font-size: 14px;
+  line-height: 20px;
+}
+.registration-terms .ant-checkbox {
+  margin-top: 2px;
+}
+.registration-form .registration-submit {
+  height: 48px;
+  border-radius: 10px;
+  background: #0688f0;
+  font-size: 16px;
+  font-weight: 500;
+  box-shadow: none;
+}
+.registration-form .registration-submit[disabled] {
+  border-color: #91c3ff;
+  background: #91c3ff;
+  color: #fff;
+}
+.registration-login {
+  margin: 24px 0 0;
+  color: #737373;
+  text-align: center;
+  font-size: 18px;
+  line-height: 28px;
+}
+.registration-success {
+  margin-bottom: 24px;
+}
+@media (max-width: 480px) {
+  .registration-heading h1 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+  .registration-heading p {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .registration-email .ant-space-compact .ant-select {
+    width: 136px;
+  }
+}
+
+.registration-form {
+  font-family: Inter, sans-serif;
+}
+.registration-form .ant-select-single {
+  height: 40px;
+}
+.registration-form :is(.ant-input, .ant-picker-input > input)::placeholder {
+  color: #a1a1aa;
+}
+.registration-terms .ant-checkbox-inner {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.registration-form .registration-email {
+  margin-bottom: 0;
+}
+.registration-email .ant-space-compact {
+  height: 40px;
+}
+.registration-email :is(.ant-input, .ant-select-selector) {
+  min-height: 38px;
+  height: 38px;
+}
+.registration-email .ant-select-single {
+  height: 38px;
+}
+.registration-form :is(.ant-select-arrow, .ant-picker-suffix) {
+  color: #0a0a0a;
+}

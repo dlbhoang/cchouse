@@ -1,0 +1,113 @@
+.notification-primary-btn.ant-btn-primary {
+  background: #0688f0 !important;
+  border-color: #0688f0 !important;
+  box-shadow: none;
+}
+
+.notification-primary-btn.ant-btn-primary:hover {
+  background: #0577d1 !important;
+  border-color: #0577d1 !important;
+}
+
+.notification-secondary-btn.ant-btn-default {
+  border-color: #0688f0;
+  color: #0688f0;
+}
+
+.notification-secondary-btn.ant-btn-default:hover {
+  border-color: #0577d1;
+  color: #0577d1;
+}
+
+.notification-admin-table .ant-table {
+  color: #0a0a0a;
+}
+
+.notification-admin-table .ant-table-thead > tr > th {
+  background: #f5f5f5;
+  color: #292c33;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 12px 8px;
+}
+
+.notification-admin-table .ant-table-tbody > tr > td {
+  border-bottom-color: #e5e5e5;
+  font-size: 12px;
+  padding: 10px 8px;
+}
+
+.notification-admin-table .ant-pagination {
+  align-items: center;
+  margin: 12px 0 0;
+}
+
+.notification-admin-table .table-custom-footer {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0;
+  color: #737373;
+  font-size: 12px;
+}
+
+.notification-admin-table .table-selected-count {
+  white-space: nowrap;
+}
+
+.notification-admin-table .table-custom-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #0a0a0a;
+  white-space: nowrap;
+}
+
+.notification-admin-table .table-custom-pagination .ant-select {
+  min-width: 72px;
+}
+
+.notification-admin-table .table-custom-pagination > button {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.notification-admin-table .table-custom-pagination > button:disabled {
+  color: #d4d4d8;
+}
+
+.notification-editor .tox-tinymce {
+  border-color: #e5e5e5;
+  border-radius: 8px;
+}
+
+.notification-form .ant-radio-checked .ant-radio-inner {
+  border-color: #0688f0;
+  background-color: #fff;
+}
+
+.notification-form .ant-radio-wrapper:hover .ant-radio-inner {
+  border-color: #0688f0;
+}
+
+.notification-form .ant-radio-checked .ant-radio-inner::after {
+  background-color: #0688f0;
+}
+
+@media (max-width: 760px) {
+  .notification-admin-table .table-custom-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .notification-admin-table .table-custom-pagination {
+    flex-wrap: wrap;
+  }
+}
