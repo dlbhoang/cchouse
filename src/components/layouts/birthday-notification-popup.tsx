@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import type { INotiUserResponse } from '@/services/api/notifications/INoti';
 import { isBirthdayNotification } from '@/services/api/notifications/notification-types';
-import userAdminApi from '@/services/api/userAdmin/userAdminApi';
+import { waitUnreadOnLoad } from '@/services/api/notifications/unread-on-load';
 
 type Props = { userId: number | string };
 
@@ -21,8 +21,7 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
     if (!userId || checkedRef.current) return;
     checkedRef.current = true;
 
-    void userAdminApi
-      .getNotifications({ Status: 0, pageIndex: 1, pageSize: 50 })
+    void waitUnreadOnLoad(userId)
       .then((response) => {
         const birthday = (response.data ?? [])
           .filter((item) => isBirthdayNotification(item.Notification))

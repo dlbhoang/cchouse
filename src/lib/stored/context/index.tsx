@@ -11,7 +11,7 @@ import type {
 import type { ISearchOptions } from "@/lib/interfaces/filter/ISearchOptions";
 import type { IRoleResponse } from "@/lib/interfaces/IRole";
 import type { IPropTypeResponse } from "@/lib/interfaces/Property/IPropType";
-import { axiosClient } from "@/services/api/api_config";
+import { LOOKUPS_STALE_KEY, axiosClient } from "@/services/api/api_config";
 import branchApi from "@/services/api/branch/branchApi";
 import type { IBranchResponse } from "@/services/api/branch/IBranch";
 import districtApi from "@/services/api/districtApi";
@@ -37,13 +37,20 @@ type State = {
   loading: boolean;
   collapsed: boolean;
   smallScreen: boolean;
+  // Who the lookups were loaded for and when, so a reload in the same tab can reuse them.
+  loadedFor?: string;
+  loadedAt?: number;
 };
 
 type Action = {
-  init: () => void;
+  init: (opts?: { userId?: number | string; force?: boolean }) => Promise<void>;
   setCollapsed: (val: boolean) => void;
   setSmallScreen: (val: boolean) => void;
 };
+
+// shortcut: lookups are reused for 10 minutes per tab, so an edit made in another tab or by
+// another user shows up after that; add server-side invalidation if that is too slow.
+export const LOOKUP_TTL_MS = 10 * 60 * 1000;
 
 const opts: ISearchOptions = {
   pageIndex: 1,
@@ -52,7 +59,7 @@ const opts: ISearchOptions = {
 
 export const useAdminContext = create(
   persist<State & Action>(
-    (set) => ({
+    (set, get) => ({
       loading: false,
       collapsed: false,
       smallScreen: false,
@@ -94,7 +101,19 @@ export const useAdminContext = create(
       propType: [],
       listUserAdmin: [],
 
-      init: async () => {
+      init: async ({ userId, force = false } = {}) => {
+        const cached = get();
+        const user = userId != null ? String(userId) : cached.loadedFor;
+        if (
+          !force &&
+          user &&
+          cached.loadedFor === user &&
+          Date.now() - (cached.loadedAt ?? 0) < LOOKUP_TTL_MS &&
+          (cached.loadedAt ?? 0) > Number(window.sessionStorage.getItem(LOOKUPS_STALE_KEY) ?? 0)
+        ) {
+          return;
+        }
+
         set(() => ({
           loading: true,
         }));
@@ -171,6 +190,14 @@ export const useAdminContext = create(
               ? managedUsersResult.value?.data ?? []
               : [],
         }));
+
+        const results = [
+          branchResult, managerResult, roleResult, provinceResult, districtResult,
+          propTypeResult, userAdminResult, managedUsersResult, enumListResult,
+        ];
+        if (results.every((result) => result.status === "fulfilled")) {
+          set({ loadedFor: user, loadedAt: Date.now() });
+        }
       },
 
       setCollapsed(val) {

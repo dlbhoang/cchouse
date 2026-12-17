@@ -22,8 +22,20 @@ axiosClient.interceptors.request.use(
   },
 );
 
+// Bumped when a lookup (branch, role, user, address...) is saved, so the cached lookups reload.
+export const LOOKUPS_STALE_KEY = "context-lookups-stale-at";
+const LOOKUP_ROUTE = /^\/?(Branch|Role|PropType|Province|District|Ward|Street|UserAdmin|Utils)\b/i;
+
 axiosClient.interceptors.response.use(
   (response: AxiosResponse<any>) => {
+    const url = response.config.url ?? "";
+    if (response.config.method !== "get" && LOOKUP_ROUTE.test(url) && !/upload|video/i.test(url)) {
+      try {
+        window.sessionStorage.setItem(LOOKUPS_STALE_KEY, String(Date.now()));
+      } catch {
+        // Storage blocked: lookups then refresh after the TTL.
+      }
+    }
     if (
       response.status === 200 &&
       response?.data?.message &&
