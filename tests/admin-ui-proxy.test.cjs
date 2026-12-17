@@ -96,18 +96,14 @@ test('a body without content-length is capped at 50MB', async () => {
   assert.ok(h.calls[0][1].signal);
 });
 
-test('large JSON is gzipped only when the browser accepts gzip', async () => {
-  const zlib = require('node:zlib');
+test('responses are passed through uncompressed', async () => {
+  // Next 15 drops a route handler's Content-Encoding header, so a gzipped body would reach
+  // the browser as broken JSON. Compression belongs in the reverse proxy (nginx).
   const json = JSON.stringify({ data: Array.from({ length: 500 }, (_, i) => ({ Id: i, Name: 'Phường ' + i })) });
   const upstreamBody = new TextEncoder().encode(json).buffer;
-  const gz = await harness({ qa: '0', upstreamBody, acceptEncoding: 'gzip, deflate, br' }).request('GET');
-  assert.equal(gz.headers['Content-Encoding'], 'gzip');
-  assert.equal(zlib.gunzipSync(gz.body).toString(), json);
-  assert.ok(gz.body.byteLength < json.length / 3);
-  const plain = await harness({ qa: '0', upstreamBody }).request('GET');
-  assert.equal(plain.headers['Content-Encoding'], undefined);
-  const small = await harness({ qa: '0', upstreamBody: new TextEncoder().encode('{"data":[]}').buffer, acceptEncoding: 'gzip' }).request('GET');
-  assert.equal(small.headers['Content-Encoding'], undefined);
+  const res = await harness({ qa: '0', upstreamBody, acceptEncoding: 'gzip, deflate, br' }).request('GET');
+  assert.equal(res.headers['Content-Encoding'], undefined);
+  assert.equal(Buffer.from(res.body).toString(), json);
 });
 
 test('cross-site writes are refused; same-site writes and cross-site reads pass', async () => {

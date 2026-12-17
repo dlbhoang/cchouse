@@ -4,10 +4,6 @@ import { authConfig } from "@/services/auth/auth.config";
 import { adminUiQaEnabled, getAdminUiFixture } from "@/lib/dev/admin-ui-fixtures";
 import { clientIpHeaders } from "@/lib/core/utils/clientIp";
 import { isRequestOrigin } from "@/lib/core/utils/requestOrigin";
-import { promisify } from "node:util";
-import { constants, gzip } from "node:zlib";
-
-const gzipAsync = promisify(gzip);
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +24,6 @@ const MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB
 // RequestSizeLimit 8 MiB của backend Utils/Upload, để người lạ không đẩy được file lớn vào RAM.
 const MAX_ANON_BODY_BYTES = 8 * 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 5 * 60 * 1000; // đủ cho upload video
-// Next không tự nén phản hồi của route handler; danh sách phường/sáp nhập lên tới vài MB JSON.
-const COMPRESS_MIN_BYTES = 1024;
 
 // Đếm byte thật khi đọc: content-length có thể thiếu (chunked) hoặc khai sai.
 async function readBody(req: NextRequest, limit: number): Promise<Blob | null> {
@@ -172,18 +166,9 @@ async function proxy(
     const value = upstreamRes.headers.get(name);
     if (value) headers[name] = value;
   }
-  let body: BodyInit = resBody;
-  if (
-    resBody.byteLength >= COMPRESS_MIN_BYTES &&
-    /json|text/i.test(contentType) &&
-    /\bgzip\b/i.test(req.headers.get("accept-encoding") ?? "")
-  ) {
-    body = new Uint8Array(await gzipAsync(resBody, { level: constants.Z_BEST_SPEED }));
-    headers["Content-Encoding"] = "gzip";
-    headers.Vary = "Accept-Encoding";
-  }
-
-  return new NextResponse(body, {
+  // Không tự nén: Next 15 bỏ header Content-Encoding của route handler (send-response.js), nên body gzip
+  // tới trình duyệt như JSON hỏng. Next cũng không tự nén route handler: bật gzip_types application/json ở nginx.
+  return new NextResponse(resBody, {
     status: upstreamRes.status,
     headers,
   });
