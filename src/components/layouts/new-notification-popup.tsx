@@ -11,6 +11,7 @@ import {
   BIRTHDAY_NOTIFICATION_PREFIX,
   isBirthdayNotification,
 } from '@/services/api/notifications/notification-types';
+import { loadUnreadOnLoad } from '@/services/api/notifications/unread-on-load';
 import userAdminApi from '@/services/api/userAdmin/userAdminApi';
 
 type Props = { userId: number | string; roleId?: number };
@@ -130,11 +131,7 @@ export default function NewNotificationPopup({ userId, roleId }: Props) {
           }
         }
 
-        const response = await userAdminApi.getNotifications({
-          Status: 0,
-          pageIndex: 1,
-          pageSize: 20,
-        });
+        const response = await loadUnreadOnLoad(userId);
         const unread = response.data ?? [];
         const hasUnreadBirthday = unread.some((item) =>
           isBirthdayNotification(item.Notification)
@@ -155,6 +152,8 @@ export default function NewNotificationPopup({ userId, roleId }: Props) {
         }
       } catch {
         // The regular notification bell remains available if this request fails.
+        // Still start the shared request so the birthday popup is not left waiting.
+        void loadUnreadOnLoad(userId).catch(() => {});
       }
     };
 

@@ -103,7 +103,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
   }, [sessionUser?.MustChangePassword, sessionUser?.mustChangePassword]);
   const { getCountOld, visible } = usePropStore();
   useEffect(() => {
-    init();
+    init({ userId: sessionUser?.Id });
     getCountOld();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps

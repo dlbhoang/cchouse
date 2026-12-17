@@ -241,7 +241,7 @@ export default function AddressManagerPage() {
       else await streetApi.delete(item.id);
       setDeleteTarget(undefined);
       toast.success(`Đã xóa ${item.name}`);
-      void init();
+      void init({ force: true });
       void mutate((key) => Array.isArray(key) && String(key[0]).startsWith("addr-"));
     } catch {
       // Keep the Figma constraint dialog for records referenced elsewhere.
@@ -899,7 +899,7 @@ export default function AddressManagerPage() {
         onSaved={() => {
           setModalOpen(false);
           setEditTarget(undefined);
-          void init();
+          void init({ force: true });
           void mutate((key) => Array.isArray(key) && String(key[0]).startsWith("addr-"));
         }}
       />
