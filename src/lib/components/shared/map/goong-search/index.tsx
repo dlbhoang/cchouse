@@ -41,7 +41,7 @@ const GoongSearch = ({ handleSearch }: Props) => {
           }}
         >
           <List.Item.Meta title={item.formatted_address.split(",")?.[0]} />
-          {`${item.compound.commune}, ${item.compound.district}, ${item.compound.province}`}
+          {[item.compound?.commune, item.compound?.district, item.compound?.province].filter(Boolean).join(", ")}
         </List.Item>
       )}
     />

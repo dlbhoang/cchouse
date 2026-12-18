@@ -25,6 +25,7 @@ import type { IGeocode } from "@/services/api/base/IGeocode";
 import streetApi from "@/services/api/streetApi";
 import utilsApi from "@/services/api/utilsApi";
 import wardApi from "@/services/api/wardApi";
+import { googleMapEmbedUrl, mapEmbedUrl } from "@/lib/core/utils/map-coordinates";
 import { hasSelectedCoordinates } from "./map-selection";
 import "./map.css";
 
@@ -110,10 +111,11 @@ const EmblededGoong = ({ form, name, address, onConfirm }: Props) => {
             form.setFieldValue(name.placeId, item.place_id);
             form.setFieldValue(name.lng, item.geometry.location.lng);
             form.setFieldValue(name.lat, item.geometry.location.lat);
+            setOpen(false);
           }}
         >
           <List.Item.Meta title={item.formatted_address.split(",")?.[0]} />
-          {`${item.compound.commune}, ${item.compound.district}, ${item.compound.province}`}
+          {[item.compound?.commune, item.compound?.district, item.compound?.province].filter(Boolean).join(", ")}
         </List.Item>
       )}
     />
@@ -139,11 +141,7 @@ const EmblededGoong = ({ form, name, address, onConfirm }: Props) => {
               title="my_embed_goong"
               height={658}
               width="100%"
-              src={
-                placeId
-                  ? `https://maps.goong.io/?pid=${placeId}`
-                  : "https://maps.goong.io"
-              }
+              src={mapEmbedUrl(placeId, lat, lng) ?? googleMapEmbedUrl("10.7769,106.7009", 12) /* trung tâm TP.HCM; q="Hồ Chí Minh" bị Google hiểu sang Lào */}
             />
           </Spin>
           <div className="property-location-map__search">

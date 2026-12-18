@@ -1,4 +1,5 @@
 import { Collapse as LucideCollapse } from "@/lib/components/antd-lucide";
+import { mapEmbedUrl } from "@/lib/core/utils/map-coordinates";
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
 
 import {Button, Col, Descriptions, Empty, Row, Space, Tag, Typography} from "antd";
@@ -219,13 +220,13 @@ const ContactModal = ({
                 }`}
               </Button>
             </Col>
-            {showMap && data.PropAddress.PlaceId && (
+            {showMap && mapEmbedUrl(data.PropAddress.PlaceId, data.PropAddress.Lat, data.PropAddress.Lng) && (
               <Col span={24}>
                 <iframe
                   title="my_embed_goong"
                   height={500}
                   width="100%"
-                  src={`https://maps.goong.io/?pid=${data.PropAddress.PlaceId}`}
+                  src={mapEmbedUrl(data.PropAddress.PlaceId, data.PropAddress.Lat, data.PropAddress.Lng)}
                 />
               </Col>
             )}
