@@ -52,6 +52,7 @@ import ContactZone from "./contact";
 import EditInfo from "./editInfo";
 import FirstZone from "./firstZone";
 import ThirdZone from "./thirdZone";
+import QuickNoteFill from "./quickNote";
 import { PROPERTY_EDITOR_SELECT_PROPS } from "./select-props";
 import "./property-editor.css";
 
@@ -467,6 +468,7 @@ const PropAddEdit = ({
               <Radio value={ETransType.sell}>Mua bán</Radio>
               <Radio value={ETransType.rent}>Cho thuê</Radio>
             </Radio.Group>
+            {!isEditing && <QuickNoteFill form={form} floating={!inModal} />}
           </div>
           {!isEditing && inModal && (
             <div className="property-editor__toolbar-group property-editor__mode-group">
