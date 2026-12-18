@@ -72,8 +72,9 @@ const DataLogPage = () => {
   const [data, setData] = useState<ILogItem[]>([]);
   useEffect(() => {
     const fetch = async () => {
-      const res = await utilsApi.getLogs(opts);
-      setData(res.data);
+      // Ngày chưa có file log thì API cũ trả 404: hiện bảng rỗng thay vì lỗi trang.
+      const res = await utilsApi.getLogs(opts).catch(() => null);
+      setData(res?.data ?? []);
     };
     fetch();
   }, [opts]);
