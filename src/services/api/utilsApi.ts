@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 import { IListData, ISingleData } from "@/lib/interfaces/base/IResponseBase";
 import { IEnumList } from "@/lib/interfaces/base/ISelectListBase";
 
@@ -21,8 +23,10 @@ const utilsApi = {
     return axiosClient.put(`${url}`, data);
   },
 
+  // API đọc file log theo ngày: Utils/Logs/{yyyyMMdd}; không có ngày thì lấy hôm nay.
   getLogs(params: ILogOpts) {
-    return axiosClient.get<any, IListData<ILogItem>>(`${url}/Logs`, { params });
+    const date = (params.fromDate ?? dayjs().format("YYYY-MM-DD")).replaceAll("-", "");
+    return axiosClient.get<any, IListData<ILogItem>>(`${url}/Logs/${date}`);
   },
 
   enumList() {
