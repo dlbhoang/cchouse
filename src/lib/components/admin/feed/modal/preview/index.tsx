@@ -1,6 +1,6 @@
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
-import {DatePicker as LucideDatePicker } from "@/lib/components/antd-lucide";
-import { Avatar, Button, Card, Col, Input, Row, Space, Tag } from "antd";
+import {DatePicker as LucideDatePicker, TimePicker as LucideTimePicker } from "@/lib/components/antd-lucide";
+import { Avatar, Button, Card, Col, Input, Row, Space, Tag, message } from "antd";
 import { RcFile } from "antd/es/upload";
 import dayjs, { Dayjs } from "dayjs";
 import { useSession } from "next-auth/react";
@@ -123,6 +123,17 @@ const FeedModalPreview = ({
     };
     fetch();
   }, [liveData?.Property?.Images]);
+
+  // "08:00:00" từ API -> dayjs hôm nay 08:00 (không cần plugin customParseFormat).
+  const bumpValue = liveData?.BumpTime
+    ? dayjs().hour(Number(liveData.BumpTime.slice(0, 2))).minute(Number(liveData.BumpTime.slice(3, 5))).second(0)
+    : null;
+  const handleBumpTime = async (val: Dayjs | null) => {
+    const time = val ? val.format("HH:mm") : null;
+    await feedApi.setBumpTime(liveData.Id, time);
+    setLiveData({ ...liveData, BumpTime: time && `${time}:00` });
+    message.success(time ? `Tin sẽ tự up lúc ${time} mỗi ngày` : "Đã tắt hẹn giờ up tin");
+  };
 
   const handleStatus = async (status: number) => {
     await feedApi.changeStatus({
@@ -288,6 +299,14 @@ const FeedModalPreview = ({
                   liveData.Author?.Id === session?.user.Id &&
                   liveData?.StatusName === "Đang hiển thị" && (
                     <Space>
+                      <LucideTimePicker
+                        format="HH:mm"
+                        minuteStep={5}
+                        value={bumpValue}
+                        onChange={handleBumpTime}
+                        placeholder="Hẹn giờ up tin"
+                        aria-label="Giờ tự up tin mỗi ngày"
+                      />
                       <BtnConfirm
                         type="text"
                         btnType="primary"

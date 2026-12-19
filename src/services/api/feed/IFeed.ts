@@ -24,6 +24,8 @@ export interface IFeedResponse extends IFeedRequest {
   PostCount?: number;
   AcceptDate?: string;
   AcceptBy?: string;
+  /** Giờ tự up tin mỗi ngày, dạng "HH:mm:ss"; null = tắt. */
+  BumpTime?: string | null;
   Author?: IFeedAuthor;
   Status: number;
   StatusName: string;
