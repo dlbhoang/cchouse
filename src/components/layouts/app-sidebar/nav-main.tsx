@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { ChevronRight } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import {
   filterNavigationByRole,
   filterSubItemsByRole,
@@ -11,12 +11,12 @@ import {
   isPathActive,
   type NavigationItem,
   useCurrentPath,
-} from "@/components/layouts/navigation";
+} from '@/components/layouts/navigation';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from '@/components/ui/collapsible';
 import {
   SidebarGroup,
   SidebarMenu,
@@ -26,25 +26,31 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   useSidebar,
-} from "@/components/ui/sidebar";
-import { AppRoutes } from "@/lib/core/configs/appRoutes";
-import { ETransType } from "@/lib/core/enum";
-import type { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
-import { cn } from "@/lib/utils";
-import internalChatApi from "@/services/api/internalChatApi";
-import propertyApi from "@/services/api/property/propertyApi";
+} from '@/components/ui/sidebar';
+import { AppRoutes } from '@/lib/core/configs/appRoutes';
+import { ETransType } from '@/lib/core/enum';
+import type { IPropAdminOpts } from '@/lib/interfaces/filter/ISearchOptions';
+import { cn } from '@/lib/utils';
+import internalChatApi from '@/services/api/internalChatApi';
+import propertyApi from '@/services/api/property/propertyApi';
 
-function UnreadBadge({ count, className }: { count: number; className?: string }) {
+function UnreadBadge({
+  count,
+  className,
+}: {
+  count: number;
+  className?: string;
+}) {
   if (count <= 0) return null;
   return (
     <span
       className={cn(
-        "flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-medium text-white tabular-nums",
+        'flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-medium text-white tabular-nums',
         className
       )}
       aria-label={`${count} tin nhắn chưa đọc`}
     >
-      {count > 99 ? "99+" : count}
+      {count > 99 ? '99+' : count}
     </span>
   );
 }
@@ -65,7 +71,7 @@ export function NavMain({ items }: { items: NavigationItem[] }) {
   const router = useRouter();
   const { state, isMobile } = useSidebar();
   // Collapsed to icons the sub-menu is hidden, so a group icon goes to its first page.
-  const iconsOnly = state === "collapsed" && !isMobile;
+  const iconsOnly = state === 'collapsed' && !isMobile;
 
   const { data: session } = useSession();
 
@@ -74,7 +80,8 @@ export function NavMain({ items }: { items: NavigationItem[] }) {
   const filteredNavigationData = filterNavigationByRole(items, userRoleId);
   const { data: unreadData } = internalChatApi.useUnread();
   const chatUnread = Number(unreadData?.data) || 0;
-  const unreadFor = (url: string) => (url === AppRoutes.internalChat.url ? chatUnread : 0);
+  const unreadFor = (url: string) =>
+    url === AppRoutes.internalChat.url ? chatUnread : 0;
   const preloadPropertyList = (href: string) => {
     const route = new URL(href, window.location.origin);
     if (route.pathname !== AppRoutes.property.url) return;
@@ -82,12 +89,12 @@ export function NavMain({ items }: { items: NavigationItem[] }) {
     const params = route.searchParams;
     const options = {
       ...Object.fromEntries(params.entries()),
-      TransType: Number(params.get("TransType")) || ETransType.sell,
-      pageSize: Number(params.get("pageSize")) || 10,
+      TransType: Number(params.get('TransType')) || ETransType.sell,
+      pageSize: Number(params.get('pageSize')) || 10,
     } as unknown as IPropAdminOpts;
 
     void propertyApi.preloadGet(options)?.catch((error) => {
-      console.error("Could not prefetch the property list.", error);
+      console.error('Could not prefetch the property list.', error);
     });
   };
 
@@ -115,7 +122,11 @@ export function NavMain({ items }: { items: NavigationItem[] }) {
 
             return (
               <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild isActive={itemIsActive}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={itemIsActive}
+                  aria-label={item.title}
+                >
                   <Link
                     href={singleItem.url}
                     onMouseEnter={() => preloadPropertyList(singleItem.url)}
@@ -123,7 +134,10 @@ export function NavMain({ items }: { items: NavigationItem[] }) {
                   >
                     {item.icon && <item.icon />}
                     <span className="font-medium">{item.title}</span>
-                    <UnreadBadge count={unreadFor(singleItem.url)} className="ml-auto" />
+                    <UnreadBadge
+                      count={unreadFor(singleItem.url)}
+                      className="ml-auto"
+                    />
                   </Link>
                 </SidebarMenuButton>
                 <CollapsedUnreadDot count={groupUnread} />
@@ -145,6 +159,7 @@ export function NavMain({ items }: { items: NavigationItem[] }) {
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton
                     tooltip={item.title}
+                    aria-label={item.title}
                     onClick={(event) => {
                       if (!iconsOnly) return;
                       event.preventDefault();
@@ -158,7 +173,12 @@ export function NavMain({ items }: { items: NavigationItem[] }) {
                     {item.icon && <item.icon />}
                     <span className="font-medium">{item.title}</span>
                     <UnreadBadge count={groupUnread} className="ml-auto" />
-                    <ChevronRight className={cn(groupUnread > 0 ? "ml-1" : "ml-auto", "transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90")} />
+                    <ChevronRight
+                      className={cn(
+                        groupUnread > 0 ? 'ml-1' : 'ml-auto',
+                        'transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90'
+                      )}
+                    />
                   </SidebarMenuButton>
                 </CollapsibleTrigger>
                 <CollapsedUnreadDot count={groupUnread} />
@@ -172,11 +192,16 @@ export function NavMain({ items }: { items: NavigationItem[] }) {
                         >
                           <Link
                             href={subItem.url}
-                            onMouseEnter={() => preloadPropertyList(subItem.url)}
+                            onMouseEnter={() =>
+                              preloadPropertyList(subItem.url)
+                            }
                             onFocus={() => preloadPropertyList(subItem.url)}
                           >
                             <span>{subItem.title}</span>
-                            <UnreadBadge count={unreadFor(subItem.url)} className="ml-auto" />
+                            <UnreadBadge
+                              count={unreadFor(subItem.url)}
+                              className="ml-auto"
+                            />
                           </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>

@@ -186,6 +186,7 @@ const AddEditForm = ({ model, feedId }: Props) => {
         ...model,
 
         StartDate: model?.StartDate ? dayjs(model?.StartDate) : undefined,
+        PublishAt: model?.PublishAt ? dayjs(model.PublishAt) : undefined,
         Title: model?.Title,
         Days: appConst.ARR_DAYS_FEED[4],
         Property: {
@@ -221,6 +222,7 @@ const AddEditForm = ({ model, feedId }: Props) => {
         ...request,
         Id: isUpdate ? updateId : request.Id,
         StartDate: FormatDateSubmit(request.StartDate?.toString()),
+        PublishAt: request.PublishAt ? dayjs(request.PublishAt).format("YYYY-MM-DDTHH:mm:00") : null,
       };
       if (result.Id > 0) {
         await feedApi.update(result);
@@ -691,7 +693,6 @@ const AddEditForm = ({ model, feedId }: Props) => {
                       message: "Vui lòng chọn số ngày đăng tin",
                     },
                   ]}
-                  initialValue="30"
                 >
                   <LucideSelect
                     placeholder="Chọn"
@@ -741,15 +742,29 @@ const AddEditForm = ({ model, feedId }: Props) => {
                   <LucideInputNumber style={{ width: "100%" }} />
                 </Form.Item>
               </Col>
+              <Col xs={24}>
+                <Form.Item
+                  label="Hẹn giờ đăng"
+                  name="PublishAt"
+                  tooltip="Duyệt xong, tin chỉ hiện trên website từ giờ này. Để trống = hiện ngay khi duyệt."
+                >
+                  <LucideDatePicker
+                    showTime={{ format: "HH:mm" }}
+                    format="DD/MM/YYYY HH:mm"
+                    placeholder="Đăng ngay khi duyệt"
+                    disabledDate={(d) => d.isBefore(dayjs(), "day")}
+                    style={{ width: "100%" }}
+                  />
+                </Form.Item>
+              </Col>
 
               <Col xs={24}>
                 <Form.Item label="Tổng tiền" name="TotalPrice">
                   <LucideInputNumber
                     className="feed-create-total-price"
-                    bordered={false}
+                    variant="borderless"
                     readOnly
                     formatter={FormatNumber}
-                    defaultValue={0}
                   />
                 </Form.Item>
               </Col>
@@ -886,6 +901,7 @@ const AddEditForm = ({ model, feedId }: Props) => {
                   type="primary"
                   size="large"
                   disabled={
+                    model?.IsEditLocked ||
                     !model?.Author?.IsAdmin ||
                     model?.Author?.Id !== session?.user.Id
                   }
@@ -913,6 +929,7 @@ const AddEditForm = ({ model, feedId }: Props) => {
                   type="primary"
                   size="large"
                   disabled={
+                    model?.IsEditLocked ||
                     !model?.Author?.IsAdmin ||
                     model?.Author?.Id !== session?.user.Id
                   }

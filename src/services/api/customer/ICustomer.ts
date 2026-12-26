@@ -56,6 +56,7 @@ export interface ICustomerResponse extends ICustomerRequest {
   Stage: number;
   CanCare: boolean;
   CreatedBy: string;
+  CreatedById?: number | null;
   CreatedDate: string;
   ViewableUserAdminNames: string[];
   BuyingRequirement?: IPropRequirementResponse;

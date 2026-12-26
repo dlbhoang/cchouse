@@ -29,6 +29,10 @@ const apartmentApi = {
   add(data: IApartmentRequest) {
     return axiosClient.post<any, ISingleData<IApartmentResponse>>(url, data);
   },
+  /** Gửi mail cho admin yêu cầu thêm dự án chưa có. */
+  requestProject(name: string) {
+    return axiosClient.post(`${url}/Request`, { Name: name });
+  },
   update(data: IApartmentRequest) {
     return axiosClient.put(`${url}/${data.Id}`, data);
   },

@@ -1,4 +1,5 @@
 import { Button, Col, Form, Input, Row, Select } from "antd";
+import MobileFilter from "@/lib/components/shared/MobileFilter";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -301,9 +302,11 @@ const FeedFilter = ({
           <Input />
         </Form.Item>
       ))}
+      <MobileFilter>
       <div className="feed-filter-panel">
         {isWebsite ? websiteForm : smallScreen ? mobileForm : desktopForm}
       </div>
+      </MobileFilter>
       {showTitle && (
         <TitlePage title="QUẢN LÝ TIN ĐĂNG" />
       )}

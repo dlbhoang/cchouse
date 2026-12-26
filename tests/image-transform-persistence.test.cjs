@@ -29,3 +29,16 @@ test("viewer rotate and flip are rendered into a new image and uploaded before r
   assert.match(preview, /window\.setTimeout\(\(\) => setCropTarget/);
   assert.match(dialog, /zIndex=\{2000\}/);
 });
+
+test("cropping an image already stored on the server does not apply the watermark a second time", () => {
+  const upload = fs.readFileSync(
+    path.join(root, "src/lib/components/shared/components/app-upload.tsx"),
+    "utf8",
+  );
+
+  assert.ok(
+    upload.includes('const watermark = /^https?:\\/\\//.test(sourcePath ?? "") ? false : model.watermark;'),
+    "uploadReplacement must pass watermark=false when the crop source is a stored server URL",
+  );
+  assert.match(upload, /model\.TableName,\s*model\.resize,\s*watermark,/);
+});

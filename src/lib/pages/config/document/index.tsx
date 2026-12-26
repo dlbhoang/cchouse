@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { Popconfirm } from "antd";
-import dayjs from "dayjs";
-import DOMPurify from "dompurify";
-import JSZip from "jszip";
+import { Popconfirm } from 'antd';
+import dayjs from 'dayjs';
+import DOMPurify from 'dompurify';
+import JSZip from 'jszip';
 import {
   Check,
   ChevronDown,
@@ -20,20 +20,22 @@ import {
   Search,
   Trash2,
   X,
-} from "lucide-react";
-import { useSession } from "next-auth/react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { mutate } from "swr";
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { mutate } from 'swr';
+import { PropertyPagination } from '@/lib/components/admin/property/pagination';
+import { DatePicker } from '@/lib/components/antd-lucide';
+import { baseFilter } from '@/lib/core/configs/appConst';
+import { FormatDate } from '@/lib/core/utils/myFormat';
+import documentApi from '@/services/api/document/documentApi';
+import documentTypeApi from '@/services/api/document/documentTypeApi';
+import type {
+  IDocumentResponse,
+  IDocumentTypeResponse,
+} from '@/services/api/document/IDocument';
 
-import { baseFilter } from "@/lib/core/configs/appConst";
-import { DatePicker } from "@/lib/components/antd-lucide";
-import { PropertyPagination } from "@/lib/components/admin/property/pagination";
-import { FormatDate } from "@/lib/core/utils/myFormat";
-import documentApi from "@/services/api/document/documentApi";
-import documentTypeApi from "@/services/api/document/documentTypeApi";
-import type { IDocumentResponse, IDocumentTypeResponse } from "@/services/api/document/IDocument";
-
-import AddEditDocument from "./addEdit";
+import AddEditDocument from './addEdit';
 
 const canManage = (roleId?: number) => [1, 2].includes(roleId ?? 0);
 
@@ -51,8 +53,8 @@ type DocumentMetadata = IDocumentResponse & {
 
 const getFileUrl = (value: unknown): string | undefined => {
   const item = Array.isArray(value) ? value[0] : value;
-  if (typeof item === "string") return item.split("|")[0]?.trim() || undefined;
-  if (item && typeof item === "object") {
+  if (typeof item === 'string') return item.split('|')[0]?.trim() || undefined;
+  if (item && typeof item === 'object') {
     const file = item as { url?: string; Path?: string };
     return file.url ?? file.Path;
   }
@@ -60,22 +62,30 @@ const getFileUrl = (value: unknown): string | undefined => {
 };
 
 // Ảnh tải lên ở form Văn bản được lưu vào ô DocFile.
-const isImageUrl = (url?: string) => !!url && /\.(png|jpe?g|gif|webp)(?:$|[?#])/i.test(url);
+const isImageUrl = (url?: string) =>
+  !!url && /\.(png|jpe?g|gif|webp)(?:$|[?#])/i.test(url);
 
-const readPageCount = async (document: DocumentMetadata): Promise<number | undefined> => {
-  if (document.PageCount ?? document.Pages) return document.PageCount ?? document.Pages;
+const readPageCount = async (
+  document: DocumentMetadata
+): Promise<number | undefined> => {
+  if (document.PageCount ?? document.Pages)
+    return document.PageCount ?? document.Pages;
   const url = getFileUrl(document.PdfFile) ?? getFileUrl(document.DocFile);
   if (!url || isImageUrl(url)) return undefined;
 
   try {
-    const response = await fetch(url);
+    const response = await fetch(
+      `/api/image-proxy?url=${encodeURIComponent(url)}`
+    );
     if (!response.ok) return undefined;
     const bytes = await response.arrayBuffer();
     if (/\.pdf(?:$|[?#])/i.test(url) || getFileUrl(document.PdfFile) === url) {
-      const pdfText = new TextDecoder("latin1").decode(bytes);
-      const pageTreeCounts = [...pdfText.matchAll(/\/Type\s*\/Pages\b[\s\S]{0,2048}?\/Count\s+(\d+)/g)].map(
-        (match) => Number(match[1])
-      );
+      const pdfText = new TextDecoder('latin1').decode(bytes);
+      const pageTreeCounts = [
+        ...pdfText.matchAll(
+          /\/Type\s*\/Pages\b[\s\S]{0,2048}?\/Count\s+(\d+)/g
+        ),
+      ].map((match) => Number(match[1]));
       if (pageTreeCounts.length) return Math.max(...pageTreeCounts);
       const pageObjects = pdfText.match(/\/Type\s*\/Page\b/g)?.length;
       return pageObjects || undefined;
@@ -83,10 +93,13 @@ const readPageCount = async (document: DocumentMetadata): Promise<number | undef
 
     if (/\.docx(?:$|[?#])/i.test(url)) {
       const zip = await JSZip.loadAsync(bytes);
-      const xml = await zip.file("word/document.xml")?.async("string");
+      const xml = await zip.file('word/document.xml')?.async('string');
       if (!xml) return undefined;
-      const renderedBreaks = xml.match(/<(?:\w+:)?lastRenderedPageBreak\b/g)?.length ?? 0;
-      const explicitBreaks = xml.match(/<(?:\w+:)?br\b[^>]*(?:\w+:)?type=["']page["'][^>]*\/?\s*>/g)?.length ?? 0;
+      const renderedBreaks =
+        xml.match(/<(?:\w+:)?lastRenderedPageBreak\b/g)?.length ?? 0;
+      const explicitBreaks =
+        xml.match(/<(?:\w+:)?br\b[^>]*(?:\w+:)?type=["']page["'][^>]*\/?\s*>/g)
+          ?.length ?? 0;
       const breaks = Math.max(renderedBreaks, explicitBreaks);
       return breaks ? breaks + 1 : undefined;
     }
@@ -97,11 +110,14 @@ const readPageCount = async (document: DocumentMetadata): Promise<number | undef
 };
 
 const statusPresentation = (status?: string) => {
-  const value = status?.toLocaleLowerCase("vi") ?? "";
-  if (value.includes("duyệt") && !value.includes("chờ")) return { className: "approved", Icon: Check };
-  if (value.includes("từ chối") || value.includes("hủy")) return { className: "rejected", Icon: X };
-  if (value.includes("chờ") || value.includes("chưa")) return { className: "pending", Icon: Clock3 };
-  return { className: "unknown", Icon: CircleHelp };
+  const value = status?.toLocaleLowerCase('vi') ?? '';
+  if (value.includes('duyệt') && !value.includes('chờ'))
+    return { className: 'approved', Icon: Check };
+  if (value.includes('từ chối') || value.includes('hủy'))
+    return { className: 'rejected', Icon: X };
+  if (value.includes('chờ') || value.includes('chưa'))
+    return { className: 'pending', Icon: Clock3 };
+  return { className: 'unknown', Icon: CircleHelp };
 };
 
 const DocumentPage = () => {
@@ -110,19 +126,20 @@ const DocumentPage = () => {
   const [selected, setSelected] = useState<IDocumentResponse>();
   const [viewing, setViewing] = useState<DocumentMetadata>();
   const [confirmDeleteId, setConfirmDeleteId] = useState<number>();
-  const [keyword, setKeyword] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState<string>("");
-  const [selectedType, setSelectedType] = useState<string>("");
-  const [searchText, setSearchText] = useState("");
+  const [keyword, setKeyword] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState<string>('');
+  const [selectedType, setSelectedType] = useState<string>('');
+  const [searchText, setSearchText] = useState('');
   const [pageCounts, setPageCounts] = useState<Record<number, number>>({});
   const requestedPageCounts = useRef(new Set<number>());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const isAdmin = canManage(session?.user?.RoleId);
 
-  const { data: types, isLoading: loadingTypes } = documentTypeApi.useGet(baseFilter);
+  const { data: types, isLoading: loadingTypes } =
+    documentTypeApi.useGet(baseFilter);
   const { data: docs, isLoading: loadingDocuments } = documentApi.useGet({
     pageIndex: 1,
     pageSize: 1000,
@@ -131,9 +148,18 @@ const DocumentPage = () => {
   const documents = (docs?.data ?? []) as DocumentMetadata[];
 
   const statusOptions = useMemo(() => {
-    const names = new Set(documents.map((document) => document.StatusName?.trim()).filter(Boolean) as string[]);
-    ["Đã duyệt", "Chờ duyệt", "Từ chối"].forEach((name) => {
-      if (![...names].some((value) => value.toLocaleLowerCase("vi") === name.toLocaleLowerCase("vi"))) {
+    const names = new Set(
+      documents
+        .map((document) => document.StatusName?.trim())
+        .filter(Boolean) as string[]
+    );
+    ['Đã duyệt', 'Chờ duyệt', 'Từ chối'].forEach((name) => {
+      if (
+        ![...names].some(
+          (value) =>
+            value.toLocaleLowerCase('vi') === name.toLocaleLowerCase('vi')
+        )
+      ) {
         names.add(name);
       }
     });
@@ -141,22 +167,44 @@ const DocumentPage = () => {
   }, [documents]);
 
   const filteredDocuments = useMemo(() => {
-    const normalizedSearch = searchText.trim().toLocaleLowerCase("vi");
+    const normalizedSearch = searchText.trim().toLocaleLowerCase('vi');
     const from = dateFrom ? dayjs(dateFrom) : null;
     const to = dateTo ? dayjs(dateTo) : null;
     return documents.filter((document) => {
-      const documentDate = dayjs(document.PostedDate ?? document.PublishedDate ?? document.CreatedDate);
+      const documentDate = dayjs(
+        document.PostedDate ?? document.PublishedDate ?? document.CreatedDate
+      );
       const matchesSearch =
         !normalizedSearch ||
-        [document.Code, document.Id?.toString(), document.Name, document.Title, document.Summary, document.Note]
+        [
+          document.Code,
+          document.Id?.toString(),
+          document.Name,
+          document.Title,
+          document.Summary,
+          document.Note,
+        ]
           .filter(Boolean)
-          .some((value) => value?.toLocaleLowerCase("vi").includes(normalizedSearch));
-      const matchesType = !selectedType || String(document.DocumentTypeId) === selectedType;
+          .some((value) =>
+            value?.toLocaleLowerCase('vi').includes(normalizedSearch)
+          );
+      const matchesType =
+        !selectedType || String(document.DocumentTypeId) === selectedType;
       const matchesStatus =
-        !selectedStatus || (document.StatusName ?? "").toLocaleLowerCase("vi") === selectedStatus.toLocaleLowerCase("vi");
-      const matchesStart = !from || !documentDate.isValid() || !documentDate.isBefore(from, "day");
-      const matchesEnd = !to || !documentDate.isValid() || !documentDate.isAfter(to, "day");
-      return matchesSearch && matchesType && matchesStatus && matchesStart && matchesEnd;
+        !selectedStatus ||
+        (document.StatusName ?? '').toLocaleLowerCase('vi') ===
+          selectedStatus.toLocaleLowerCase('vi');
+      const matchesStart =
+        !from || !documentDate.isValid() || !documentDate.isBefore(from, 'day');
+      const matchesEnd =
+        !to || !documentDate.isValid() || !documentDate.isAfter(to, 'day');
+      return (
+        matchesSearch &&
+        matchesType &&
+        matchesStatus &&
+        matchesStart &&
+        matchesEnd
+      );
     });
   }, [dateFrom, dateTo, documents, searchText, selectedStatus, selectedType]);
 
@@ -164,8 +212,10 @@ const DocumentPage = () => {
     setPage(1);
   }, [dateFrom, dateTo, searchText, selectedStatus, selectedType]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredDocuments.length / pageSize));
-  const pagedDocuments = filteredDocuments.slice((page - 1) * pageSize, page * pageSize);
+  const pagedDocuments = filteredDocuments.slice(
+    (page - 1) * pageSize,
+    page * pageSize
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -177,7 +227,9 @@ const DocumentPage = () => {
         (document.PdfFile || document.DocFile)
     );
     if (!missingCounts.length) return;
-    missingCounts.forEach((document) => requestedPageCounts.current.add(document.Id as number));
+    missingCounts.forEach((document) =>
+      requestedPageCounts.current.add(document.Id as number)
+    );
     Promise.all(
       missingCounts.map(async (document) => ({
         id: document.Id as number,
@@ -204,12 +256,12 @@ const DocumentPage = () => {
   };
 
   const resetFilters = () => {
-    setDateFrom("");
-    setDateTo("");
-    setSelectedStatus("");
-    setSelectedType("");
-    setKeyword("");
-    setSearchText("");
+    setDateFrom('');
+    setDateTo('');
+    setSelectedStatus('');
+    setSelectedType('');
+    setKeyword('');
+    setSearchText('');
   };
 
   const handleDelete = async (id?: number) => {
@@ -245,13 +297,16 @@ const DocumentPage = () => {
             <span className="document-floating-label">Thời gian</span>
             <DatePicker.RangePicker
               aria-label="Thời gian đăng văn bản"
-              value={[dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]}
+              value={[
+                dateFrom ? dayjs(dateFrom) : null,
+                dateTo ? dayjs(dateTo) : null,
+              ]}
               onChange={(dates) => {
-                setDateFrom(dates?.[0]?.format("YYYY-MM-DD") ?? "");
-                setDateTo(dates?.[1]?.format("YYYY-MM-DD") ?? "");
+                setDateFrom(dates?.[0]?.format('YYYY-MM-DD') ?? '');
+                setDateTo(dates?.[1]?.format('YYYY-MM-DD') ?? '');
               }}
               format="DD/MM/YYYY"
-              placeholder={["Từ ngày", "Đến ngày"]}
+              placeholder={['Từ ngày', 'Đến ngày']}
               allowEmpty={[true, true]}
               variant="borderless"
             />
@@ -299,13 +354,17 @@ const DocumentPage = () => {
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") setSearchText(keyword);
+              if (event.key === 'Enter') setSearchText(keyword);
             }}
             placeholder="Tìm kiếm văn bản"
             className="document-filter-search"
           />
 
-          <button type="button" className="document-search-btn" onClick={() => setSearchText(keyword)}>
+          <button
+            type="button"
+            className="document-search-btn"
+            onClick={() => setSearchText(keyword)}
+          >
             <Search size={16} /> Tìm kiếm
           </button>
 
@@ -327,7 +386,7 @@ const DocumentPage = () => {
             className="document-primary-btn"
             onClick={openAdd}
             disabled={!isAdmin}
-            title={isAdmin ? undefined : "Bạn không có quyền thêm văn bản"}
+            title={isAdmin ? undefined : 'Bạn không có quyền thêm văn bản'}
           >
             <Plus size={16} /> Thêm mới
           </button>
@@ -345,8 +404,12 @@ const DocumentPage = () => {
                   <th className="col-code">Mã</th>
                   <th className="col-name">Tên văn bản</th>
                   <th className="col-optional col-optional-lg">Danh mục</th>
-                  <th className="col-optional col-optional-md text-center">Số trang</th>
-                  <th scope="col" className="col-optional col-optional-lg">Người viết</th>
+                  <th className="col-optional col-optional-md text-center">
+                    Số trang
+                  </th>
+                  <th scope="col" className="col-optional col-optional-lg">
+                    Người viết
+                  </th>
                   <th className="col-optional col-optional-sm">Ngày đăng</th>
                   <th>Người duyệt</th>
                   <th>Trạng thái</th>
@@ -368,21 +431,36 @@ const DocumentPage = () => {
                   </tr>
                 ) : (
                   pagedDocuments.map((document) => {
-                    const count = document.PageCount ?? document.Pages ?? (document.Id ? pageCounts[document.Id] : undefined);
-                    const { className: statusClass } = statusPresentation(document.StatusName);
+                    const count =
+                      document.PageCount ??
+                      document.Pages ??
+                      (document.Id ? pageCounts[document.Id] : undefined);
+                    const { className: statusClass } = statusPresentation(
+                      document.StatusName
+                    );
                     const displayName = document.Title || document.Name;
                     const approvalDate =
-                      document.ApprovedDate && dayjs(document.ApprovedDate).isValid()
-                        ? dayjs(document.ApprovedDate).format("DD/MM/YYYY HH:mm")
+                      document.ApprovedDate &&
+                      dayjs(document.ApprovedDate).isValid()
+                        ? dayjs(document.ApprovedDate).format(
+                            'DD/MM/YYYY HH:mm'
+                          )
                         : undefined;
                     return (
                       <tr key={document.Id}>
-                        <td className="col-code">{document.Code || (document.Id ? String(document.Id) : "—")}</td>
+                        <td className="col-code">
+                          {document.Code ||
+                            (document.Id ? String(document.Id) : '—')}
+                        </td>
                         <td className="col-name" title={displayName}>
-                          <span className="document-table-name">{displayName || "—"}</span>
+                          <span className="document-table-name">
+                            {displayName || '—'}
+                          </span>
                         </td>
                         <td className="col-optional col-optional-lg">
-                          {categories.find((type) => type.Id === document.DocumentTypeId)?.Name ?? "—"}
+                          {categories.find(
+                            (type) => type.Id === document.DocumentTypeId
+                          )?.Name ?? '—'}
                         </td>
                         <td className="col-optional col-optional-md text-center">
                           {count ? (
@@ -391,12 +469,18 @@ const DocumentPage = () => {
                               {count}
                             </span>
                           ) : (
-                            "—"
+                            '—'
                           )}
                         </td>
-                        <td className="col-optional col-optional-lg">{document.CreatedBy?.trim() || "—"}</td>
+                        <td className="col-optional col-optional-lg">
+                          {document.CreatedBy?.trim() || '—'}
+                        </td>
                         <td className="col-optional col-optional-sm">
-                          {FormatDate(document.PostedDate ?? document.PublishedDate ?? document.CreatedDate) || "—"}
+                          {FormatDate(
+                            document.PostedDate ??
+                              document.PublishedDate ??
+                              document.CreatedDate
+                          ) || '—'}
                         </td>
                         <td>
                           {document.ApprovedBy?.trim() ? (
@@ -405,7 +489,11 @@ const DocumentPage = () => {
                                 <Clock3 size={14} />
                                 {document.ApprovedBy.trim()}
                               </span>
-                              {approvalDate && <span className="document-approver-date">{approvalDate}</span>}
+                              {approvalDate && (
+                                <span className="document-approver-date">
+                                  {approvalDate}
+                                </span>
+                              )}
                             </div>
                           ) : (
                             <span className="text-secondary">—</span>
@@ -437,7 +525,11 @@ const DocumentPage = () => {
                               className="document-icon-btn"
                               disabled={!isAdmin}
                               aria-label={`Sửa ${displayName}`}
-                              title={isAdmin ? "Chỉnh sửa" : "Bạn không có quyền chỉnh sửa"}
+                              title={
+                                isAdmin
+                                  ? 'Chỉnh sửa'
+                                  : 'Bạn không có quyền chỉnh sửa'
+                              }
                               onClick={() => {
                                 setSelected(document);
                                 setOpenModal(true);
@@ -451,19 +543,35 @@ const DocumentPage = () => {
                                 className="document-icon-btn danger"
                                 disabled={!isAdmin}
                                 aria-label={`Xóa ${displayName}`}
-                                title={isAdmin ? "Xóa văn bản" : "Bạn không có quyền xóa"}
+                                title={
+                                  isAdmin
+                                    ? 'Xóa văn bản'
+                                    : 'Bạn không có quyền xóa'
+                                }
                                 onClick={() => setConfirmDeleteId(document.Id)}
                               >
                                 <Trash2 size={16} />
                               </button>
                               {confirmDeleteId === document.Id && (
-                                <div className="document-confirm-popover" role="dialog">
+                                <div
+                                  className="document-confirm-popover"
+                                  role="dialog"
+                                >
                                   <p>Xóa văn bản này?</p>
                                   <div className="document-confirm-actions">
-                                    <button type="button" onClick={() => setConfirmDeleteId(undefined)}>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setConfirmDeleteId(undefined)
+                                      }
+                                    >
                                       Hủy
                                     </button>
-                                    <button type="button" className="danger" onClick={() => handleDelete(document.Id)}>
+                                    <button
+                                      type="button"
+                                      className="danger"
+                                      onClick={() => handleDelete(document.Id)}
+                                    >
                                       Xóa
                                     </button>
                                   </div>
@@ -503,11 +611,25 @@ const DocumentPage = () => {
       />
 
       {viewing && (
-        <div className="document-view-overlay" role="presentation" onClick={() => setViewing(undefined)}>
-          <div className="document-view-modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+        <div
+          className="document-view-overlay"
+          role="presentation"
+          onClick={() => setViewing(undefined)}
+        >
+          <div
+            className="document-view-modal"
+            role="dialog"
+            aria-modal="true"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="document-view-header">
-              <h3>{viewing.Title || viewing.Name || "Thông tin văn bản"}</h3>
-              <button type="button" className="document-icon-btn" aria-label="Đóng" onClick={() => setViewing(undefined)}>
+              <h3>{viewing.Title || viewing.Name || 'Thông tin văn bản'}</h3>
+              <button
+                type="button"
+                className="document-icon-btn"
+                aria-label="Đóng"
+                onClick={() => setViewing(undefined)}
+              >
                 <X size={18} />
               </button>
             </div>
@@ -517,11 +639,20 @@ const DocumentPage = () => {
                 <div className="document-view-meta">
                   {(viewing.Summary || viewing.Content) && (
                     <div className="document-view-description">
-                      {viewing.Summary && <p><strong>Tóm tắt: </strong>{viewing.Summary}</p>}
+                      {viewing.Summary && (
+                        <p>
+                          <strong>Tóm tắt: </strong>
+                          {viewing.Summary}
+                        </p>
+                      )}
                       {viewing.Content && (
                         <div>
                           <strong>Nội dung: </strong>
-                          <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(viewing.Content) }} />
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: DOMPurify.sanitize(viewing.Content),
+                            }}
+                          />
                         </div>
                       )}
                     </div>
@@ -529,19 +660,27 @@ const DocumentPage = () => {
                   <div className="document-view-meta-row">
                     <div>
                       <span className="label">Tài liệu: </span>
-                      {categories.find((type) => type.Id === viewing.DocumentTypeId)?.Name ?? "—"}
+                      {categories.find(
+                        (type) => type.Id === viewing.DocumentTypeId
+                      )?.Name ?? '—'}
                     </div>
                     <div>
                       <span className="label">Trạng thái: </span>
-                      <span className={`document-status-inline ${statusPresentation(viewing.StatusName).className}`}>
-                        {viewing.StatusName || "—"}
+                      <span
+                        className={`document-status-inline ${statusPresentation(viewing.StatusName).className}`}
+                      >
+                        {viewing.StatusName || '—'}
                       </span>
                     </div>
                   </div>
                   <div className="document-view-meta-row">
                     <div>
                       <span className="label">Ngày đăng: </span>
-                      {FormatDate(viewing.PostedDate ?? viewing.PublishedDate ?? viewing.CreatedDate) || "—"}
+                      {FormatDate(
+                        viewing.PostedDate ??
+                          viewing.PublishedDate ??
+                          viewing.CreatedDate
+                      ) || '—'}
                     </div>
                     {viewing.ApprovedDate && (
                       <div>
@@ -555,19 +694,28 @@ const DocumentPage = () => {
                 <div className="document-view-preview">
                   {pdfUrl ? (
                     // Trình xem PDF của trình duyệt đã có sẵn ảnh thu nhỏ trang và ô "Trang x / y".
-                    <iframe src={`${pdfUrl.split("#")[0]}#navpanes=1&pagemode=thumbs`} title="Xem trước văn bản" />
+                    <iframe
+                      src={`${pdfUrl.split('#')[0]}#navpanes=1&pagemode=thumbs`}
+                      title="Xem trước văn bản"
+                    />
                   ) : imageUrl ? (
-                    // biome-ignore lint/performance/noImgElement: ảnh blob ngoài, không cần tối ưu của next/image
-                    <img src={imageUrl} alt={viewing.Title || viewing.Name || "Ảnh văn bản"} />
+                    <img
+                      src={imageUrl}
+                      alt={viewing.Title || viewing.Name || 'Ảnh văn bản'}
+                    />
                   ) : (
-                    <div className="document-view-empty">Chưa có bản xem trước cho văn bản này</div>
+                    <div className="document-view-empty">
+                      Chưa có bản xem trước cho văn bản này
+                    </div>
                   )}
                 </div>
               </div>
 
               <div className="document-view-side">
                 <div className="document-view-history">
-                  <div className="document-view-history-title">Lịch sử trạng thái</div>
+                  <div className="document-view-history-title">
+                    Lịch sử trạng thái
+                  </div>
                   {viewing.ApprovedDate ? (
                     <div className="document-view-history-item">
                       <span className="dot" />
@@ -582,7 +730,11 @@ const DocumentPage = () => {
                             {viewing.ApprovedBy}
                           </div>
                         )}
-                        <div className="strong">{viewing.Status === 2 ? "Đã từ chối văn bản" : "Đã duyệt văn bản"}</div>
+                        <div className="strong">
+                          {viewing.Status === 2
+                            ? 'Đã từ chối văn bản'
+                            : 'Đã duyệt văn bản'}
+                        </div>
                       </div>
                     </div>
                   ) : (
@@ -594,41 +746,81 @@ const DocumentPage = () => {
                   <div className="label">Tải về</div>
                   <div className="document-view-download-row">
                     {pdfUrl && (
-                      <a href={pdfUrl} target="_blank" rel="noreferrer" title="Tải file PDF" className="pdf">
+                      <a
+                        href={pdfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Tải file PDF"
+                        className="pdf"
+                      >
                         <FileText size={28} />
                         <span>PDF</span>
                       </a>
                     )}
                     {imageUrl && (
-                      <a href={imageUrl} target="_blank" rel="noreferrer" title="Tải ảnh" className="docx">
+                      <a
+                        href={imageUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Tải ảnh"
+                        className="docx"
+                      >
                         <FileImage size={28} />
                         <span>Ảnh</span>
                       </a>
                     )}
                     {docUrl && !imageUrl && (
-                      <a href={docUrl} target="_blank" rel="noreferrer" title="Tải file Word" className="docx">
+                      <a
+                        href={docUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Tải file Word"
+                        className="docx"
+                      >
                         <FileType2 size={28} />
                         <span>DOCX</span>
                       </a>
                     )}
-                    {!pdfUrl && !docUrl && <span className="text-secondary">Không có tệp đính kèm</span>}
+                    {!pdfUrl && !docUrl && (
+                      <span className="text-secondary">
+                        Không có tệp đính kèm
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="document-view-footer">
-              <button type="button" className="document-secondary-btn" onClick={() => setViewing(undefined)}>
+              <button
+                type="button"
+                className="document-secondary-btn"
+                onClick={() => setViewing(undefined)}
+              >
                 Hủy
               </button>
               {isPending && isAdmin ? (
                 <>
-                  <Popconfirm title="Từ chối văn bản này?" okText="Từ chối" cancelText="Hủy" onConfirm={() => handleReview(false)}>
-                    <button type="button" className="document-danger-btn" disabled={reviewing}>
+                  <Popconfirm
+                    title="Từ chối văn bản này?"
+                    okText="Từ chối"
+                    cancelText="Hủy"
+                    onConfirm={() => handleReview(false)}
+                  >
+                    <button
+                      type="button"
+                      className="document-danger-btn"
+                      disabled={reviewing}
+                    >
                       Từ chối
                     </button>
                   </Popconfirm>
-                  <button type="button" className="document-primary-btn" disabled={reviewing} onClick={() => handleReview(true)}>
+                  <button
+                    type="button"
+                    className="document-primary-btn"
+                    disabled={reviewing}
+                    onClick={() => handleReview(true)}
+                  >
                     Duyệt tài liệu
                   </button>
                 </>
@@ -637,7 +829,7 @@ const DocumentPage = () => {
                   type="button"
                   className="document-primary-btn"
                   disabled={!isAdmin}
-                  title={isAdmin ? undefined : "Bạn không có quyền chỉnh sửa"}
+                  title={isAdmin ? undefined : 'Bạn không có quyền chỉnh sửa'}
                   onClick={() => {
                     setViewing(undefined);
                     setSelected(viewing);
@@ -806,7 +998,7 @@ const DocumentPage = () => {
           height: 40px;
           padding: 0 16px;
           color: #fff;
-          font-size: 14px;
+          font-size: 16px;
           font-weight: 500;
           white-space: nowrap;
           background: #0688f0;
@@ -861,7 +1053,7 @@ const DocumentPage = () => {
           height: 40px;
           padding: 0 16px;
           color: #fff;
-          font-size: 14px;
+          font-size: 16px;
           font-weight: 500;
           background: #0688f0;
           border: none;

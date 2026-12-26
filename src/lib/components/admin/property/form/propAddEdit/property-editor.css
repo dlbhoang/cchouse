@@ -259,7 +259,7 @@
   background: #fff;
   box-shadow: 0 -6px 18px rgba(10, 35, 70, 0.04);
 }
-.property-editor__footer--modal { position: sticky; bottom: -16px; z-index: 10; margin: 18px -24px -16px; }
+.property-editor__footer--modal { position: sticky; bottom: 0; z-index: 10; margin: 18px 0 0; }
 .property-editor__footer--page { width: 100%; justify-content: center; }
 .property-editor__footer-note { display: flex; align-items: center; gap: 7px; color: #738092; font-size: 12px; }
 .property-editor__footer .ant-btn {
@@ -267,8 +267,8 @@
   min-width: 112px;
   height: 40px;
   padding: 0 18px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   box-shadow: none;
 }
 .property-editor__footer .ant-btn-primary { background: var(--editor-brand); }
@@ -279,7 +279,7 @@
   .property-editor__mode-group { margin-left: 0; }
   .property-editor .property-editor__panel > .ant-card-head { padding-inline: 14px; }
   .property-editor .property-editor__panel > .ant-card-body { padding: 18px 14px 4px; }
-  .property-editor__footer--modal { flex-wrap: wrap; margin-inline: -24px; padding: 12px 18px; }
+  .property-editor__footer--modal { flex-wrap: wrap; padding: 12px 18px; }
   .property-editor__footer-note { width: 100%; }
   .property-editor__footer-actions { display: flex; width: 100%; }
   .property-editor__footer-actions .ant-btn { flex: 1; }
@@ -563,7 +563,7 @@
   }
 }
 .property-editor--create:not(.property-editor--modal) #property-section-contact .property-contact-name {
-  grid-column: 2 / span 2;
+  grid-column: 2;
   grid-row: 1;
 }
 .property-editor__section-content textarea::placeholder { color: #a1a1aa; }
@@ -621,7 +621,8 @@
   background: white;
 }
 .property-editor--create:not(.property-editor--modal) .property-contact-price .ant-input-number-group-wrapper { width: 100%; }
-.property-editor--create:not(.property-editor--modal) .property-contact-price .ant-form-item-label { opacity: 0; }
+/* The unit select always has a value, so float the label only once the price itself is filled or focused. */
+.property-editor--create:not(.property-editor--modal) .property-contact-price .ant-form-item:not(:focus-within):not(:has(.ant-input-number input[value]:not([value=""]))) .ant-form-item-label { opacity: 0; }
 .property-editor__create-failure .ant-modal-content {
   padding: 24px;
   border: 1px solid #e5e5e5;
@@ -859,4 +860,402 @@
    column 3/4 placements would add squeezed implicit columns, so let items flow. */
 @media (max-width: 1023px) {
   .property-editor.property-editor--create #property-section-contact :is(.ant-card-body > .ant-row, .ant-card-body > .property-editor__section-content > .ant-row) > .ant-col.ant-col { grid-column: auto; grid-row: auto; }
+}
+
+/* ==========================================================================
+   Clarity & readability pass for new data-entry users:
+   - Static, high-contrast labels always visible above every field.
+   - Clear input/select borders, focus rings, disabled state, and placeholders.
+   - Grouped Section 3 (actual / legal / floor & structure) instead of a dense grid.
+   - Distinct section cards and address toggle bar for effortless scanning.
+   ========================================================================== */
+
+.property-editor.property-editor {
+  background: #f4f6f9;
+}
+
+.property-editor.property-editor .property-editor__toolbar {
+  margin-bottom: 14px;
+  padding: 16px 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.property-editor.property-editor .property-editor__sections {
+  background: transparent;
+  row-gap: 14px;
+}
+
+.property-editor.property-editor .property-editor__panel.ant-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+.property-editor.property-editor .property-editor__panel > .ant-card-head {
+  min-height: 52px;
+  padding: 0 24px;
+  border-bottom: 1px solid #e2e8f0 !important;
+  background: #f8fafc;
+}
+
+.property-editor.property-editor .property-editor__panel > .ant-card-head .ant-card-head-title {
+  padding: 14px 0;
+  border-bottom: 0;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.property-editor.property-editor .property-editor__panel > .ant-card-body {
+  padding: 20px 24px 22px;
+}
+
+@media (min-width: 768px) {
+  .property-editor.property-editor--create:not(.property-editor--modal) #property-section-contact .ant-card-extra {
+    top: 15px;
+    inset-inline-start: 240px;
+  }
+}
+
+@media (min-width: 992px) {
+  .property-editor.property-editor .property-editor__sections > :is(#property-section-features, #property-section-media) {
+    padding-right: 7px;
+  }
+  .property-editor.property-editor .property-editor__sections > :is(#property-section-notes, #property-section-video) {
+    padding-left: 7px;
+  }
+}
+
+/* Always keep labels static, legible, and above their controls. */
+.property-editor.property-editor .ant-form-item:not(:has(.form-item-checkbox)) > .ant-form-item-row > .ant-form-item-label,
+.property-editor.property-editor .ant-form-item > .ant-form-item-row > .ant-form-item-label,
+.property-editor.property-editor--create :is(.property-identity-row, .property-position-row, .property-address-entry .address-primary) .ant-form-item > .ant-form-item-row > .ant-form-item-label,
+.property-editor.property-editor--create .property-address-entry .address-primary .ant-form-item:has(#PropAddress_SubAddress) > .ant-form-item-row > .ant-form-item-label,
+.property-editor.property-editor--create #property-section-features .ant-form-item > .ant-form-item-row > .ant-form-item-label,
+.property-editor.property-editor--create:not(.property-editor--modal) .property-identity-status .ant-form-item > .ant-form-item-row > .ant-form-item-label,
+.property-editor.property-editor--create:not(.property-editor--modal) .property-contact-price .ant-form-item > .ant-form-item-row > .ant-form-item-label,
+.property-editor.property-editor #property-section-contact .property-contact-phone .ant-form-item-row > .ant-form-item-label,
+.property-editor.property-editor #property-section-area .ant-form-item:has(button) > .ant-form-item-row > .ant-form-item-label {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: 100%;
+  padding: 0 0 6px !important;
+  background: transparent !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  line-height: 18px !important;
+}
+
+.property-editor.property-editor .ant-form-item-row > .ant-form-item-label > label,
+.property-editor.property-editor .ant-form-item-row > .ant-form-item-label > label .ant-typography,
+.property-editor.property-editor--create :is(.property-identity-row, .property-position-row, .property-address-entry .address-primary) .ant-form-item-label > label,
+.property-editor.property-editor--create:not(.property-editor--modal) .property-identity-status .ant-form-item-label > label,
+.property-editor.property-editor--create #property-section-features .ant-form-item-label > label,
+.property-editor.property-editor #property-section-area .ant-form-item-label > label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  height: auto;
+  padding: 0 !important;
+  background: transparent !important;
+  color: #1e293b !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 18px !important;
+  white-space: nowrap;
+}
+
+.property-editor.property-editor .ant-form-item-label > label .text-\[\#dc3e42\],
+.property-editor.property-editor #property-section-contact .property-contact-phone label:has(> span) .form-item-checkbox > .ant-typography::after {
+  color: #dc2626 !important;
+  font-weight: 700;
+}
+
+/* Keep "Điện thoại *" left and "Ẩn" checkbox right on the header line above the phone input. */
+.property-editor.property-editor #property-section-contact .property-contact-phone .ant-form-item-label > label {
+  display: flex !important;
+  width: 100%;
+  height: 18px;
+}
+
+.property-editor.property-editor #property-section-contact .property-contact-phone .form-item-checkbox {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.property-editor.property-editor #property-section-contact .property-contact-phone .form-item-checkbox > * {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.property-editor.property-editor #property-section-contact .property-contact-phone .form-item-checkbox .ant-checkbox-wrapper {
+  color: #475569;
+  font-weight: 500;
+}
+
+/* Make empty placeholders readable and distinct from actual values. */
+.property-editor.property-editor .ant-select-selection-placeholder,
+.property-editor.property-editor :is(.ant-input, .ant-input-number-input)::placeholder,
+.property-editor.property-editor textarea::placeholder {
+  opacity: 1 !important;
+  color: #94a3b8 !important;
+  font-weight: 400;
+}
+
+.property-editor.property-editor :is(.ant-select-selection-item, .ant-input, .ant-input-number-input) {
+  color: #0f172a;
+  font-size: 14px;
+}
+
+/* Sharper borders and clearer hover/focus/disabled states. */
+.property-editor.property-editor :is(.ant-input, .ant-input-number, .ant-select-selector, .ant-input-affix-wrapper, .ant-picker, .property-structure-trigger) {
+  border-color: #cbd5e1 !important;
+  border-radius: 8px !important;
+  background-color: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.property-editor.property-editor :is(.ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-picker) {
+  min-height: 40px;
+}
+
+.property-editor.property-editor .ant-select-single:not(.ant-select-customize-input) .ant-select-selector,
+.property-editor.property-editor .ant-select-multiple .ant-select-selector {
+  min-height: 40px;
+}
+
+.property-editor.property-editor :is(.ant-input, .ant-input-number, .ant-select-selector, .ant-input-affix-wrapper, .ant-picker, .property-structure-trigger):hover:not(.ant-input-disabled):not(.ant-input-number-disabled) {
+  border-color: #94a3b8 !important;
+}
+
+.property-editor.property-editor .ant-select:not(.ant-select-disabled):hover .ant-select-selector {
+  border-color: #94a3b8 !important;
+}
+
+.property-editor.property-editor :is(.ant-input:focus, .ant-input-focused, .ant-input-affix-wrapper-focused, .ant-input-number-focused, .ant-select-focused .ant-select-selector, .ant-select-open .ant-select-selector, .ant-picker-focused, .property-structure-trigger:focus-visible) {
+  border-color: var(--editor-brand, #0688f0) !important;
+  box-shadow: 0 0 0 3px rgba(6, 136, 240, 0.14) !important;
+}
+
+.property-editor.property-editor :is(.ant-input-disabled, .ant-input[disabled], .ant-input-number-disabled, .ant-select-disabled .ant-select-selector) {
+  border-color: #cbd5e1 !important;
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  cursor: not-allowed;
+}
+
+.property-editor.property-editor .ant-select-disabled .ant-select-selection-item {
+  color: #475569 !important;
+}
+
+.property-editor.property-editor .ant-input-number-suffix {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Address section: align toggle bar, compact street "+", "Chi tiết", and map button. */
+.property-editor.property-editor .property-address-conversion {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 18px 0 16px !important;
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.property-editor.property-editor .property-address-conversion .ant-checkbox-wrapper,
+.property-editor.property-editor .property-address-conversion .ant-typography {
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.property-editor.property-editor .property-address-entry .address-primary {
+  align-items: start;
+  gap: 12px;
+}
+
+.property-editor.property-editor .property-address-entry .address-primary .ant-form-item {
+  margin-bottom: 0;
+}
+
+.property-editor.property-editor .property-address-entry .property-address-street,
+.property-editor.property-editor .property-address-entry .address-primary .ant-space-compact {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.property-editor.property-editor .property-address-entry .property-address-street > .ant-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-top: 24px;
+  border-color: #cbd5e1;
+  border-radius: 8px;
+  color: #334155;
+}
+
+.property-editor.property-editor .property-address-entry .property-address-street > .ant-btn:hover {
+  border-color: var(--editor-brand, #0688f0);
+  color: var(--editor-brand, #0688f0);
+  background: #f0f9ff;
+}
+
+.property-editor.property-editor .property-address-entry .property-address-map-cell {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 24px !important;
+}
+
+.property-editor.property-editor .property-address-entry .property-address-map-cell .property-editor__map-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.property-editor.property-editor .property-address-entry .property-address-add-old {
+  margin-top: 12px;
+  border-style: dashed;
+  border-color: #94a3b8;
+  border-radius: 8px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.property-editor.property-editor .property-address-entry .property-address-add-old:hover {
+  border-color: var(--editor-brand, #0688f0);
+  color: var(--editor-brand, #0688f0);
+  background: #f0f9ff;
+}
+
+.property-editor.property-editor .property-address-entry .address-second {
+  margin: 14px 0 0;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+/* Section 2 & Section 4 spacing with clear top labels. */
+.property-editor.property-editor #property-section-type .ant-card-body > .property-editor__section-content > .ant-row,
+.property-editor.property-editor #property-section-type .ant-card-body > .ant-row,
+.property-editor.property-editor #property-section-contact .ant-card-body > .property-editor__section-content > .ant-row,
+.property-editor.property-editor #property-section-contact .ant-card-body > .ant-row {
+  row-gap: 18px;
+  column-gap: 16px;
+}
+
+.property-editor.property-editor :is(.property-contact-price, .property-contact-rent-price, .property-contact-rent-term) .ant-space-compact {
+  display: flex;
+  gap: 6px;
+}
+
+/* Section 3: grouped sub-blocks so newcomers immediately separate actual, legal, and structure. */
+.property-editor.property-editor .property-area-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.property-editor.property-editor .property-area-group {
+  padding: 14px 16px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.property-editor.property-editor .property-area-group__title {
+  margin-bottom: 12px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.property-editor.property-editor .property-area-group__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.property-editor.property-editor .property-area-group--structure .property-area-field--structure {
+  grid-column: span 2;
+}
+
+.property-editor.property-editor .property-area-group .ant-form-item {
+  margin-bottom: 0;
+}
+
+.property-editor.property-editor .property-structure-trigger.ant-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 40px;
+  padding: 0 11px;
+  text-align: left;
+  box-shadow: none;
+}
+
+.property-editor.property-editor .property-structure-trigger__placeholder {
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.property-editor.property-editor .property-structure-trigger__value {
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.property-editor.property-editor .property-structure-trigger__icon {
+  flex: none;
+  color: #64748b;
+}
+
+@media (max-width: 1023px) {
+  .property-editor.property-editor .property-area-group__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .property-editor.property-editor .property-area-group--structure .property-area-field--structure {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 767px) {
+  .property-editor.property-editor .property-area-group__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .property-editor.property-editor .property-area-group--structure .property-area-field--structure {
+    grid-column: auto;
+  }
+  .property-editor.property-editor .property-editor__panel > .ant-card-head,
+  .property-editor.property-editor .property-editor__panel > .ant-card-body {
+    padding-inline: 16px;
+  }
+  .property-editor.property-editor .property-editor__toolbar {
+    padding: 14px 16px;
+  }
+  .property-editor.property-editor .property-address-entry .property-address-map-cell {
+    padding-top: 0 !important;
+  }
 }

@@ -177,13 +177,13 @@ export default function NewNotificationPopup({ userId, roleId }: Props) {
     /nghỉ lễ/i.test(item.Title.normalize("NFC")) && !item.Title.trimStart().startsWith('🎉')
       ? `🎉 ${item.Title}`
       : item.Title;
-  const notificationCode = `NB-HD-${String(item.Id).padStart(2, '0')}`;
+  const notificationCode = item.Code ?? `NB-KD-${String(item.Id).padStart(2, '0')}`;
   const close = () => setNotification(undefined);
 
   return (
     <aside
       aria-label="Thông báo mới"
-      className="fixed right-4 top-[94px] z-[100] min-h-[192px] w-[384px] max-w-[calc(var(--app-vw100)-32px)] overflow-hidden rounded-2xl bg-white text-[#0a0a0a] max-sm:top-20"
+      className="fixed right-4 top-[94px] z-[100] max-md:z-40 min-h-[192px] w-[384px] max-w-[calc(var(--app-vw100)-32px)] overflow-hidden rounded-2xl bg-white text-[#0a0a0a] max-sm:top-20"
       role="status"
     >
       <Link

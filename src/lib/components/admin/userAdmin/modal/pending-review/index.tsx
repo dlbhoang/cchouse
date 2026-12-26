@@ -234,7 +234,7 @@ const PendingReviewModal = ({
         title="Kích hoạt tài khoản"
         width={1000}
         centered
-        destroyOnClose
+        destroyOnHidden
         confirmLoading={loading}
         onCancel={() => setActivationOpen(false)}
         onOk={() => activationForm.submit()}

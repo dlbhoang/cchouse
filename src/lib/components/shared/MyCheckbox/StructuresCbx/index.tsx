@@ -11,14 +11,18 @@ const fallbackStructures: IEnumItem[] = [
   { Name: "Tầng áp mái", Value: 3 },
 ];
 
-export const getStructureOptions = (structures: IEnumItem[]) =>
-  fallbackStructures
-    .map((item) => structures.find((structure) => structure.Value === item.Value) ?? item)
-    .concat(structures.filter((item) => !fallbackStructures.some((fallback) => fallback.Value === item.Value)));
+// Danh sách lấy từ trang Cài đặt > Kết cấu; chỉ dùng bản cứng khi API chưa trả về.
+export const getStructureOptions = (structures: IEnumItem[] | undefined) =>
+  structures?.length ? structures : fallbackStructures;
 
 export const StructuresCbx = ({ value, onChange }: CheckboxType) => {
   const { enumList } = useAdminContext();
-  const structureOptions = getStructureOptions(enumList.Structures);
+  // Đã có ô chọn số hầm riêng; chỉ giữ chip "Hầm" cho dữ liệu cũ đang chọn nó để còn bỏ chọn được.
+  const structureOptions = getStructureOptions(enumList.Structures).filter(
+    (e) =>
+      e.Name.trim().toLowerCase() !== "hầm" ||
+      value?.toString().split(",").includes(e.Value.toString())
+  );
 
   return (
     <Checkbox.Group

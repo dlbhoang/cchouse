@@ -87,9 +87,9 @@ const AGENCY_DROPDOWN_FIELDS = [
 // Schema
 // ─────────────────────────────────────────────
 const schema = z.object({
-  ProvinceId: z.coerce.number().min(1, { message: "Vui lòng chọn Tỉnh / Thành phố" }),
-  DistrictId: z.coerce.number(),
-  WardId: z.coerce.number().min(1, { message: "Vui lòng chọn Phường / Xã" }),
+  ProvinceId: z.coerce.number<number>().min(1, { message: "Vui lòng chọn Tỉnh / Thành phố" }),
+  DistrictId: z.coerce.number<number>(),
+  WardId: z.coerce.number<number>().min(1, { message: "Vui lòng chọn Phường / Xã" }),
 });
 type AddressFormValues = z.infer<typeof schema>;
 

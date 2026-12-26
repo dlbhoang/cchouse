@@ -1,4 +1,5 @@
 import { Button, Col, Form, Input, Row, Tabs, Tooltip } from 'antd';
+import MobileFilter from "@/lib/components/shared/MobileFilter";
 import { FilterField } from "@/lib/components/shared/MyFormItem/FilterField";
 import { Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -83,6 +84,7 @@ const CustomerFilter = ({
       layout="vertical"
     >
       <Row gutter={[12, 12]}>
+        <MobileFilter>
         <Col xs={24} md={8} xl={4}>
           <SelectBase
             value="customer"
@@ -170,6 +172,8 @@ const CustomerFilter = ({
             />
           </Tooltip>
         </Col>
+
+        </MobileFilter>
 
         <Col span={24}>
           <div className="flex min-h-10 items-center justify-between gap-3">

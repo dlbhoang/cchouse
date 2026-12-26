@@ -49,7 +49,10 @@ export const AppRoutes = {
   internalChat: { url: `${admin}/internal-chat`, name: 'Chat nội bộ' },
 
   activity: { url: `${admin}/activity`, name: 'Lịch sử hoạt động' },
-  employeeActivity: { url: `${admin}/employee-activity`, name: 'Nhật ký nhân viên' },
+  employeeActivity: {
+    url: `${admin}/employee-activity`,
+    name: 'Nhật ký nhân viên',
+  },
   customer: { url: `${admin}/customer`, name: 'Khách hàng' },
   userWebsite: {
     url: `${admin}/customer${website}`,
@@ -85,10 +88,18 @@ export const AppRoutes = {
 
   // config group
   config: { url: `${admin}/config`, name: 'Cài đặt chung' },
+  sessions: {
+    url: `${admin}/config/sessions`,
+    name: 'Tài khoản đang đăng nhập',
+  },
   branch: { url: `${admin}/config/branch`, name: 'Chi nhánh' },
   notifications: { url: `${admin}/config/notifications`, name: 'Thông báo' },
   document: { url: `${admin}/config/document`, name: 'Văn bản' },
   propType: { url: `${admin}/config/propType`, name: 'Loại bất động sản' },
+  structure: { url: `${admin}/config/structure`, name: 'Kết cấu' },
+  amenity: { url: `${admin}/config/amenity`, name: 'Tiện ích xung quanh' },
+  imageReview: { url: `${admin}/config/image-review`, name: 'Duyệt ảnh tin' },
+  package: { url: `${admin}/config/package`, name: 'Gói & đơn hàng' },
 
   news: { url: `${admin}/config/news`, name: 'Quản lý tin tức' },
   recruitment: { url: `${admin}/config/recruitment`, name: 'Tuyển dụng' },
@@ -115,4 +126,6 @@ export const AppRoutes = {
   suDung: { url: `${admin}/su-dung`, name: 'Sử dụng phần mềm' },
   hoaHongBan: { url: `${admin}/hoa-hong-nha-ban`, name: 'Hoa hồng nhà bán' },
   hoaHongThue: { url: `${admin}/hoa-hong-nha-thue`, name: 'Hoa hồng nhà thuê' },
+  hoiDapQuyDinh: { url: `${admin}/hoi-dap-quy-dinh`, name: 'Hỏi đáp quy định' },
+  goiThuAi: { url: `${admin}/goi-thu-ai`, name: 'Gọi thử AI' },
 };

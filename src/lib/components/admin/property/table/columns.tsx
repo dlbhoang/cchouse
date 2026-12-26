@@ -496,7 +496,8 @@ Props): ColumnsType<IPropResponse> => {
                   onClick={() => {
                     onCompare({
                       Id: record.Id,
-                      Image: record.MainImage ? record.MainImage.Path : "/home.jpg",
+                      Image: record.MainImage ? record.MainImage.Path : appConst.PROP_FALLBACK_IMAGE,
+                      PriceVnd: record.PriceVnd,
                       DisplayPrice: record.DisplayPrice,
                       PricePerSquareMeter: record.PricePerSquareMeter,
                       DisplayAddress: record.PropAddress.DisplayAddress,

@@ -19,6 +19,7 @@ import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect"
 import { LocationSelect } from "@/lib/components/shared/MySelect/LocationSelect";
 import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
 import { ApartmentUnitTypeSelect } from "@/lib/components/shared/MySelect/apartment-unit-type";
+import apartmentApi from "@/services/api/apartment/apartmentApi";
 import { IApartmentResponse } from "@/services/api/apartment/IApartment";
 import { IFeedResponse } from "@/services/api/feed/IFeed";
 
@@ -72,7 +73,24 @@ const ApartmentUnitItem = ({ form }: Props) => {
           <Form.Item
             label="Tên chung cư"
             name={["Property", "ApartmentName"]}
-            rules={[{ required: true }]}
+            validateTrigger="onSubmit"
+            rules={[
+              { required: true },
+              {
+                // Dự án chưa có trong danh mục thì chưa được đăng; tin cũ không đổi tên dự án vẫn lưu được.
+                validator: async (_, value?: string) => {
+                  const name = value?.trim().toLowerCase();
+                  const untouched =
+                    Number(form.getFieldValue("Id")) > 0 &&
+                    !form.isFieldTouched(["Property", "ApartmentName"]);
+                  if (!name || untouched) return;
+                  const { data } = await apartmentApi.get({ pageIndex: 1, pageSize: 100, search: value?.trim() });
+                  if (!data?.some((item) => item.Name.trim().toLowerCase() === name)) {
+                    throw new Error("Không tìm thấy dự án cần đăng tin, hãy chọn dự án trong danh sách hoặc yêu cầu thêm");
+                  }
+                },
+              },
+            ]}
           >
             <ApartmentAutoComplete
               onSelect={(value, option: any) => {

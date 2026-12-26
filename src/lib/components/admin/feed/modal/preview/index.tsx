@@ -65,7 +65,7 @@ const FeedModalPreview = ({
   handleCancel,
   onSubmit,
 }: Props) => {
-  const refDate = useRef<Dayjs>();
+  const refDate = useRef<Dayjs>(undefined);
   const { enumList, managedUsers } = useAdminContext();
   const [reason, setReason] = useState<string>();
   const { data: session } = useSession();
@@ -243,12 +243,12 @@ const FeedModalPreview = ({
                     <Button type="primary" icon={<img src="/images/feed-detail/submit.svg" alt="" />} onClick={onSubmit}>Gửi duyệt</Button>
                   </>
                 )}
-                {showEdit && (
+                {showEdit && !liveData.IsEditLocked && (
                   <Button className="feed-footer-edit" icon={<img src="/images/feed-detail/edit.svg" alt="" />} href={`${AppRoutes.feed.url}/${liveData.Id}`}>
                     Chỉnh sửa
                   </Button>
                 )}
-                {[2, 3].includes(liveData.Status) && (
+                {[2, 3].includes(liveData.Status) && !liveData.IsEditLocked && (
                   <Button
                     type="primary"
                     size="large"

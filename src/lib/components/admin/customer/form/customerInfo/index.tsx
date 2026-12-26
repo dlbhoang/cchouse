@@ -173,7 +173,7 @@ const CustomerInfo = ({ form, model }: Props) => {
           <Switch />
         </Form.Item>
       </Col> */}
-      {(!model || session?.user.Name === model?.CreatedBy) && (
+      {(!model || session?.user.Id === model?.CreatedById) && (
         <Col xs={24} className="customer-access-field">
           <Form.Item
             label="Nhân sự chăm sóc"

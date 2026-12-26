@@ -144,7 +144,7 @@ export const AddressSelectCustom = ({
     )?.Name,
   });
 
-  const dropdownRender = () => (
+  const popupRender = () => (
     <div
       className={`property-address-dropdown-panel ${
         mapMode ? "map-address-dropdown-panel" : ""
@@ -351,13 +351,13 @@ export const AddressSelectCustom = ({
     </div>
   );
 
-  if (inline) return dropdownRender();
+  if (inline) return popupRender();
 
   return (
     <Dropdown
       trigger={["click"]}
       transitionName={mapMode ? "map-filter-popup" : undefined}
-      popupRender={dropdownRender}
+      popupRender={popupRender}
       overlayClassName={
         mapMode
           ? "map-address-dropdown"

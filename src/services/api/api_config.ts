@@ -31,7 +31,7 @@ axiosClient.interceptors.request.use(
 
 // Bumped when a lookup (branch, role, user, address...) is saved, so the cached lookups reload.
 export const LOOKUPS_STALE_KEY = "context-lookups-stale-at";
-const LOOKUP_ROUTE = /^\/?(Branch|Role|PropType|Province|District|Ward|Street|UserAdmin|Utils)\b/i;
+const LOOKUP_ROUTE = /^\/?(Branch|Role|PropType|Structure|Province|District|Ward|Street|UserAdmin|Utils)\b/i;
 
 axiosClient.interceptors.response.use(
   (response: AxiosResponse<any>) => {

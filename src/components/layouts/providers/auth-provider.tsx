@@ -1,4 +1,6 @@
 "use client";
+// antd v5 cần bản vá này để message/Modal tĩnh chạy được trên React 19 (Next 15).
+import "@ant-design/v5-patch-for-react-19";
 import vi_VN from "antd/locale/vi_VN";
 
 import { SessionProvider } from "next-auth/react";

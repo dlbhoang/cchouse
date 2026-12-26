@@ -1,33 +1,33 @@
-"use client";
+'use client';
 
-import { HousePlus, X } from "lucide-react";
-import { useState } from "react";
-import { mutate } from "swr";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { HousePlus, X } from 'lucide-react';
+import { useState } from 'react';
+import { mutate } from 'swr';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { ETransType } from "@/lib/core/enum";
-import { cn } from "@/lib/utils";
-import type { IApartmentUnitResponse } from "@/services/api/apartment/unit/IApartmentUnit";
-import meApi from "@/services/api/meApi";
-import ApartmentUnitSimpleCard from "../features/apartment-unit/simple-card";
+} from '@/components/ui/tooltip';
+import { ETransType } from '@/lib/core/enum';
+import { cn } from '@/lib/utils';
+import type { IApartmentUnitResponse } from '@/services/api/apartment/unit/IApartmentUnit';
+import meApi from '@/services/api/meApi';
+import ApartmentUnitSimpleCard from '../features/apartment-unit/simple-card';
 
 interface PropCartsProps {
   className?: string;
@@ -35,14 +35,14 @@ interface PropCartsProps {
 
 interface CartSectionProps {
   items: IApartmentUnitResponse[] | undefined;
-  type: "sell" | "rent";
+  type: 'sell' | 'rent';
   onRemove: (propId: number) => void;
 }
 
-const EmptyCartState = ({ type }: { type: "sell" | "rent" }) => (
+const EmptyCartState = ({ type }: { type: 'sell' | 'rent' }) => (
   <div className="text-center py-8 text-muted-foreground">
     <HousePlus className="h-8 w-8 mx-auto mb-2 opacity-50" />
-    <p>Chưa có căn hộ {type === "sell" ? "mua bán" : "cho thuê"} nào</p>
+    <p>Chưa có căn hộ {type === 'sell' ? 'mua bán' : 'cho thuê'} nào</p>
   </div>
 );
 
@@ -103,7 +103,7 @@ const useCartActions = () => {
       await meApi.toggleSaveApartmentUnit(propId);
       mutate(meApi.mutateSaveApartmentUnitKey);
     } catch (error) {
-      console.error("Error removing toggleSaveApartmentUnit:", error);
+      console.error('Error removing toggleSaveApartmentUnit:', error);
       // TODO: Add proper error handling/notification
     }
   };
@@ -126,7 +126,8 @@ export function ApartmentUnitCarts({ className }: PropCartsProps) {
         <Button
           variant="outline"
           size="icon"
-          className={cn("rounded-full", className)}
+          aria-label="Giỏ hàng căn hộ"
+          className={cn('rounded-full', className)}
         >
           <Tooltip>
             <TooltipTrigger asChild>
@@ -137,7 +138,7 @@ export function ApartmentUnitCarts({ className }: PropCartsProps) {
                     variant="warning"
                     className="absolute -end-4 -top-4 h-4 w-4 rounded-full p-0 flex items-center justify-center text-xs text-white"
                   >
-                    {totalCount > 99 ? "99+" : totalCount}
+                    {totalCount > 99 ? '99+' : totalCount}
                   </Badge>
                 )}
               </div>

@@ -338,7 +338,8 @@
   .property-detail-dialog-header { min-height: 70px; padding: 10px 16px; }
   .property-detail-dialog-header h2 { font-size: 18px; line-height: 26px; }
   .property-detail-dialog-toolbar { min-height: 0; height: auto; flex-direction: column; align-items: stretch; padding: 0 12px 8px; }
-  .property-detail-dialog-tabs { min-height: 48px; flex-shrink: 0; }
+  /* Toolbar xếp dọc: flex-basis 500px (dành cho chiều ngang) sẽ thành chiều cao 500px, nên bỏ đi. */
+  .property-detail-dialog-tabs { flex: 0 0 auto; min-height: 48px; }
   .property-detail-dialog-tabs button { padding: 8px; }
   .property-detail-dialog-audit { min-height: 24px; gap: 4px 12px; flex-wrap: wrap; font-size: 11px; }
   .property-detail-dialog-summary { grid-template-columns: 90px 1fr; padding: 20px 16px; }
@@ -357,7 +358,7 @@
 .property-detail-page .property-detail-dialog-scroll { overflow: visible; max-height: none; }
 .property-detail-page .property-detail-dialog-footer { background: white; }
 @media (min-width: 768px) {
-  .property-detail-page { width: calc(100% - 16px); height: calc(var(--app-vh100) - 72px); margin-top: -24px; background: transparent; }
+  .property-detail-page { width: 100%; height: calc(var(--app-vh100) - 72px); margin-top: -24px; background: transparent; }
   .property-detail-page .property-detail-dialog { height: 100%; }
   .property-detail-page .property-detail-dialog-header { min-height: 64px; padding: 0; }
   .property-detail-page .property-detail-dialog-toolbar { min-height: 46px; background: white; }
@@ -365,10 +366,11 @@
   .property-detail-page .property-detail-dialog-scroll { min-height: 0; overflow: auto; padding: 20px 26px; background: white; }
   .property-detail-page .property-detail-dialog-overview { gap: 24px; }
   .property-detail-page .property-detail-dialog-section h3 { margin-bottom: 10px; font-size: 13px; line-height: 18px; }
-  .property-detail-page .property-detail-dialog-grid { width: min(100%, 900px); row-gap: 10px; }
+  .property-detail-page .property-detail-dialog-grid { width: 100%; row-gap: 10px; }
   .property-detail-page .property-detail-dialog-field > span,
   .property-detail-page .property-detail-dialog-field strong { font-size: 12px; line-height: 16px; }
-  .property-detail-page .property-detail-dialog-footer { padding: 5px 16px; }
+  /* Chừa chỗ bong bóng chat nổi (56px, cách mép phải 24px) để không che nút Đăng tin. */
+  .property-detail-page .property-detail-dialog-footer { padding: 5px 80px 5px 16px; }
   .property-detail-page:not(.property-detail-page--overview) { height: auto; }
   .property-detail-page:not(.property-detail-page--overview) .property-detail-dialog { height: auto; }
   .property-detail-page:not(.property-detail-page--overview) .property-detail-dialog-scroll { flex: 0 1 auto; max-height: calc(var(--app-vh100) - 220px); }
@@ -389,6 +391,24 @@
   .property-detail-page .property-detail-dialog-tabs button { white-space: nowrap; }
   .property-detail-page .property-detail-dialog-summary,
   .property-detail-page .property-detail-dialog-grid { grid-template-columns: 1fr; }
+  /* Mỗi trường một dòng: nhãn trái, giá trị phải — không bỏ trống nửa phải màn hình. */
+  .property-detail-page .property-detail-dialog-overview .property-detail-dialog-grid { row-gap: 0; }
+  .property-detail-page .property-detail-dialog-overview .property-detail-dialog-field,
+  .property-detail-page .property-detail-dialog-summary > div {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f1f3;
+  }
+  .property-detail-page .property-detail-dialog-overview .property-detail-dialog-field > span,
+  .property-detail-page .property-detail-dialog-summary > div > span { flex: 0 0 auto; max-width: 45%; }
+  .property-detail-page .property-detail-dialog-overview .property-detail-dialog-field strong,
+  .property-detail-page .property-detail-dialog-summary > div > strong { text-align: right; }
+  .property-detail-page .property-detail-dialog-summary { gap: 0; padding-top: 8px; padding-bottom: 8px; }
+  .property-detail-page .property-detail-dialog-footer { padding: 12px 16px; }
+  .property-detail-page .property-detail-dialog-footer button { white-space: nowrap; }
 }
 
 .property-map-detail-root .ant-modal-mask {

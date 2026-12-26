@@ -211,7 +211,7 @@ export default function TopNotification() {
         <div role="tablist" className="flex h-[46px] items-end border-b border-[#e5e5e5] px-6 text-sm font-medium">
           {(["customer", "internal"] as const).map((value) => <button type="button" role="tab" key={value} aria-selected={audience === value} onClick={() => { setAudience(value); setCategory("all"); }} className={`flex h-[46px] items-center gap-1 border-b-2 px-4 ${audience === value ? "border-[#0688f0] font-semibold" : "border-transparent"}`}>{value === "customer" ? "Khách hàng" : "Nội bộ"}{value === "internal" && (count?.data ?? 0) > 0 && <span className="flex size-[26px] items-center justify-center rounded-full bg-[#dc3e42] text-xs font-normal text-white">{(count?.data ?? 0) > 99 ? "99+" : count?.data}</span>}</button>)}
         </div>
-        <div className="flex h-[64px] items-center gap-2 overflow-x-auto px-6 scrollbar-none">
+        <div className="flex min-h-[64px] flex-wrap items-center gap-2 px-6 py-3">
           {(audience === "customer" ? customerCategories : internalCategories).map(([value, label]) => {
             const categoryCount =
               audience === "customer" || value === "interaction" || value === "suggestion"
@@ -223,7 +223,7 @@ export default function TopNotification() {
             return <button type="button" key={value} onClick={() => setCategory(value)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium leading-5 ${category === value ? "bg-[#0a0a0a] text-white" : "bg-[#f5f5f5] text-[#0a0a0a]"}`}>{label}<span className="ml-1">({categoryCount}{audience === "internal" && hasMore ? "+" : ""})</span></button>;
           })}
         </div>
-        <div className="max-h-[min(896px,calc(var(--app-vh100)-190px))] min-h-[200px] overflow-y-auto" onScroll={(event) => { const target = event.currentTarget; if (audience === "internal" && hasMore && !isLoading && target.scrollHeight - target.scrollTop <= target.clientHeight + 16) setOpts((previous) => ({ ...previous, pageIndex: previous.pageIndex + 1 })); }}>
+        <div className="max-h-[min(896px,calc(var(--app-vh100)-226px))] min-h-[200px] overflow-y-auto" onScroll={(event) => { const target = event.currentTarget; if (audience === "internal" && hasMore && !isLoading && target.scrollHeight - target.scrollTop <= target.clientHeight + 16) setOpts((previous) => ({ ...previous, pageIndex: previous.pageIndex + 1 })); }}>
           {visible.map((item) => {
             const { Icon, color } = iconFor(item.Notification);
             const unread = item.Status === 0;

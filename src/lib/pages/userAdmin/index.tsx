@@ -53,7 +53,7 @@ const UserAdminPage = () => {
   };
   return (
     <Card>
-      <UserAdminFilter onSubmit={handleFilter} model={searchOptions} />
+        <UserAdminFilter onSubmit={handleFilter} model={searchOptions} />
 
       <UserAdminTable
         loading={isValidating}

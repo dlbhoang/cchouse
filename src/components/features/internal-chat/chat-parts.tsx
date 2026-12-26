@@ -1,13 +1,16 @@
 "use client";
 
 import dayjs from "dayjs";
-import { Alert, Avatar, Badge, Button, Empty, Input, List, Segmented, Spin, Tag, message } from "antd";
+import { Alert, Avatar, Badge, Button, Empty, Input, List, Spin, Tag, message } from "antd";
 import { ImagePlus, Send } from "lucide-react";
 import { useSession } from "next-auth/react";
+import type { TextAreaRef } from "antd/es/input/TextArea";
 import { useEffect, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
-import internalChatApi, { type ChatConv, type ChatKind, convKey } from "@/services/api/internalChatApi";
+import internalChatApi, { type ChatConv, convKey } from "@/services/api/internalChatApi";
+import { PropPicker, propMessageText } from "./prop-picker";
+import propertyApi from "@/services/api/property/propertyApi";
 
 export const CHAT_STAFF_ROLES = [1, 2];
 const MAX_LENGTH = 2000;
@@ -25,6 +28,26 @@ export function formatChatTime(value: string) {
   return date.isSame(dayjs(), "day") ? date.format("HH:mm") : date.format("DD/MM HH:mm");
 }
 
+// Ảnh điện thoại 4–8MB tải lên rất lâu: thu về cạnh dài 1600px, JPEG 82% (thường còn 200–400KB).
+const MAX_SIDE = 1600;
+async function shrinkImage(file: File): Promise<File> {
+  if (file.type === "image/gif") return file; // giữ ảnh động
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 500_000) return file;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.82));
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } catch {
+    return file; // trình duyệt không đọc được thì gửi nguyên bản
+  }
+}
+
 function firstImage(files?: FileList | null) {
   return Array.from(files ?? []).find((f) => f.type.startsWith("image/"));
 }
@@ -35,8 +58,10 @@ export function ChatBox({ conv }: { conv: ChatConv }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [pendingImage, setPendingImage] = useState<string>();
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<TextAreaRef>(null);
   const { data, error, isLoading, mutate } = internalChatApi.useMessages(conv);
   const messages = Array.isArray(data?.data) ? data.data : [];
   const lastId = messages.at(-1)?.Id;
@@ -59,8 +84,26 @@ export function ChatBox({ conv }: { conv: ChatConv }) {
   };
 
   const send = async () => {
-    const content = text.trim();
+    // Bộ gõ tiếng Việt trên điện thoại chưa đẩy chữ đang ghép dấu vào state: đọc thẳng từ ô nhập.
+    const content = (inputRef.current?.resizableTextArea?.textArea.value ?? text).trim();
     if (!content || sending) return;
+    // Dòng cuối là "#<mã BĐS>": thay bằng thông tin BĐS để xem lại, chưa gửi.
+    const code = content.match(/(?:^|\n)#(\d+)$/);
+    if (code) {
+      setSending(true);
+      try {
+        const prop = (await propertyApi.getById(Number(code[1]))).data;
+        if (!prop) throw new Error();
+        const before = content.slice(0, code.index).trim();
+        setText((before ? `${before}\n${propMessageText(prop)}` : propMessageText(prop)).slice(0, MAX_LENGTH));
+      } catch {
+        message.warning(`Không tìm thấy bất động sản mã ${code[1]}.`);
+      } finally {
+        setSending(false);
+        inputRef.current?.focus();
+      }
+      return;
+    }
     setSending(true);
     try {
       await internalChatApi.send(conv, content);
@@ -85,13 +128,19 @@ export function ChatBox({ conv }: { conv: ChatConv }) {
       return;
     }
     setSending(true);
+    // Hiện ảnh ngay từ máy, không chờ tải lên xong.
+    const preview = URL.createObjectURL(file);
+    setPendingImage(preview);
+    stickRef.current = true;
     try {
-      const imageUrl = await internalChatApi.uploadImage(file);
+      const imageUrl = await internalChatApi.uploadImage(await shrinkImage(file));
       await internalChatApi.send(conv, "", imageUrl);
       await afterSend();
     } catch (err: any) {
       message.error(err?.message || "Gửi ảnh thất bại.");
     } finally {
+      setPendingImage(undefined);
+      URL.revokeObjectURL(preview);
       setSending(false);
     }
   };
@@ -181,8 +230,23 @@ export function ChatBox({ conv }: { conv: ChatConv }) {
             </div>
           );
         })}
+        {pendingImage && (
+          <div className="flex justify-end">
+            <div className="max-w-[80%] text-right">
+              <div className="mb-1 text-xs text-gray-500">Đang gửi…</div>
+              <img
+                src={pendingImage}
+                alt="Ảnh đang gửi"
+                className="max-h-60 max-w-full rounded-2xl border object-contain opacity-60"
+                onLoad={() => stickRef.current && scrollToEnd()}
+              />
+            </div>
+          </div>
+        )}
       </div>
-      <div className="flex items-end gap-1 border-t p-2">
+      {/* Khớp InternalChatPurgeBackgroundService: server xoá tin + ảnh của ngày trước. */}
+      <p className="border-t px-3 pt-1 text-center text-xs text-gray-400">Tin nhắn và ảnh tự xóa sau 0h</p>
+      <div className="flex items-end gap-1 p-2">
         <input
           ref={fileRef}
           type="file"
@@ -201,7 +265,15 @@ export function ChatBox({ conv }: { conv: ChatConv }) {
           aria-label="Gửi ảnh"
           title="Gửi ảnh (hoặc dán Ctrl+V, kéo thả ảnh vào khung chat)"
         />
+        <PropPicker
+          disabled={sending}
+          onPick={(info) => {
+            setText((prev) => (prev.trim() ? `${prev}\n${info}` : info).slice(0, MAX_LENGTH));
+            inputRef.current?.focus();
+          }}
+        />
         <Input.TextArea
+          ref={inputRef}
           aria-label="Nội dung tin nhắn"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -213,6 +285,7 @@ export function ChatBox({ conv }: { conv: ChatConv }) {
             }
           }}
           onPressEnter={(e) => {
+            if (e.nativeEvent.isComposing) return; // Enter để chốt dấu, chưa phải gửi
             if (!e.shiftKey) {
               e.preventDefault();
               send();
@@ -220,14 +293,13 @@ export function ChatBox({ conv }: { conv: ChatConv }) {
           }}
           autoSize={{ minRows: 1, maxRows: 5 }}
           maxLength={MAX_LENGTH}
-          placeholder="Aa (Enter gửi, dán/kéo thả ảnh)"
+          placeholder="Aa (gõ #mã BĐS + Enter để chèn thông tin)"
         />
         <Button
           type="primary"
           icon={<Send size={16} />}
           loading={sending}
           onClick={send}
-          disabled={!text.trim()}
           aria-label="Gửi"
         />
       </div>
@@ -244,7 +316,6 @@ export function ConversationList({
   onSelect: (conv: ChatConv) => void;
 }) {
   const { isStaff } = useIsChatStaff();
-  const [startKind, setStartKind] = useState<ChatKind>("direct");
   const { data, error, isLoading } = internalChatApi.useConversations();
   const items = Array.isArray(data?.data) ? [...data.data] : [];
 
@@ -263,28 +334,16 @@ export function ConversationList({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-2 border-b p-2">
-        {isStaff && (
-          <Segmented
-            block
-            size="small"
-            value={startKind}
-            onChange={(v) => setStartKind(v as ChatKind)}
-            options={[
-              { label: "Nhắn riêng", value: "direct" },
-              { label: `Với tư cách ${MANAGEMENT_NAME}`, value: "staff" },
-            ]}
-          />
-        )}
         <UserAdminSelect
           className="w-full"
           showSearch
           exceptCurrentUser
-          placeholder={startKind === "staff" && isStaff ? "Nhắn nhân viên (Ban quản lý)..." : "Nhắn cho đồng nghiệp..."}
+          placeholder="Nhắn cho đồng nghiệp..."
           value={undefined}
           onChange={(value: any, option: any) =>
             value &&
             onSelect({
-              kind: isStaff ? startKind : "direct",
+              kind: "direct",
               peerId: Number(value),
               name: option?.label ?? "Đồng nghiệp",
             })

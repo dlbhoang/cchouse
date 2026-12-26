@@ -3,12 +3,10 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
-  swcMinify: true,
   reactStrictMode: true,
   output: 'standalone',
   // Chỉ khai báo khi build production: Turbopack (next dev --turbo) từ chối chạy nếu có compiler.removeConsole.
-  ...(process.env.NODE_ENV === 'production' ? { compiler: { removeConsole: true } } : {}),
-  images: {
+  ...(process.env.NODE_ENV === 'production' ? { compiler: { removeConsole: true } } : {}),  images: {
     unoptimized: true,
     remotePatterns: [
       {

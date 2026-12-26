@@ -60,7 +60,7 @@ const FeedPage = ({ searchParams }: Props) => {
 
   return (
     <Card className="feed-management-page">
-      <FeedFilter model={filterState} onSubmit={handleFilter} />
+        <FeedFilter model={filterState} onSubmit={handleFilter} />
       <FeedTable
         loading={isLoading}
         total={data?.totalRow ?? 0}

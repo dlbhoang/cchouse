@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import RenderArea from "@/lib/components/shared/CustomRender/RenderArea";
+import { appConst } from "@/lib/core/configs/appConst";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import type { IPropResponse } from "@/lib/interfaces/Property/IProp";
 import { usePropStore } from "@/lib/stored/PropStored";
@@ -40,7 +41,7 @@ const PropComparePage = () => {
             return {
               ...propertyResult.data,
               comparisonImage:
-                propertyResult.data.MainImage?.Path || item.Image || "/home.jpg",
+                propertyResult.data.MainImage?.Path || appConst.PROP_FALLBACK_IMAGE,
             };
           }),
         );

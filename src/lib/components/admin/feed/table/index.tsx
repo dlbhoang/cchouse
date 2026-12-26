@@ -67,6 +67,7 @@ const FeedTable = ({
   return (
     <>
       <TableBase
+        mobileCards
         loading={loading}
         total={total}
         searchOptions={searchOptions}

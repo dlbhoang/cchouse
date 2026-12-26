@@ -120,7 +120,7 @@ const NewsFilter = ({ model, onSubmit, extra }: Props) => {
         placement="bottomLeft"
         overlayClassName="news-source-menu"
         onOpenChange={handleSourceOpenChange}
-        dropdownRender={(menu) => (
+        popupRender={(menu) => (
           <div style={{ width: 240, maxWidth: "calc(var(--app-vw100) - 32px)" }}>{menu}</div>
         )}
       >

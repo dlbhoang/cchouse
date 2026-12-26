@@ -43,11 +43,16 @@ const AppUpload = ({
 
   const uploadReplacement = async (uid: string, file: File) => {
     if (!onChange) return;
+    const current = fileListArray.find((item) => item.uid === uid);
+    // Ảnh nguồn là ảnh đã lưu trên server (đã được đóng dấu): cắt/xoay lại mà đóng dấu nữa sẽ ra 2 watermark.
+    const source = current?.url ?? current?.thumbUrl ?? current?.response?.data?.[0];
+    const sourcePath = typeof source === "string" ? source : source?.Path;
+    const watermark = /^https?:\/\//.test(sourcePath ?? "") ? false : model.watermark;
     const [url] = await fileServices.uploadOriginImages(
       [file],
       model.TableName,
       model.resize,
-      model.watermark,
+      watermark,
     );
     if (!url) throw new Error("Không lưu được ảnh đã chỉnh sửa.");
 

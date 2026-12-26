@@ -50,7 +50,7 @@ export const ProvinceTable = ({ data, defaultSelectRow, onSelect }: Props) => {
       selectedRows: IProvinceResponse[]
     ) => {
       console.log(
-        `selectedRowKeys: ${selectedRowKeys}`,
+        `selectedRowKeys: ${String(selectedRowKeys)}`,
         "selectedRows: ",
         selectedRows
       );

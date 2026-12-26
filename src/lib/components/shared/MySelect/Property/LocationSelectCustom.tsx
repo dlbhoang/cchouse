@@ -155,7 +155,7 @@ export const LocationSelectCustom = ({
     )
   );
 
-  const dropdownRender = () => (
+  const popupRender = () => (
     <div
       className={
         mapMode
@@ -237,7 +237,7 @@ export const LocationSelectCustom = ({
       trigger={["click"]}
       transitionName={mapMode ? "map-filter-popup" : undefined}
       align={mapMode ? undefined : { offset: [-1, 1] }}
-      popupRender={dropdownRender}
+      popupRender={popupRender}
       overlayClassName={
         mapMode ? "map-location-dropdown" : "property-location-dropdown"
       }

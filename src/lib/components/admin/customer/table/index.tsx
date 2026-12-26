@@ -81,6 +81,7 @@ export const CustomerTable = forwardRef<CustomerTableHandle, Props>(
     <Row gutter={12}>
       <Col xs={24}>
         <TableBase
+          mobileCards
           loading={isValidating}
           cols={cols}
           data={data?.data ?? []}

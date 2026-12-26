@@ -39,43 +39,50 @@
   gap: var(--admin-sidebar-menu-gap, 4px);
 }
 
-@media (min-width: 768px) {
-  .admin-design-shell .admin-header-inner {
+/* Thanh trên dùng chung cho mọi trang admin (Figma: cao 78px, icon 24px).
+   Dưới 1400px giữ cỡ gọn để menu không đè tên người dùng. */
+@media (min-width: 1400px) {
+  .admin-header-inner {
     padding-left: 12px;
     padding-right: 24px;
   }
 
-  .admin-design-shell .admin-header-navigation {
+  .admin-header-navigation {
     gap: 0;
   }
 
-  .admin-design-shell .admin-sidebar-trigger {
+  .admin-header-inner .admin-sidebar-trigger {
     width: 56px;
     height: 40px;
     margin-left: 0;
     padding: 8px 16px;
   }
 
-  .admin-design-shell .admin-sidebar-trigger > svg {
+  .admin-header-inner .admin-sidebar-trigger > svg {
     width: 24px;
     height: 24px;
   }
+
+  .admin-header-inner [data-slot="avatar"] {
+    width: 46px;
+    height: 46px;
+  }
+
+  .admin-top-navigation [data-slot="navigation-menu-list"] {
+    gap: 0;
+  }
+
+  .admin-top-navigation [data-slot="navigation-menu-trigger"],
+  .admin-top-navigation .admin-ward-lookup {
+    height: 40px;
+    padding: 8px;
+    border-radius: 4px;
+  }
 }
 
-.admin-top-navigation [data-slot="navigation-menu-list"] {
-  gap: 0;
-}
-
-.admin-top-navigation [data-slot="navigation-menu-trigger"],
-.admin-top-navigation .admin-ward-lookup {
-  height: 40px;
-  padding: 8px;
-  border-radius: 4px;
-}
-
-.admin-design-shell:has(.property-page-content) .admin-top-navigation [data-slot="navigation-menu-trigger"].bg-accent {
-  background: var(--admin-selected) !important;
-  color: var(--admin-text) !important;
+.admin-top-navigation [data-slot="navigation-menu-trigger"].bg-accent {
+  background: var(--admin-selected, #eff6ff) !important;
+  color: var(--admin-text, #0a0a0a) !important;
 }
 
 .admin-empty-state {
@@ -506,10 +513,6 @@
 }
 .property-more-count-mobile { position: absolute; top: -6px; right: -6px; }
 .property-filter-summary { margin: 0; padding: 0 0 0 16px; max-width: 320px; }
-@media (min-width: 768px) {
-  .admin-design-shell:has(.property-page-content) .news-admin-header { height: 78px; }
-}
-
 @media (min-width: 768px) and (max-width: 1280px) {
   .admin-design-shell .property-page-content { padding: 12px; }
   .admin-design-shell .property-filter-list-card { padding: 12px !important; gap: 12px !important; }
@@ -803,9 +806,6 @@
 
 /* Figma "Danh sách mua bán BĐS" (node 214:48004) */
 @media (min-width: 768px) {
-  .admin-design-shell:has(.property-page-content) .news-admin-header [data-slot="avatar"],
-  .admin-design-shell:has(.property-page-content) .news-admin-header .size-8.rounded-full { width: 46px; height: 46px; }
-  .admin-design-shell:has(.property-page-content) .news-admin-header button.rounded-full[data-slot] { width: 40px; height: 40px; }
   .admin-design-shell:has(.property-page-content) .news-sidebar [data-sidebar="sidebar"] { box-shadow: 8px 0 8px #0000000d; }
 
   .admin-design-shell .property-table-shell .ant-table-container { overflow: hidden; border: 1px solid var(--admin-border); border-radius: 8px; }

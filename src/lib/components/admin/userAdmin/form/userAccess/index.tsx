@@ -14,6 +14,8 @@ import { BranchSelect } from "@/lib/components/shared/MySelect/BranchSelect";
 import CommissionSelect from "@/lib/components/shared/MySelect/CommissionSelect";
 import PriceAutoComplete from "@/lib/components/shared/PriceAutoComplete";
 import { appConst } from "@/lib/core/configs/appConst";
+import { DEFAULT_WORK_TIME } from "@/lib/core/utils/work-time";
+import type { IWorkTime } from "@/lib/interfaces/base/IBase";
 import { useAdminContext } from "@/lib/stored";
 import { ETransType } from "@/lib/core/enum";
 import { BrokerFields } from "./BrokerFields";
@@ -25,6 +27,7 @@ const HCM_PROVINCE_ID = 1;
 type Props = {
   form: FormInstance;
   isCreatePage?: boolean;
+  workTime?: IWorkTime;
 };
 
 const colResponsive = {
@@ -42,7 +45,7 @@ const positionProps = {
   getValueProps: (value?: string) => ({ value: value ? value.split(", ") : [] }),
   normalize: (values: string[]) => values.join(", "),
 };
-const UserAccessForm = ({ form, isCreatePage = false }: Props) => {
+const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TIME }: Props) => {
   const accessColResponsive = isCreatePage
     ? { xl: 6, lg: 12, xs: 12 }
     : colResponsive;
@@ -200,15 +203,15 @@ const UserAccessForm = ({ form, isCreatePage = false }: Props) => {
               <Clock3 size={16} aria-hidden="true" />
               Thứ 2 đến Thứ 6
             </b>
-            <span>Buổi sáng: <em>08:00 - 12:00</em></span>
-            <span>Buổi chiều: <em>13:30 - 17:00</em></span>
+            <span>Buổi sáng: <em>{workTime.MorningFrom} - {workTime.MorningTo}</em></span>
+            <span>Buổi chiều: <em>{workTime.AfternoonFrom} - {workTime.AfternoonTo}</em></span>
           </div>
           <div>
             <b>
               <Clock3 size={16} aria-hidden="true" />
               Thứ 7
             </b>
-            <span>Buổi sáng: <em>08:00 - 12:00</em></span>
+            <span>Buổi sáng: <em>{workTime.SaturdayFrom} - {workTime.SaturdayTo}</em></span>
           </div>
         </div>
       </>

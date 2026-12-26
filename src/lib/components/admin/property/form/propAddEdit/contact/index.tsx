@@ -167,6 +167,7 @@ const ContactZone = ({ model, form, isFull, isCreatePage }: Props) => {
             ]}
           >
             <Input
+              placeholder="Nhập tên người liên hệ"
               suffix={
                 customerTypeWatch === 9 && (
                   <Tooltip title="Logo">
@@ -194,6 +195,7 @@ const ContactZone = ({ model, form, isFull, isCreatePage }: Props) => {
               validatePhoneNumbers={isNewProperty}
               name="CustomerPhone"
               options={phoneOptions}
+              placeholder="Nhập số điện thoại"
               onSearch={setPhoneSearch}
               onSelect={(phone) => {
                 const customerName = customerNamesByPhone.current[phone];
@@ -230,7 +232,7 @@ const ContactZone = ({ model, form, isFull, isCreatePage }: Props) => {
           <Space.Compact style={{ width: "100%" }}>
             <Form.Item name="Price" noStyle rules={[{ required: true, message: `${priceLabel} không để trống!` }]}>
               <LucideInputNumber
-                placeholder={isCreatePage ? `${priceLabel} *` : undefined}
+                placeholder={`Nhập ${priceLabel.toLowerCase()}`}
                 style={{ width: "100%" }}
                 precision={2}
               />
@@ -301,7 +303,7 @@ const ContactZone = ({ model, form, isFull, isCreatePage }: Props) => {
       )}
       <Col {...colSizes} className="property-contact-commission">
         <Form.Item label={isCreatePage ? "Hoa hồng (%)" : "Hoa hồng"} name="Commission">
-          <Input />
+          <Input placeholder="VD: 1 hoặc 2%" />
         </Form.Item>
       </Col>
     </Row>

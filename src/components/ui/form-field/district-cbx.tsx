@@ -10,6 +10,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { sortDistricts } from "@/lib/components/shared/MySelect/property-options";
 import { useAdminContext } from "@/lib/stored";
 import type { IFormFieldProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
@@ -54,9 +55,11 @@ const DistrictCbxField = ({
     "77": "Bà Rịa–Vũng Tàu cũ",
   };
 
-  const options = (Array.isArray(districts) ? districts : [])
-    .filter((e) => Number(e.ProvinceId) === Number(provinceId))
-    .map((e) => ({
+  const options = sortDistricts(
+    (Array.isArray(districts) ? districts : []).filter(
+      (e) => Number(e.ProvinceId) === Number(provinceId)
+    )
+  ).map((e) => ({
       label: e.Name,
       origin: showLegacyOrigin
         ? legacyOriginByProvinceCode[(e.RefKey ?? "").match(/^LEGACY2024-(\d+)-/)?.[1] ?? ""]

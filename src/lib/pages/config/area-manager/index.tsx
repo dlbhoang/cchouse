@@ -176,7 +176,6 @@ const AreaManagerPage = () => {
     });
   };
 
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const visibleRows = rows.filter((row) =>
     statusFilter === "all" ||
     (statusFilter === "active" ? row.IsActive : !row.IsActive)
@@ -324,7 +323,7 @@ const AreaManagerPage = () => {
               return { value: ward.Id, label, className: label.toLowerCase().includes(wardSearch.trim().toLowerCase()) ? "" : "!hidden" };
             })}
             onDropdownVisibleChange={() => setWardSearch("")}
-            dropdownRender={(menu) => (
+            popupRender={(menu) => (
               <>
                 <Input className="mb-1" aria-label="Tìm theo tên phường" placeholder="Tìm theo tên Phường" value={wardSearch} onChange={(event) => setWardSearch(event.target.value)} onKeyDown={(event) => event.stopPropagation()} />
                 {menu}

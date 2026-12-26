@@ -1,6 +1,6 @@
 import { Modal as LucideModal, Select as LucideSelect } from "@/lib/components/antd-lucide";
 import { Button, Col, Form, FormInstance, Row, Typography } from "antd";
-import { Check, RotateCcw } from "lucide-react";
+import { Check, ChevronDown, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import type { ValidateErrorEntity } from "rc-field-form/lib/interface";
 
@@ -97,10 +97,20 @@ export const AdvStructures = ({
 
   return (
     <>
-      <Button block onClick={() => setOpen(true)} title={title}>
-        <Typography.Text ellipsis type={title ? undefined : "secondary"}>
-          {title || <>Kết cấu <span className="text-[#dc3e42]">*</span></>}
+      <Button
+        block
+        className="property-structure-trigger"
+        style={{ fontSize: 14, fontWeight: 400 }} // là ô chọn, không phải nút
+        onClick={() => setOpen(true)}
+        title={title}
+      >
+        <Typography.Text
+          ellipsis
+          className={title ? "property-structure-trigger__value" : "property-structure-trigger__placeholder"}
+        >
+          {title || "Chọn kết cấu"}
         </Typography.Text>
+        <ChevronDown size={16} className="property-structure-trigger__icon" aria-hidden="true" />
       </Button>
 
       <LucideModal

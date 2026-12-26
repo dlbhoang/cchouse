@@ -17,10 +17,12 @@ import { ETableName } from '@/lib/core/enum';
 import './employee-create.css';
 import { globalHandleFailed } from '@/lib/core/utils/ant-func';
 import { FormatDateSubmit } from '@/lib/core/utils/myFormat';
+import { DEFAULT_WORK_TIME } from '@/lib/core/utils/work-time';
 import imagesApi from '@/services/api/imagesApi';
 import { fileServices } from '@/services/api/services/fileServices';
 import type { IUserAdminRequest } from '@/services/api/userAdmin/IUserAdmin';
 import userAdminApi from '@/services/api/userAdmin/userAdminApi';
+import utilsApi from '@/services/api/utilsApi';
 
 type EmployeeCreateFormValues = IUserAdminRequest & {
   IdentityFrontImage?: UploadFile[];
@@ -44,7 +46,13 @@ const AddUserAdminPage = ({ id }: { id?: string }) => {
     'files',
   ]);
   const [loading, setLoading] = useState(false);
+  const [workTime, setWorkTime] = useState(DEFAULT_WORK_TIME);
   const [form] = Form.useForm<EmployeeCreateFormValues>();
+
+  useEffect(() => {
+    // Lỗi tải thì giữ giờ mặc định; axiosClient đã báo lỗi.
+    utilsApi.getConfig().then(({ data }) => { if (data?.WorkTime) setWorkTime(data.WorkTime); }).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -129,8 +137,9 @@ const AddUserAdminPage = ({ id }: { id?: string }) => {
           WardIds: access.WardIds ?? [],
           Locations: access.Locations ?? [],
           BlockProperty: access.BlockProperty ?? false,
-          TimeFrom: time(access.TimeFrom),
-          TimeTo: time(access.TimeTo),
+          // Nhân viên mới nhận giờ cố định; thiếu giờ thì backend coi là luôn ngoài giờ và chỉ cho xem tin của mình.
+          TimeFrom: time(access.TimeFrom) ?? (isEdit ? undefined : `${workTime.MorningFrom}:00`),
+          TimeTo: time(access.TimeTo) ?? (isEdit ? undefined : `${workTime.AfternoonTo}:00`),
           WorkWeekend: access.WorkWeekend ?? [],
           ...(isEdit && { DateStart: FormatDateSubmit(access.DateStart?.toString()) }),
         },
@@ -231,7 +240,7 @@ const AddUserAdminPage = ({ id }: { id?: string }) => {
               key: 'access',
               label: '3. Thông tin hoạt động / Quyền lợi',
               forceRender: true,
-              children: <UserAccessForm form={form} isCreatePage />,
+              children: <UserAccessForm form={form} isCreatePage workTime={workTime} />,
             },
             {
               key: 'identity',

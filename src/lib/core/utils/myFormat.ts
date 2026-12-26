@@ -111,8 +111,9 @@ export const CombineStructures = (
   }
 
   const parts: string[] = [];
+  const hasBasement = Boolean(data.Basement && data.Basement > 0);
 
-  if (data.Basement && data.Basement > 0) {
+  if (hasBasement) {
     parts.push(`${data.Basement} hầm`);
   }
 
@@ -137,11 +138,13 @@ export const CombineStructures = (
     }
   }
 
-  const remainingStructures = parts.includes("lửng")
-    ? structureNames?.filter(
-        (name) => name !== "lửng" && name !== undefined
-      )
-    : structureNames?.filter((name) => name !== undefined);
+  const remainingStructures = structureNames?.filter(
+    (name) =>
+      name !== undefined &&
+      !(parts.includes("lửng") && name === "lửng") &&
+      // Ô "Hầm" đã hiện "N hầm"; chip "Hầm" trong Kết cấu thêm không hiện lặp lại.
+      !(hasBasement && name === "hầm")
+  );
 
   if (remainingStructures?.length) {
     parts.push(...(remainingStructures as string[]));

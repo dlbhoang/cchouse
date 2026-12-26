@@ -1,5 +1,5 @@
-import MarkerClusterGroup from "@changey/react-leaflet-markercluster";
-import "@changey/react-leaflet-markercluster/dist/styles.min.css";
+import MarkerClusterGroup from "react-leaflet-markercluster";
+import "react-leaflet-markercluster/styles";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";

@@ -36,6 +36,7 @@ export const ActivityTable = ({ searchOptions, onPageIndexChange }: Props) => {
         </Col>
       </Row>
       <TableBase
+        mobileCards
         loading={loading}
         total={total ?? 0}
         searchOptions={searchOptions}

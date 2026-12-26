@@ -253,8 +253,6 @@
     box-shadow: 0 2px 8px rgba(16, 24, 40, 0.045);
   }
 
-  .mobile-property-card-heading,
-  .mobile-property-price-row,
   .mobile-property-actions {
     display: flex;
     align-items: center;
@@ -262,100 +260,123 @@
     gap: 8px;
   }
 
-  .mobile-property-id {
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 700;
+  .mobile-property-main {
+    display: flex;
+    gap: 12px;
   }
 
-  .mobile-property-tags {
+  .mobile-property-info {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
     gap: 4px;
   }
 
-  .mobile-property-tags .ant-tag {
-    margin-inline-end: 0;
-    border-radius: 999px;
-    font-size: 11px;
-    line-height: 20px;
-  }
-
-  .mobile-property-price-row {
-    align-items: baseline;
-    margin-top: 10px;
-  }
-
-  .mobile-property-price-row strong {
-    color: #0878d1;
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 1.25;
-  }
-
-  .mobile-property-price-row > span {
-    color: #7b8491;
-    font-size: 12px;
-    text-align: right;
-  }
-
-  .mobile-property-address {
-    display: flex;
-    width: 100%;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 8px;
+  .mobile-property-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     padding: 0;
     border: 0;
     background: transparent;
     color: #111827;
     cursor: pointer;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 400;
     line-height: 1.45;
     text-align: left;
   }
 
-  .mobile-property-address svg {
-    flex: 0 0 auto;
-    margin-top: 2px;
-    color: #64748b;
+  .mobile-property-title.is-expanded {
+    display: block;
+  }
+
+  .mobile-property-more {
+    align-self: flex-start;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: #1677ff;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .mobile-property-id {
+    display: inline-block;
+    border-radius: 8px;
+    background: #f1f3f5;
+    padding: 0 8px;
+    color: #374151;
+    font-weight: 500;
   }
 
   .mobile-property-place {
     display: flex;
     align-items: flex-start;
-    gap: 6px;
-    margin: 6px 0 0;
-    color: #687385;
-    font-size: 12px;
-    line-height: 1.45;
+    gap: 4px;
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.4;
   }
 
   .mobile-property-place svg {
     flex: 0 0 auto;
-    margin-top: 1px;
-    color: #0688f0;
+    margin-top: 2px;
   }
 
-  .mobile-property-facts {
+  /* Dòng đầu gộp Mã · giá · giá/m² · trạng thái cho gọn, chữ thường (không in đậm). */
+  .mobile-property-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .mobile-property-price {
+    color: #1677ff;
+    font-size: 14px;
+  }
+
+  .mobile-property-ppm {
+    color: #6b7280;
+  }
+
+  .mobile-property-status {
+    margin-left: auto;
+    border: 1px solid #bcd7fb;
+    border-radius: 999px;
+    background: #eef5ff;
+    padding: 0 8px;
+    color: #1677ff;
+    font-size: 12px;
+  }
+
+  .mobile-property-time {
+    margin-left: auto;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .mobile-property-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 11px;
+    margin-top: 2px;
   }
 
-  .mobile-property-facts > span {
-    max-width: 100%;
-    border-radius: 7px;
-    background: #f4f7fb;
-    padding: 5px 8px;
-    color: #3f4a5a;
+  .mobile-property-chips > span {
+    border-radius: 8px;
+    background: #f3f4f6;
+    padding: 2px 8px;
+    color: #374151;
     font-size: 12px;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+    line-height: 1.5;
   }
 
   .mobile-property-actions {
@@ -398,6 +419,10 @@
     touch-action: manipulation;
   }
 
+  .mobile-property-action.is-muted {
+    color: #cbd5e1;
+  }
+
   .mobile-property-action:active,
   .mobile-property-action.is-active {
     background: #eaf4ff;
@@ -431,4 +456,19 @@
     background: #fff;
     padding: 28px 12px;
   }
+}
+
+@media (max-width: 767px) {
+  /* Giá nằm ở chân thẻ, cạnh nút gọi điện. */
+  .mobile-property-foot-price {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .mobile-property-foot-price .mobile-property-price { font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .mobile-property-foot-price .mobile-property-ppm { font-size: 12px; white-space: nowrap; }
+  .mobile-property-head .mobile-property-time { margin-left: 0; color: #6b7280; }
+  .mobile-property-old-address { color: #6b7280; font-weight: 400; }
 }

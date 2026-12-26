@@ -1,4 +1,4 @@
-import { MapPin, Search, TriangleAlert, X } from "lucide-react";
+import { MapPin, Search, X } from "lucide-react";
 
 import {
   Button,
@@ -10,10 +10,7 @@ import {
   message,
   Popover,
   Row,
-  Space,
-  Spin,
   Tag,
-  Typography,
 } from "antd";
 import type { SearchProps } from "antd/es/input/Search";
 import { useEffect, useState } from "react";
@@ -25,9 +22,11 @@ import type { IGeocode } from "@/services/api/base/IGeocode";
 import streetApi from "@/services/api/streetApi";
 import utilsApi from "@/services/api/utilsApi";
 import wardApi from "@/services/api/wardApi";
-import { googleMapEmbedUrl, mapEmbedUrl } from "@/lib/core/utils/map-coordinates";
+import dynamic from "next/dynamic";
 import { hasSelectedCoordinates } from "./map-selection";
 import "./map.css";
+
+const PickMap = dynamic(() => import("./pick-map"), { ssr: false });
 
 type Props = {
   form: FormInstance;
@@ -78,6 +77,8 @@ const EmblededGoong = ({ form, name, address, onConfirm }: Props) => {
   }, [address, districts]);
 
   const [open, setOpen] = useState(false);
+  // Nhãn của điểm đang chọn; tách khỏi ô tìm kiếm để gõ chữ không đổi nhãn khi toạ độ chưa đổi.
+  const [pickedLabel, setPickedLabel] = useState("");
 
   const onSearch: SearchProps["onSearch"] = async (value) => {
     if (!value.trim()) {
@@ -108,6 +109,7 @@ const EmblededGoong = ({ form, name, address, onConfirm }: Props) => {
           key={item.place_id}
           onClick={() => {
             setSearch(item.formatted_address);
+            setPickedLabel(item.formatted_address);
             form.setFieldValue(name.placeId, item.place_id);
             form.setFieldValue(name.lng, item.geometry.location.lng);
             form.setFieldValue(name.lat, item.geometry.location.lat);
@@ -125,25 +127,16 @@ const EmblededGoong = ({ form, name, address, onConfirm }: Props) => {
     <Row gutter={12} className="property-location-map">
       <Col span={24}>
         <div className="property-location-map__canvas">
-          <Spin
-            spinning={!placeId}
-            tip={
-              <Space direction="vertical">
-                <Typography.Title level={3}>
-                  CHƯA CÓ THÔNG TIN TOẠ ĐỘ
-                </Typography.Title>
-                <Button onClick={() => onSearch(search)}>Tìm vị trí</Button>
-              </Space>
-            }
-            indicator={<TriangleAlert size={16} />}
-          >
-            <iframe
-              title="my_embed_goong"
-              height={658}
-              width="100%"
-              src={mapEmbedUrl(placeId, lat, lng) ?? googleMapEmbedUrl("10.7769,106.7009", 12) /* trung tâm TP.HCM; q="Hồ Chí Minh" bị Google hiểu sang Lào */}
-            />
-          </Spin>
+          <PickMap
+            position={hasSelectedCoordinates("x", lat, lng) ? { lat: Number(lat), lng: Number(lng) } : undefined}
+            onPick={({ lat: pickedLat, lng: pickedLng }) => {
+              // Toạ độ chọn tay không có PlaceId của Goong: đánh dấu "osm:" như toạ độ lấy từ OSM.
+              if (!placeId) form.setFieldValue(name.placeId, "osm:pin");
+              setPickedLabel("Điểm đã chọn trên bản đồ");
+              form.setFieldValue(name.lat, Number(pickedLat.toFixed(7)));
+              form.setFieldValue(name.lng, Number(pickedLng.toFixed(7)));
+            }}
+          />
           <div className="property-location-map__search">
             <Popover
               open={open}
@@ -157,6 +150,8 @@ const EmblededGoong = ({ form, name, address, onConfirm }: Props) => {
                 allowClear={{ clearIcon: <X size={14} strokeWidth={1.8} /> }}
                 style={{ width: "min(400px, 100%)" }}
                 value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Nhập địa chỉ cần tìm"
                 onSearch={onSearch}
                 loading={loading}
               />
@@ -166,7 +161,7 @@ const EmblededGoong = ({ form, name, address, onConfirm }: Props) => {
             <div className="property-location-map__selection">
               <MapPin size={24} aria-hidden="true" />
               <div>
-                <strong>{search}</strong>
+                <strong>{pickedLabel || "Vị trí đã lưu của BĐS"}</strong>
                 <span>Vĩ độ: {lat} &nbsp; Kinh độ: {lng}</span>
               </div>
               <Button type="primary" onClick={onConfirm}>Xác nhận</Button>
@@ -179,7 +174,7 @@ const EmblededGoong = ({ form, name, address, onConfirm }: Props) => {
         {placeId ? (
           <Tag color="success">Đã lấy được vị trí: {`${lat},${lng}`}</Tag>
         ) : (
-          <Tag>Chưa có thông tin vị trí</Tag>
+          <Tag>Chưa có vị trí: tìm địa chỉ hoặc bấm lên bản đồ để chọn</Tag>
         )}
       </Col>
     </Row>

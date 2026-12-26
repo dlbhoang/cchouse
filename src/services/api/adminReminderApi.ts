@@ -16,7 +16,10 @@ export interface IAdminReminder {
   LunarYear?: number | null;
   NextOccurrenceDate: string;
   IsYearly: boolean;
+  RepeatType: "None" | "Weekly" | "Monthly" | "Yearly";
   IsBirthday: boolean;
+  /** true: chỉ người tạo thấy và nhận nhắc; false: tất cả admin và thư ký. */
+  OnlyMe: boolean;
   ReminderDaysBefore: number[];
   IsActive: boolean;
 }
@@ -31,7 +34,10 @@ export interface IAdminReminderRequest {
   LunarMonth?: number | null;
   LunarYear?: number | null;
   IsYearly: boolean;
+  RepeatType: "None" | "Weekly" | "Monthly" | "Yearly";
   IsBirthday: boolean;
+  /** true: chỉ người tạo thấy và nhận nhắc; false: tất cả admin và thư ký. */
+  OnlyMe: boolean;
   ReminderDaysBefore: number[];
   IsActive: boolean;
 }

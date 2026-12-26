@@ -124,6 +124,11 @@ export function NavUser({ user }: { user: IUserLogged }) {
           <DropdownMenuLabel>Quy định chung</DropdownMenuLabel>
           <DropdownMenuGroup>
             <DropdownMenuItem>
+              <Link href={AppRoutes.hoiDapQuyDinh.url}>
+                {AppRoutes.hoiDapQuyDinh.name}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem>
               <Link href={AppRoutes.suDung.url}>{AppRoutes.suDung.name}</Link>
             </DropdownMenuItem>
             <DropdownMenuItem>

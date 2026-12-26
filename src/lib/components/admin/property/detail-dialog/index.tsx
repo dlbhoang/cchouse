@@ -129,6 +129,8 @@ const PropertyDetailDialog = ({
           BlobName?: string;
           CreatedBy?: string;
           CreatedDate?: string;
+          IsExpired?: boolean;
+          UploadedAt?: string;
         };
         const url = file.url || file.Path;
         if (!url) return [];
@@ -140,6 +142,8 @@ const PropertyDetailDialog = ({
           blobName: file.BlobName,
           createdBy: file.CreatedBy,
           createdDate: file.CreatedDate,
+          isExpired: file.IsExpired,
+          uploadedAt: file.UploadedAt,
           type: file.type || "image/png",
         }];
       });
@@ -311,6 +315,7 @@ const PropertyDetailDialog = ({
                     <Image src={image.url} alt={image.name || "Ảnh bất động sản"} width={96} height={96} />
                     <strong>{image.createdBy || data.CreatedBy || "—"}</strong>
                     <span>{image.createdDate ? FormatDate(image.createdDate) : "—"}</span>
+                    {image.isExpired && <Tooltip title={`Ảnh từ ${image.uploadedAt ? FormatDate(image.uploadedAt) : "—"}, đã quá 3 tháng: chỉ còn bản đóng dấu`}><span style={{ color: "#dc3e42", fontWeight: 600 }}>Quá hạn</span></Tooltip>}
                   </div>)}</Image.PreviewGroup> : <p>Chưa có hình ảnh</p>}
                 </div>
               </section>

@@ -94,20 +94,6 @@ const crud = {
 	delete(id: number) {
 		return axiosClient.delete(`${url}/${id}`);
 	},
-	upload(data: FormData) {
-		return axiosClient.post(`${url}/upload`, data, {
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
-		});
-	},
-	video(data: FormData) {
-		return axiosClient.post(`${url}/video`, data, {
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
-		});
-	},
 };
 
 const propertyApi = {
@@ -161,6 +147,18 @@ const propertyApi = {
 	// changeNote(data: { Id: number; Note: string }) {
 	//   return axiosClient.put(`${url}/${data.Id}/ChangeNote`, data);
 	// },
+
+	// Số đầy đủ, backend ghi PhoneRevealLog; silent để không hiện toast "thành công".
+	revealPhone(id: number) {
+		return axiosClient.post<
+			any,
+			ISingleData<{ Phones: string[]; Used: number; Limit: number | null }>
+		>(
+			`${url}/${id}/reveal-phone`,
+			undefined,
+			{ silent: true },
+		);
+	},
 
 	checkPropAccess(id: number) {
 		return axiosClient.get<any, ISingleData<IPropAccess>>(

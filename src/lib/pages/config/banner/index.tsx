@@ -1,236 +1,171 @@
 "use client";
+import { Button, DatePicker, Form, Image, Input, InputNumber, Modal, Select, Space, Switch, Table, Tag, Upload, message } from "antd";
+import type { UploadFile } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
+import { useState } from "react";
+import useSWR from "swr";
 
-import { useState, useRef, useEffect, useCallback } from "react";
-import Image from "next/image";
-import { Upload, RefreshCw, CheckCircle2, XCircle, ImageIcon, Eye, Trash2 } from "lucide-react";
-import { axiosClient } from "@/services/api/api_config";
+import { AppRoutes } from "@/lib/core/configs/appRoutes";
+import TitlePage from "@/lib/core/layout/components/TitlePage";
+import { FormatDate, FormatNumber } from "@/lib/core/utils/myFormat";
+import bannerApi, { BANNER_SLOT_LABEL, EBannerSlot, type IBanner } from "@/services/api/bannerApi";
 
-const WEBSITE_URL = process.env.NEXT_PUBLIC_WEBSITE_URL!;
+type FormValues = {
+  Title?: string;
+  LinkUrl?: string;
+  DisplayOrder: number;
+  Slot: EBannerSlot;
+  Advertiser?: string;
+  Range?: [Dayjs | null, Dayjs | null] | null;
+  Image?: UploadFile[];
+};
 
-const BANNERS = [
-  { name: "mb_home_1.jpg", label: "Banner mobile 1", desc: "Slide đầu tiên", tag: "Mobile", path: "/images/mobile/home/mb_home_1.jpg" },
-  { name: "mb_home_2.jpg", label: "Banner mobile 2", desc: "Slide thứ hai", tag: "Mobile", path: "/images/mobile/home/mb_home_2.jpg" },
-  { name: "mb_home_3.jpg", label: "Banner mobile 3", desc: "Slide thứ ba", tag: "Mobile", path: "/images/mobile/home/mb_home_3.jpg" },
-];
+const LOCAL = "YYYY-MM-DDTHH:mm:ss"; // API dùng giờ máy chủ (VN), không gửi múi giờ
 
-type Toast = { type: "success" | "error"; msg: string };
+const status = (b: IBanner) => {
+  const now = dayjs();
+  if (!b.IsActive) return <Tag>Tắt</Tag>;
+  if (b.StartAt && dayjs(b.StartAt).isAfter(now)) return <Tag color="blue">Chưa tới ngày</Tag>;
+  if (b.EndAt && dayjs(b.EndAt).isBefore(now)) return <Tag color="red">Hết hạn</Tag>;
+  return <Tag color="green">Đang chạy</Tag>;
+};
 
+// Mục 16: banner quảng cáo theo vị trí và thời gian chạy; số liệu hiển thị/click để báo nhà quảng cáo.
 export default function BannerPage() {
-  const [uploading, setUploading] = useState<string | null>(null);
-  const [toast, setToast] = useState<Toast | null>(null);
-  const [previews, setPreviews] = useState<Record<string, string>>({});
-  const [lightbox, setLightbox] = useState<string | null>(null);
-  const [ts, setTs] = useState(Date.now());
-  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const { data, isLoading, mutate } = useSWR("Ws/Banner/Admin", () => bannerApi.list());
+  const [editing, setEditing] = useState<IBanner | "new">();
+  const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<number>();
+  const [form] = Form.useForm<FormValues>();
 
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(t);
-  }, [toast]);
+  const open = (b: IBanner | "new") => {
+    setEditing(b);
+    form.resetFields();
+    if (b !== "new")
+      form.setFieldsValue({
+        Title: b.Title ?? undefined,
+        LinkUrl: b.LinkUrl ?? undefined,
+        DisplayOrder: b.DisplayOrder,
+        Slot: b.Slot,
+        Advertiser: b.Advertiser ?? undefined,
+        Range: b.StartAt || b.EndAt ? ([b.StartAt ? dayjs(b.StartAt) : null, b.EndAt ? dayjs(b.EndAt) : null] as [Dayjs | null, Dayjs | null]) : undefined,
+      });
+  };
 
-  const handleFileChange = useCallback((name: string, file: File) => {
-    setPreviews(p => ({ ...p, [name]: URL.createObjectURL(file) }));
-  }, []);
+  const save = async () => {
+    const v = await form.validateFields();
+    const fd = new FormData();
+    const file = v.Image?.[0]?.originFileObj;
+    if (file) fd.append("Image", file);
+    if (editing !== "new" && editing) fd.append("Id", String(editing.Id));
+    if (v.Title) fd.append("Title", v.Title);
+    if (v.LinkUrl) fd.append("LinkUrl", v.LinkUrl);
+    fd.append("DisplayOrder", String(v.DisplayOrder ?? 0));
+    fd.append("Slot", String(v.Slot));
+    if (v.Advertiser) fd.append("Advertiser", v.Advertiser);
+    if (v.Range?.[0]) fd.append("StartAt", v.Range[0].startOf("day").format(LOCAL));
+    if (v.Range?.[1]) fd.append("EndAt", v.Range[1].endOf("day").format(LOCAL));
 
-  const clearPreview = useCallback((name: string) => {
-    setPreviews(p => { const n = { ...p }; delete n[name]; return n; });
-    if (inputRefs.current[name]) inputRefs.current[name]!.value = "";
-  }, []);
-
-  const handleUpload = async (name: string) => {
-    const input = inputRefs.current[name];
-    if (!input?.files?.[0]) return;
-    setUploading(name);
-    const formData = new FormData();
-    formData.append("image", input.files[0]);
-    formData.append("title", name);
-    formData.append("displayOrder", String(BANNERS.findIndex((banner) => banner.name === name)));
+    setSaving(true);
     try {
-      const data = await axiosClient.post<any, { status?: number; message?: string }>(
-        "Ws/Banner",
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } },
-      );
-      if (data.status === 200) {
-        setToast({ type: "success", msg: `"${name}" đã được cập nhật!` });
-        clearPreview(name);
-        setTs(Date.now());
-      } else {
-        setToast({ type: "error", msg: data.message || "Lỗi không xác định" });
-      }
+      if (editing === "new") await bannerApi.create(fd);
+      else if (editing) await bannerApi.update(editing.Id, fd);
+      message.success("Đã lưu banner");
+      setEditing(undefined);
+      await mutate();
     } catch {
-      setToast({ type: "error", msg: "Không thể kết nối server" });
+      // lỗi đã được axios interceptor báo
     } finally {
-      setUploading(null);
+      setSaving(false);
+    }
+  };
+
+  const toggle = async (id: number) => {
+    setBusyId(id);
+    try {
+      await bannerApi.toggle(id);
+      await mutate();
+    } catch {
+      // lỗi đã được axios interceptor báo
+    } finally {
+      setBusyId(undefined);
     }
   };
 
   return (
-    <div className="min-h-(--app-vh100) bg-[#f8f9fb]">
-
-      {/* Toast */}
-      {toast && (
-        <div className={`fixed top-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-sm font-medium animate-in slide-in-from-top-2 ${
-          toast.type === "success" ? "bg-emerald-600 text-white" : "bg-red-500 text-white"
-        }`}>
-          {toast.type === "success"
-            ? <CheckCircle2 className="w-4 h-4 shrink-0" />
-            : <XCircle className="w-4 h-4 shrink-0" />}
-          {toast.msg}
-        </div>
-      )}
-
-      {/* Lightbox */}
-      {lightbox && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6 cursor-pointer"
-          onClick={() => setLightbox(null)}
-        >
-          <div className="relative max-w-3xl w-full max-h-[calc(80*var(--app-vh))] aspect-video rounded-2xl overflow-hidden shadow-2xl">
-            <Image src={lightbox} alt="preview" fill className="object-contain" unoptimized />
-          </div>
-        </div>
-      )}
-
-      {/* Header */}
-      <div className="bg-white border-b border-gray-100 px-8 py-5">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm">
-              <ImageIcon className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-base font-semibold text-gray-900">Quản lý Banner</h1>
-              <p className="text-xs text-gray-400 mt-0.5">Thay đổi hiển thị ngay trên website người dùng</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setTs(Date.now())}
-            className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#0688f0] px-3 py-2 rounded-lg hover:bg-blue-50 transition-all font-medium"
+    <>
+      <TitlePage title={AppRoutes.banner.name} />
+      <Space style={{ marginBottom: 12 }}>
+        <Button type="primary" onClick={() => open("new")}>Thêm banner</Button>
+        <span style={{ color: "#888", fontSize: 12 }}>
+          Trang chủ chưa có banner nào đang chạy thì website dùng ảnh mặc định.
+        </span>
+      </Space>
+      <Table<IBanner>
+        rowKey="Id"
+        loading={isLoading}
+        dataSource={data?.data ?? []}
+        pagination={{ pageSize: 20, showSizeChanger: false }}
+        columns={[
+          { title: "Ảnh", width: 150, render: (_, b) => <Image src={b.ImageUrl} width={140} height={60} style={{ objectFit: "cover" }} alt={b.Title ?? "banner"} /> },
+          { title: "Vị trí", dataIndex: "Slot", render: (v: EBannerSlot) => BANNER_SLOT_LABEL[v] },
+          { title: "Tiêu đề / nhà QC", render: (_, b) => <>{b.Title ?? "--"}<br /><small style={{ color: "#888" }}>{b.Advertiser ?? ""}</small></> },
+          { title: "Thời gian chạy", render: (_, b) => (b.StartAt || b.EndAt ? `${b.StartAt ? FormatDate(b.StartAt) : "…"} → ${b.EndAt ? FormatDate(b.EndAt) : "…"}` : "Không giới hạn") },
+          { title: "Trạng thái", render: (_, b) => status(b) },
+          { title: "Hiển thị", dataIndex: "Impressions", align: "right", render: (v) => FormatNumber(v) ?? 0 },
+          { title: "Click", dataIndex: "Clicks", align: "right", render: (v) => FormatNumber(v) ?? 0 },
+          { title: "CTR", align: "right", render: (_, b) => (b.Impressions ? `${((b.Clicks / b.Impressions) * 100).toFixed(2)}%` : "--") },
+          { title: "Thứ tự", dataIndex: "DisplayOrder", width: 70 },
+          {
+            title: "",
+            render: (_, b) => (
+              <Space>
+                <Switch size="small" checked={b.IsActive} loading={busyId === b.Id} onChange={() => toggle(b.Id)} aria-label="Bật/tắt banner" />
+                <Button size="small" onClick={() => open(b)}>Sửa</Button>
+              </Space>
+            ),
+          },
+        ]}
+      />
+      <Modal
+        open={!!editing}
+        title={editing === "new" ? "Thêm banner" : "Sửa banner"}
+        onCancel={() => setEditing(undefined)}
+        onOk={save}
+        confirmLoading={saving}
+        okText="Lưu"
+        destroyOnHidden
+      >
+        <Form form={form} layout="vertical" initialValues={{ DisplayOrder: 0, Slot: EBannerSlot.Home }}>
+          <Form.Item
+            name="Image"
+            label={editing === "new" ? "Ảnh banner" : "Đổi ảnh (bỏ trống để giữ ảnh cũ)"}
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e?.fileList?.slice(-1)}
+            rules={editing === "new" ? [{ required: true, message: "Chọn ảnh banner" }] : []}
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Tải lại ảnh
-          </button>
-        </div>
-      </div>
-
-      {/* Grid */}
-      <div className="p-8 max-w-5xl mx-auto">
-        {/* Info bar */}
-        <div className="mb-6 flex items-center gap-2 text-xs text-gray-400 bg-white border border-gray-100 rounded-xl px-4 py-3">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          Hover lên ảnh để chọn file mới · Nhấn <strong className="text-gray-600 mx-1">Cập nhật</strong> để lưu lên server
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {BANNERS.map(({ name, label, desc, tag, path }) => {
-            const hasPreview = !!previews[name];
-            const imgSrc = previews[name] || `${WEBSITE_URL}${path}?t=${ts}`;
-
-            return (
-              <div
-                key={name}
-                className={`bg-white rounded-2xl border overflow-hidden shadow-sm transition-all duration-200 ${
-                  hasPreview ? "border-amber-300 shadow-amber-100" : "border-gray-100 hover:shadow-md"
-                }`}
-              >
-                {/* Image */}
-                <div className="relative w-full h-48 bg-gray-50 group">
-                  <Image src={imgSrc} alt={label} fill className="object-cover" unoptimized />
-
-                  {/* Hover overlay */}
-                  <label
-                    htmlFor={`file-${name}`}
-                    className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all cursor-pointer flex items-center justify-center"
-                  >
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center gap-2 text-white">
-                      <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                        <Upload className="w-5 h-5" />
-                      </div>
-                      <span className="text-xs font-medium bg-black/30 px-3 py-1 rounded-full">Chọn ảnh mới</span>
-                    </div>
-                  </label>
-
-                  <input
-                    ref={(el) => { inputRefs.current[name] = el; }}
-                    id={`file-${name}`}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => { if (e.target.files?.[0]) handleFileChange(name, e.target.files[0]); }}
-                  />
-
-                  {/* Tag */}
-                  <div className="absolute top-3 left-3">
-                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium backdrop-blur-sm ${
-                      tag === "Modal" ? "bg-purple-500/90 text-white" : "bg-blue-500/90 text-white"
-                    }`}>
-                      {tag}
-                    </span>
-                  </div>
-
-                  {/* Unsaved badge */}
-                  {hasPreview && (
-                    <div className="absolute top-3 right-3">
-                      <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-amber-400 text-white">
-                        Chưa lưu
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Footer */}
-                <div className="px-4 py-3.5">
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">{label}</p>
-                      <p className="text-xs text-gray-400 mt-0.5">{desc}</p>
-                    </div>
-                    <span className="text-[10px] font-mono text-gray-300 bg-gray-50 px-2 py-1 rounded-lg border mt-0.5">
-                      {name}
-                    </span>
-                  </div>
-
-                  <div className="flex gap-2">
-                    {/* Preview button */}
-                    <button
-                      onClick={() => setLightbox(imgSrc)}
-                      className="p-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-400 hover:text-gray-700 transition-colors"
-                      title="Xem toàn màn hình"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-
-                    {/* Clear preview */}
-                    {hasPreview && (
-                      <button
-                        onClick={() => clearPreview(name)}
-                        className="p-2 rounded-xl border border-red-100 hover:bg-red-50 text-red-400 hover:text-red-600 transition-colors"
-                        title="Huỷ chọn"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-
-                    {/* Upload button */}
-                    <button
-                      onClick={() => handleUpload(name)}
-                      disabled={!hasPreview || uploading === name}
-                      className="flex-1 flex items-center justify-center gap-2 py-2 px-4 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                    >
-                      {uploading === name
-                        ? <><RefreshCw className="w-4 h-4 animate-spin" /> Đang tải...</>
-                        : <><Upload className="w-4 h-4" /> Cập nhật</>
-                      }
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+            <Upload accept="image/jpeg,image/png,image/webp" listType="picture" maxCount={1} beforeUpload={() => false}>
+              <Button>Chọn ảnh (JPG/PNG/WEBP, ≤10MB)</Button>
+            </Upload>
+          </Form.Item>
+          <Form.Item name="Slot" label="Vị trí" rules={[{ required: true }]}>
+            <Select options={Object.entries(BANNER_SLOT_LABEL).map(([value, label]) => ({ value: Number(value), label }))} />
+          </Form.Item>
+          <Form.Item name="Title" label="Tiêu đề" rules={[{ max: 255 }]}><Input /></Form.Item>
+          <Form.Item
+            name="LinkUrl"
+            label="Link khi bấm"
+            rules={[{ max: 500 }, { pattern: /^(\/(?!\/)|https:\/\/)/, message: "Bắt đầu bằng / hoặc https://" }]}
+          >
+            <Input placeholder="/nha-dat-ban hoặc https://..." />
+          </Form.Item>
+          <Form.Item name="Advertiser" label="Nhà quảng cáo" rules={[{ max: 255 }]}><Input /></Form.Item>
+          <Form.Item name="Range" label="Thời gian chạy (bỏ trống = không giới hạn)">
+            <DatePicker.RangePicker allowEmpty={[true, true]} format="DD/MM/YYYY" />
+          </Form.Item>
+          <Form.Item name="DisplayOrder" label="Thứ tự (nhỏ hiện trước)"><InputNumber min={0} /></Form.Item>
+        </Form>
+      </Modal>
+    </>
   );
 }

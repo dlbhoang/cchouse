@@ -29,6 +29,10 @@ const buttonVariants = cva(
         "icon-lg": "size-10",
       },
     },
+    // Nút chính trong Figma dùng chữ 16px; nút phụ kiêm ô chọn vẫn 14px.
+    compoundVariants: [
+      { variant: "default", size: "default", className: "text-base" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

@@ -10,6 +10,7 @@ import {
   Radio,
   Row,
   Space,
+  Typography,
 } from "antd";
 import { UploadFile } from "antd/es/upload";
 import { ArrowLeft, Camera, CircleX, Info, MapPinnedIcon, Minus, Plus, Video as VideoIcon } from "lucide-react";
@@ -45,6 +46,7 @@ import imagesApi from "@/services/api/imagesApi";
 import propertyApi from "@/services/api/property/propertyApi";
 import { fileServices } from "@/services/api/services/fileServices";
 import GeocodeModal from "../../modal/geocode";
+import NearbyAmenities from "./nearby-amenities";
 import { requiredMarkAfter } from "@/lib/pages/config/role/requiredMark";
 import PropPreviewModal from "../../modal/propPreview";
 import PropAddressInfo from "./addressInfo";
@@ -580,7 +582,7 @@ const PropAddEdit = ({
                     </Form.Item>
                   </Col>
                   <Col lg={12} xl={8} xs={24}>
-                    <Form.Item label="Tiện ích" name="Utils">
+                    <Form.Item label="Tiện ích nội khu" name="Utils">
                       <UtilitySelect {...PROPERTY_EDITOR_SELECT_PROPS} mode="multiple" />
                     </Form.Item>
                   </Col>
@@ -590,6 +592,10 @@ const PropAddEdit = ({
                     </Form.Item>
                   </Col>
                 </Row>
+                <div className="property-nearby-amenities-block">
+                  <Typography.Text strong style={{ display: "block", marginBottom: 4 }}>Tiện ích xung quanh (tự lấy theo vị trí, trong 5 km)</Typography.Text>
+                  <NearbyAmenities form={form} lat={propAddressWatch?.Lat} lng={propAddressWatch?.Lng} />
+                </div>
               </>)}
             </MyCard>
             </Col>

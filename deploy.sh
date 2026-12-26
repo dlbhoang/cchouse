@@ -5,9 +5,11 @@ set -Eeuo pipefail
 # C.C.HOUSE - DEPLOY API + ADMIN (an toàn, giữ nguyên production config)
 #
 # Dùng:
-#   ./deploy.sh               # API + Admin
+#   ./deploy.sh               # API + Admin + Agent gọi điện (livekit-agent)
 #   ./deploy.sh --api-only
 #   ./deploy.sh --admin-only
+#   ./deploy.sh --agent-only
+#   ./deploy.sh --no-agent    # API + Admin như trước
 #
 # Nguyên tắc:
 #   - API deploy IN-PLACE vào REMOTE_API_DIR (mặc định /opt/cchouse/api)
@@ -19,11 +21,15 @@ set -Eeuo pipefail
 #     Chạy HTTP bằng IP (mật khẩu đi không mã hoá): thêm ADMIN_SCHEME=http.
 #     Trước lần đầu: trỏ DNS về VPS, nginx có server_name đó và đã cấp chứng chỉ
 #     (vd: certbot --nginx -d ten.mien.cua.ban).
+#   - Agent: secret LiveKit nằm ở /etc/cchouse/agent.env trên VPS, tạo tay 1 lần
+#     (LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, SIP_OUTBOUND_TRUNK_ID),
+#     chown root:root, chmod 600. VPS cần uv (https://docs.astral.sh/uv/).
 # =========================================================
 
 ADMIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$ADMIN/.." && pwd)"
 API="$ROOT/cchouse_api_core_v2"
+AGENT="$ROOT/livekit-agent"
 
 # File tuỳ chọn, CHỈ chứa biến không bí mật (ADMIN_DOMAIN, HOST, ...).
 ENV_FILE="$ROOT/.deploy.env"
@@ -51,12 +57,18 @@ ADMIN_PORT="${ADMIN_PORT:-3003}"
 RELEASES="${RELEASES:-/opt/cchouse/admin/releases}"
 BACKUPS="${BACKUPS:-/opt/cchouse/backups}"
 
+AGENT_BASE="${AGENT_BASE:-/opt/cchouse/agent}"
+AGENT_SERVICE="${AGENT_SERVICE:-cchouse-agent}"
+
 DO_API=1
 DO_ADMIN=1
+DO_AGENT=1
 case "${1:-}" in
     "") ;;
-    --api-only)   DO_ADMIN=0 ;;
-    --admin-only) DO_API=0 ;;
+    --api-only)   DO_ADMIN=0; DO_AGENT=0 ;;
+    --admin-only) DO_API=0; DO_AGENT=0 ;;
+    --agent-only) DO_API=0; DO_ADMIN=0 ;;
+    --no-agent)   DO_AGENT=0 ;;
     *) echo "Tham số không hợp lệ: $1" >&2; exit 1 ;;
 esac
 
@@ -64,6 +76,7 @@ STAMP="$(date +%Y%m%d_%H%M%S)"
 WORK="$(mktemp -d)"
 API_TAR="/tmp/cchouse-api-$STAMP.tar.gz"
 ADMIN_TAR="/tmp/cchouse-admin-$STAMP.tar.gz"
+AGENT_TAR="/tmp/cchouse-agent-$STAMP.tar.gz"
 
 fail() { echo "DEPLOY FAILED: $*" >&2; exit 1; }
 step() { printf '\n========== %s ==========\n' "$1"; }
@@ -86,7 +99,8 @@ fi
 REMOTE_VARS="STAMP='$STAMP' ADMIN_DOMAIN='$ADMIN_DOMAIN' ADMIN_SCHEME='$ADMIN_SCHEME' WEBSITE_URL='$WEBSITE_URL' DO_API='$DO_API' DO_ADMIN='$DO_ADMIN' \
 REMOTE_API_DIR='$REMOTE_API_DIR' API_SERVICE='$API_SERVICE' API_PORT='$API_PORT' HEALTH_PATH='$HEALTH_PATH' \
 REMOTE_ADMIN_DIR='$REMOTE_ADMIN_DIR' ADMIN_SERVICE='$ADMIN_SERVICE' ADMIN_PORT='$ADMIN_PORT' \
-RELEASES='$RELEASES' BACKUPS='$BACKUPS' API_TAR='$API_TAR' ADMIN_TAR='$ADMIN_TAR'"
+RELEASES='$RELEASES' BACKUPS='$BACKUPS' API_TAR='$API_TAR' ADMIN_TAR='$ADMIN_TAR' \
+DO_AGENT='$DO_AGENT' AGENT_BASE='$AGENT_BASE' AGENT_SERVICE='$AGENT_SERVICE' AGENT_TAR='$AGENT_TAR'"
 
 # ---------------------------------------------------------
 # 1. KIỂM TRA LOCAL
@@ -104,6 +118,11 @@ fi
 if [[ "$DO_ADMIN" -eq 1 ]]; then
     command -v npm >/dev/null || fail "Thiếu npm"
     [[ -f "$ADMIN/package.json" ]] || fail "Thiếu Admin package.json"
+fi
+if [[ "$DO_AGENT" -eq 1 ]]; then
+    for f in agent.py prompt.md pyproject.toml uv.lock .python-version; do
+        [[ -f "$AGENT/$f" ]] || fail "Thiếu $AGENT/$f"
+    done
 fi
 
 ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" 'echo SSH_KEY_OK' \
@@ -146,6 +165,19 @@ if [[ "$DO_ADMIN" -eq 1 ]]; then
     if ! systemctl cat "$ADMIN_SERVICE" >/dev/null 2>&1 \
        && ss -tln | grep -q "127.0.0.1:$ADMIN_PORT "; then
         err "Port $ADMIN_PORT đang được một Admin khác dùng và service $ADMIN_SERVICE chưa tồn tại. Hãy cấu hình ADMIN_SERVICE/REMOTE_ADMIN_DIR theo Admin hiện có, hoặc dùng --api-only"
+    fi
+fi
+
+if [[ "$DO_AGENT" -eq 1 ]]; then
+    UV="$(command -v uv || echo /root/.local/bin/uv)"
+    [[ -x "$UV" ]] || err "VPS thiếu uv (cài: https://docs.astral.sh/uv/getting-started/installation/), hoặc dùng --no-agent"
+    [[ -f /etc/cchouse/agent.env ]] \
+        || err "Thiếu /etc/cchouse/agent.env (LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, SIP_OUTBOUND_TRUNK_ID), hoặc dùng --no-agent"
+    for k in LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET; do
+        grep -q "^$k=." /etc/cchouse/agent.env || err "/etc/cchouse/agent.env thiếu $k"
+    done
+    if [[ -e "$AGENT_BASE/current" && ! -L "$AGENT_BASE/current" ]]; then
+        err "$AGENT_BASE/current tồn tại nhưng không phải symlink"
     fi
 fi
 echo "PREFLIGHT: PASS"
@@ -199,21 +231,29 @@ if [[ "$DO_ADMIN" -eq 1 ]]; then
     export NEXT_PUBLIC_LOGIN="$ADMIN_SCHEME://$ADMIN_DOMAIN/login"
     export NEXT_PUBLIC_WEBSITE_URL="$WEBSITE_URL"
 
-    rm -rf .next
+    # Thư mục riêng: `next dev` đang chạy sẽ ghi đè .next giữa lúc build và làm hỏng bản deploy.
+    export NEXT_DIST_DIR=.next-prod
+    rm -rf "$NEXT_DIST_DIR"
     ./node_modules/.bin/next build
 
-    STANDALONE="$ADMIN/.next/standalone"
+    STANDALONE="$ADMIN/$NEXT_DIST_DIR/standalone"
     [[ -f "$STANDALONE/server.js" ]] || fail "Không thấy standalone/server.js"
 
-    mkdir -p "$STANDALONE/.next"
-    rm -rf "$STANDALONE/.next/static"
-    cp -a "$ADMIN/.next/static" "$STANDALONE/.next/static"
+    mkdir -p "$STANDALONE/$NEXT_DIST_DIR"
+    rm -rf "$STANDALONE/$NEXT_DIST_DIR/static"
+    cp -a "$ADMIN/$NEXT_DIST_DIR/static" "$STANDALONE/$NEXT_DIST_DIR/static"
     if [[ -d "$ADMIN/public" ]]; then
         rm -rf "$STANDALONE/public"
         cp -a "$ADMIN/public" "$STANDALONE/public"
     fi
 
     COPYFILE_DISABLE=1 tar --exclude='.env*' --exclude='.runtime' -czf "$WORK/admin.tar.gz" -C "$STANDALONE" .
+fi
+
+# Agent Python: chỉ gửi mã nguồn; venv dựng trên VPS bằng uv theo uv.lock.
+if [[ "$DO_AGENT" -eq 1 ]]; then
+    COPYFILE_DISABLE=1 tar -czf "$WORK/agent.tar.gz" -C "$AGENT" \
+        agent.py prompt.md pyproject.toml uv.lock .python-version
 fi
 
 # ---------------------------------------------------------
@@ -223,6 +263,7 @@ step "5/7 - Upload lên VPS"
 
 [[ "$DO_API"   -eq 1 ]] && scp "$WORK/api.tar.gz"   "$HOST:$API_TAR"
 [[ "$DO_ADMIN" -eq 1 ]] && scp "$WORK/admin.tar.gz" "$HOST:$ADMIN_TAR"
+[[ "$DO_AGENT" -eq 1 ]] && scp "$WORK/agent.tar.gz" "$HOST:$AGENT_TAR"
 
 # ---------------------------------------------------------
 # 6. DEPLOY TRÊN VPS
@@ -238,7 +279,9 @@ TMP_API="$(mktemp -d)"
 
 API_SWITCHED=0
 ADMIN_SWITCHED=0
+AGENT_SWITCHED=0
 OLD_ADMIN=""
+OLD_AGENT=""
 ENV_BACKUP=""
 
 # Giữ nguyên secret, chỉ thay các dòng URL (kể cả file cũ còn http://).
@@ -287,10 +330,21 @@ rollback() {
             fi
             echo "Đã khôi phục Admin" >&2
         fi
+
+        if [[ "$AGENT_SWITCHED" -eq 1 ]]; then
+            if [[ -n "$OLD_AGENT" && -d "$OLD_AGENT" ]]; then
+                ln -sfn "$OLD_AGENT" "$AGENT_BASE/current"
+                systemctl restart "$AGENT_SERVICE" || true
+            else
+                systemctl stop "$AGENT_SERVICE" || true
+                rm -f "$AGENT_BASE/current"
+            fi
+            echo "Đã khôi phục Agent" >&2
+        fi
     fi
 
     rm -rf "$TMP_API"
-    rm -f "$API_TAR" "$ADMIN_TAR"
+    rm -f "$API_TAR" "$ADMIN_TAR" "$AGENT_TAR"
     [[ -z "$ENV_BACKUP" ]] || rm -f "$ENV_BACKUP"
     exit "$status"
 }
@@ -350,6 +404,20 @@ if [[ "$DO_ADMIN" -eq 1 ]]; then
     [[ -f "$ADMIN_RELEASE/server.js" ]] || { echo "Gói Admin thiếu server.js"; exit 1; }
     chown -R www-data:www-data "$ADMIN_RELEASE"
 
+    # OCR cho Nội quy dạng scan (hỏi đáp quy định). Cài lỗi chỉ cảnh báo: Admin vẫn chạy, chỉ bỏ qua bản scan.
+    if ! { command -v pdftoppm >/dev/null && tesseract --list-langs 2>/dev/null | grep -qx vie; }; then
+        echo "Cài OCR (poppler-utils, tesseract-ocr, tesseract-ocr-vie)..."
+        OCR_PKGS=(poppler-utils tesseract-ocr tesseract-ocr-vie)
+        APT=(env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=120 -y -q)
+        if command -v apt-get >/dev/null \
+            && { "${APT[@]}" install --no-install-recommends "${OCR_PKGS[@]}" \
+                 || { "${APT[@]}" update && "${APT[@]}" install --no-install-recommends "${OCR_PKGS[@]}"; }; }; then
+            echo "OCR: đã cài"
+        else
+            echo "CẢNH BÁO: không cài được OCR, Nội quy dạng scan sẽ bị bỏ qua" >&2
+        fi
+    fi
+
     # Env của Admin: chỉ tạo nếu chưa có; secret sinh ngay trên VPS.
     if [[ ! -f /etc/cchouse/admin.env ]]; then
         SECRET="$(openssl rand -base64 32)"
@@ -395,7 +463,8 @@ UNITEOF
 
     # Service có sẵn có thể không đọc admin.env, khi đó Admin chạy mà không có secret.
     mkdir -p "$UNIT.d"
-    printf '[Service]\nEnvironmentFile=/etc/cchouse/admin.env\n' > "$UNIT.d/cchouse-env.conf"
+    # agent.env (tuỳ chọn, dấu -): key LiveKit cho trang Gọi thử AI (/admin/goi-thu-ai/call).
+    printf '[Service]\nEnvironmentFile=/etc/cchouse/admin.env\nEnvironmentFile=-/etc/cchouse/agent.env\n' > "$UNIT.d/cchouse-env.conf"
     systemctl daemon-reload
 
     OLD_ADMIN="$(readlink -f "$REMOTE_ADMIN_DIR" 2>/dev/null || true)"
@@ -429,13 +498,83 @@ UNITEOF
     echo "ADMIN HEALTH: PASS"
 fi
 
+# ----------------------------- AGENT ---------------------------
+if [[ "$DO_AGENT" -eq 1 ]]; then
+    [[ -f "$AGENT_TAR" ]] || { echo "Thiếu $AGENT_TAR"; exit 1; }
+    UV="$(command -v uv || echo /root/.local/bin/uv)"
+    AGENT_RELEASE="$AGENT_BASE/releases/agent-$STAMP"
+
+    mkdir -p "$AGENT_RELEASE" "$AGENT_BASE/results"
+    tar -xzf "$AGENT_TAR" -C "$AGENT_RELEASE"
+    # Python do uv tải về đặt trong AGENT_BASE để www-data đọc được (không nằm trong /root).
+    ( cd "$AGENT_RELEASE" && UV_PYTHON_INSTALL_DIR="$AGENT_BASE/python" UV_CACHE_DIR="$AGENT_BASE/.uv-cache" \
+        "$UV" sync --frozen --no-dev )
+    [[ -x "$AGENT_RELEASE/.venv/bin/python" ]] || { echo "uv sync không tạo được .venv"; exit 1; }
+    # Kết quả cuộc gọi giữ chung qua các bản deploy.
+    ln -sfn "$AGENT_BASE/results" "$AGENT_RELEASE/results"
+    chown -R www-data:www-data "$AGENT_RELEASE" "$AGENT_BASE/results"
+    chmod 755 "$AGENT_BASE"
+    [[ ! -d "$AGENT_BASE/python" ]] || chmod -R a+rX "$AGENT_BASE/python"
+
+    AUNIT="/etc/systemd/system/$AGENT_SERVICE.service"
+    if [[ ! -f "$AUNIT" ]]; then
+        cat > "$AUNIT" <<UNITEOF
+[Unit]
+Description=CCHOUSE LiveKit call agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=$AGENT_BASE/current
+ExecStart=$AGENT_BASE/current/.venv/bin/python agent.py start
+User=www-data
+Group=www-data
+Restart=always
+RestartSec=5
+EnvironmentFile=/etc/cchouse/agent.env
+# Cho cuộc gọi đang dở thời gian kết thúc trước khi dừng.
+KillSignal=SIGTERM
+TimeoutStopSec=600
+
+[Install]
+WantedBy=multi-user.target
+UNITEOF
+        systemctl daemon-reload
+        systemctl enable "$AGENT_SERVICE"
+    fi
+
+    OLD_AGENT="$(readlink -f "$AGENT_BASE/current" 2>/dev/null || true)"
+    AGENT_SWITCHED=1
+    ln -sfn "$AGENT_RELEASE" "$AGENT_BASE/current"
+    AGENT_SINCE="$(date '+%Y-%m-%d %H:%M:%S')"
+    systemctl restart "$AGENT_SERVICE"
+
+    # Agent không mở cổng HTTP: coi là sống khi service còn chạy và đã đăng ký worker với LiveKit.
+    AGENT_OK=0
+    for _ in $(seq 1 20); do
+        systemctl is-active --quiet "$AGENT_SERVICE" || break
+        if journalctl -u "$AGENT_SERVICE" --since "$AGENT_SINCE" --no-pager -q | grep -qi 'registered worker'; then
+            AGENT_OK=1; break
+        fi
+        sleep 3
+    done
+    [[ "$AGENT_OK" -eq 1 ]] || {
+        journalctl -u "$AGENT_SERVICE" -n 60 --no-pager || true
+        echo "Agent health check thất bại (chưa đăng ký worker với LiveKit)"
+        exit 1
+    }
+    echo "AGENT HEALTH: PASS"
+fi
+
 # Giữ 5 bản gần nhất.
 ls -1dt "$RELEASES"/admin-* 2>/dev/null | tail -n +6 | xargs -r rm -rf
+ls -1dt "$AGENT_BASE"/releases/agent-* 2>/dev/null | tail -n +6 | xargs -r rm -rf
 ls -1dt "$BACKUPS"/api-*    2>/dev/null | tail -n +6 | xargs -r rm -rf
 
 # Thành công: tắt cờ để trap không rollback.
 API_SWITCHED=0
 ADMIN_SWITCHED=0
+AGENT_SWITCHED=0
 echo "STAMP: $STAMP"
 REMOTE
 
@@ -447,5 +586,6 @@ step "7/7 - Hoàn tất"
 echo "DEPLOY SUCCESS ($STAMP)"
 echo "API   : $REMOTE_API_DIR  (service $API_SERVICE, 127.0.0.1:$API_PORT)"
 echo "Admin : $REMOTE_ADMIN_DIR (service $ADMIN_SERVICE, 127.0.0.1:$ADMIN_PORT)"
+echo "Agent : $AGENT_BASE/current (service $AGENT_SERVICE, kết quả cuộc gọi ở $AGENT_BASE/results)"
 echo "Backup: $BACKUPS/api-$STAMP"
 echo "Lưu ý : script KHÔNG sửa nginx. Admin cần route nginx riêng tới 127.0.0.1:$ADMIN_PORT."

@@ -113,6 +113,8 @@ export const AdvPropSearch = ({
   const dropdownContent = (
     <div
       className="adv-prop-search-dropdown-panel"
+      // giữ focus ở ô tìm kiếm khi bấm gợi ý, để onBlur không đóng panel trước khi onClick chạy
+      onMouseDown={(e) => e.preventDefault()}
     >
       <div className="adv-prop-search-dropdown-body">
         {/* Cột trái: Gợi ý tìm kiếm */}
@@ -175,19 +177,19 @@ export const AdvPropSearch = ({
   return (
     <Dropdown
       open={openDropdown}
-      onOpenChange={(nextOpen) => {
-        setOpenDropdown(nextOpen);
-      }}
-      trigger={["click"]}
+      // Tự điều khiển: trigger "click" của antd đảo trạng thái mỗi lần bấm nên bấm lại vào ô đang mở là bị đóng.
+      trigger={[]}
       overlayClassName="adv-prop-search-dropdown"
       popupRender={() => dropdownContent}
       overlayStyle={{
-        width: "min(916px, calc(var(--app-vw100) - 32px))",
+        width: "min(640px, calc(var(--app-vw100) - 24px))", // vừa nội dung 2 cột, không tràn màn hẹp
       }}
       align={
         dropdownAlignOffset ? { offset: dropdownAlignOffset } : undefined
       }
     >
+      {/* Dropdown cần một phần tử DOM thật để neo; bọc thẳng Form.Item noStyle thì popup không được căn và nằm ngoài màn hình. */}
+      <div style={{ width: "100%" }}>
       <Form.Item name="search" noStyle>
         <Space.Compact style={{ width: "100%" }}>
           <Input
@@ -197,6 +199,8 @@ export const AdvPropSearch = ({
             value={searchWatch}
             onPressEnter={() => form.submit()}
             onFocus={() => setOpenDropdown(true)}
+            onClick={() => setOpenDropdown(true)}
+            onBlur={() => setOpenDropdown(false)}
             onChange={(e) => form.setFieldValue("search", e.target.value)}
             prefix={
               showVoice ? (
@@ -228,6 +232,7 @@ export const AdvPropSearch = ({
           `}</style>
         </Space.Compact>
       </Form.Item>
+      </div>
     </Dropdown>
   );
 };

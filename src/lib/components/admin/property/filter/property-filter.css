@@ -538,6 +538,9 @@
 }
 /* Status --------------------------------------------------------- */
 .property-floating-field { position: relative; width: 100%; min-width: 0; }
+/* DateRangeFilter không phải ant-picker: khi trống và đang đóng thì nhãn nổi thay cho chữ gợi ý, tránh chồng chữ. */
+.property-floating-field:not(:has([aria-expanded="true"])) [data-empty="true"] { visibility: hidden; }
+.property-floating-field [data-empty] { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .property-floating-label {
   position: absolute !important;
   top: 50% !important;
@@ -572,7 +575,9 @@
 .property-floating-field:has(.ant-select-open) .property-floating-label,
 .property-floating-field:has(.ant-select-selection-item) .property-floating-label,
 .property-floating-field:has(.ant-select-selection-overflow-item:not(.ant-select-selection-overflow-item-suffix):not([aria-hidden="true"])) .property-floating-label,
-.property-floating-field:has(.ant-picker-focused) .property-floating-label {
+.property-floating-field:has(.ant-picker-focused) .property-floating-label,
+.property-floating-field:has([data-empty="false"]) .property-floating-label,
+.property-floating-field:has([aria-expanded="true"]) .property-floating-label {
   top: 0 !important;
   transform: translateY(-50%) !important;
   padding: 0 4px !important;
@@ -610,7 +615,8 @@
 
 .property-floating-field:has(.ant-select-focused) .property-floating-label,
 .property-floating-field:has(.ant-select-open) .property-floating-label,
-.property-floating-field:has(.ant-picker-focused) .property-floating-label {
+.property-floating-field:has(.ant-picker-focused) .property-floating-label,
+.property-floating-field:has([aria-expanded="true"]) .property-floating-label {
   color: var(--pf-blue) !important;
 }
 
@@ -618,9 +624,15 @@
   opacity: 0 !important;
 }
 
+/* Mục đã chọn cao hơn dòng chữ; không căn giữa thì chữ dính mép trên và bị nhãn che dấu. */
+.property-floating-field .ant-select-selection-overflow .ant-select-selection-item {
+  align-items: center !important;
+}
+
 /* Actions -------------------------------------------------------- */
 .property-filter-card .property-filter-search-btn.ant-btn {
   height: 36px !important;
+  color: #fff;
   min-width: 126px !important;
   border-radius: 8px !important;
   border: 1px solid #0688f0 !important;
@@ -1053,8 +1065,14 @@
 }
 
 /* --- Drawer bottom mobile (Bộ lọc) --- */
+/* Theme chung để chữ Drawer màu trắng; drawer này nền trắng nên tiêu đề và nút "Đặt lại" bị mất chữ. */
+.property-filter-mobile-drawer {
+  color: #0a0a0a;
+}
 .property-filter-mobile-drawer .ant-drawer-body {
   padding-bottom: 8px;
+  /* Cuộn tới cuối bộ lọc không kéo theo trang danh sách phía sau. */
+  overscroll-behavior: contain;
 }
 .property-filter-mobile-drawer .ant-drawer-footer {
   padding: 12px 16px;
@@ -1438,7 +1456,9 @@
 .property-filter-more-modal .property-floating-field:has(.ant-select-open) .property-floating-label,
 .property-filter-more-modal .property-floating-field:has(.ant-select-selection-item) .property-floating-label,
 .property-filter-more-modal .property-floating-field:has(.ant-select-selection-overflow-item:not(.ant-select-selection-overflow-item-suffix):not([aria-hidden="true"])) .property-floating-label,
-.property-filter-more-modal .property-floating-field:has(.ant-picker-focused) .property-floating-label {
+.property-filter-more-modal .property-floating-field:has(.ant-picker-focused) .property-floating-label,
+.property-filter-more-modal .property-floating-field:has([data-empty="false"]) .property-floating-label,
+.property-filter-more-modal .property-floating-field:has([aria-expanded="true"]) .property-floating-label {
   top: 0 !important;
   left: 8px !important;
   transform: translateY(-50%) !important;
@@ -1451,7 +1471,8 @@
 
 .property-filter-more-modal .property-floating-field:has(.ant-select-focused) .property-floating-label,
 .property-filter-more-modal .property-floating-field:has(.ant-select-open) .property-floating-label,
-.property-filter-more-modal .property-floating-field:has(.ant-picker-focused) .property-floating-label {
+.property-filter-more-modal .property-floating-field:has(.ant-picker-focused) .property-floating-label,
+.property-filter-more-modal .property-floating-field:has([aria-expanded="true"]) .property-floating-label {
   color: #0688f0 !important;
 }
 

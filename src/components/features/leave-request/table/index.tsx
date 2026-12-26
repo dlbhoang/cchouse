@@ -42,6 +42,7 @@ const LeaveRequestTable = ({
   return (
     <>
       <TableBase
+        mobileCards
         cols={cols}
         data={data}
         total={totalCount}

@@ -111,7 +111,7 @@ export default function NotificationsPage() {
           <img
             src={thumbnail}
             alt=""
-            className="h-10 w-[60px] rounded object-cover"
+            className="h-10 w-[60px] rounded object-contain"
           />
         ) : (
           <span className="flex h-10 w-[60px] items-center justify-center rounded bg-[#f5f5f5] text-[#a1a1aa]">
@@ -302,7 +302,7 @@ export default function NotificationsPage() {
 
       <section className="px-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="m-0 text-xl font-bold text-[#0a0a0a]">
+          <h1 className="m-0 text-2xl font-bold text-[#0a0a0a]">
             QUẢN LÝ THÔNG BÁO
           </h1>
           <Button

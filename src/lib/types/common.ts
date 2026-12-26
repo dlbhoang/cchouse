@@ -28,7 +28,6 @@ export type SelectType = {
   showSearch?: boolean;
   className?: string;
   classNames?: SelectProps["classNames"];
-  popupClassName?: string;
   popupMatchSelectWidth?: SelectProps["popupMatchSelectWidth"];
   getPopupContainer?: SelectProps["getPopupContainer"];
   placement?: 'bottomLeft' | 'bottomRight' | 'topLeft' | 'topRight';

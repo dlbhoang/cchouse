@@ -74,7 +74,6 @@ const getPageLayout = (pathname: string | null) => {
     return {
       isNewsPage: true,
       sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
-      headerClass: "h-[62px] border-b border-gray-100 bg-white",
       contentClass:
         "admin-design-content min-w-0 gap-2 px-4 pb-4 pt-4 bg-[#f7f8fa]",
     };
@@ -84,7 +83,6 @@ const getPageLayout = (pathname: string | null) => {
     return {
       isNewsPage: false,
       sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
-      headerClass: "map-admin-header h-16 border-b border-gray-100 bg-white",
       contentClass: "min-w-0 gap-2 bg-white",
     };
   }
@@ -105,7 +103,6 @@ const getPageLayout = (pathname: string | null) => {
     return {
       isNewsPage: true,
       sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
-      headerClass: "news-admin-header h-[78px] border-b border-gray-100 bg-white",
       contentClass: `admin-design-content min-w-0 gap-4 px-4 pb-4 pt-4 max-md:px-3 max-md:pt-4 max-md:pb-24 ${pathname === AppRoutes.news.url ? "bg-white" : "bg-[#fbfbfd]"}`,
     };
   }
@@ -113,7 +110,6 @@ const getPageLayout = (pathname: string | null) => {
   return {
     isNewsPage: false,
     sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
-    headerClass: "h-16",
     contentClass: "gap-4 bg-gray-50",
   };
 };
@@ -190,7 +186,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
         <AppSidebar isNewsPage />
         <SidebarInset className="min-w-0">
           <header
-            className={`flex shrink-0 items-center gap-2 z-30 ${pageLayout.headerClass}`}
+            className="flex h-16 shrink-0 items-center gap-2 z-30 border-b border-gray-100 bg-white md:h-[78px]"
           >
             <div className="admin-header-inner flex justify-between w-full items-center px-4">
               <div className="admin-header-navigation flex gap-2 items-center">
@@ -207,7 +203,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
                     height={30}
                   />
                 </Link>
-                <TopNavigation designTheme={pageLayout.isNewsPage} />
+                <TopNavigation />
               </div>
               {/* <SearchCommand isIconOnly={smallScreen} /> */}
 
@@ -217,7 +213,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
                     <Button
                       variant="ghost"
                       size="icon"
-                      title="Cài đặt địa chỉ máy chủ"
+                      title="Cấu hình máy chủ"
                       onClick={() => setServerConfigOpen(true)}
                     >
                       <Server size={18} />
@@ -244,7 +240,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
               <ChatWidget />
             </>
           )}
-          <div className={`flex flex-1 flex-col p-4 ${pageLayout.contentClass}`}>
+          <div className={`flex flex-1 flex-col p-4 ${hideMobileMenu ? pageLayout.contentClass.replace("max-md:pb-24", "max-md:pb-4") : pageLayout.contentClass}`}>
             {children}
           </div>
           {[1, 2].includes(Number(session.user.RoleId)) && serverConfigOpen && (

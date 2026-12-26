@@ -1,31 +1,31 @@
-"use client";
+'use client';
 
-import { Heart, MoreVertical, Phone, User, UserPlus2, X } from "lucide-react";
-import { useState } from "react";
-import { mutate } from "swr";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Heart, MoreVertical, Phone, User, UserPlus2, X } from 'lucide-react';
+import { useState } from 'react';
+import { mutate } from 'swr';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn, maskPhone } from "@/lib/utils";
-import type { ICustomerResponse } from "@/services/api/customer/ICustomer";
-import meApi from "@/services/api/meApi";
+} from '@/components/ui/tooltip';
+import { cn, maskPhone } from '@/lib/utils';
+import type { ICustomerResponse } from '@/services/api/customer/ICustomer';
+import meApi from '@/services/api/meApi';
 
 type Props = {
   className?: string;
@@ -57,12 +57,12 @@ const CartHeader = ({ onClose }: { onClose: () => void }) => (
 const CustomerListItem = ({ data }: { data: ICustomerResponse }) => {
   const { handleRemove } = useCartActions();
 
-  let color = "text-blue-500 bg-blue-500/10";
-  if (data.TypeName === "Tiêu dùng") color = "text-gray-500 bg-gray-500/10";
-  if (data.TypeName === "Đấu giá") color = "text-amber-500 bg-amber-500/10";
-  if (data.TypeName === "Đại diện") color = "text-green-500 bg-green-500/10";
-  if (data.TypeName === "Môi giới")
-    color = "text-destructive bg-destructive/10";
+  let color = 'text-blue-500 bg-blue-500/10';
+  if (data.TypeName === 'Tiêu dùng') color = 'text-gray-500 bg-gray-500/10';
+  if (data.TypeName === 'Đấu giá') color = 'text-amber-500 bg-amber-500/10';
+  if (data.TypeName === 'Đại diện') color = 'text-green-500 bg-green-500/10';
+  if (data.TypeName === 'Môi giới')
+    color = 'text-destructive bg-destructive/10';
 
   return (
     <Card className="bg-gray-50  shadow-none hover:bg-gray-100 transition-colors ">
@@ -76,7 +76,7 @@ const CustomerListItem = ({ data }: { data: ICustomerResponse }) => {
             <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
               <span className="flex items-center gap-1">
                 <Phone className="h-3 w-3" />
-                {maskPhone(data.Phone.join(", "))}
+                {maskPhone(data.Phone.join(', '))}
               </span>
               {/* <span className="flex items-center gap-1">
                 <MapPin className="h-3 w-3" />
@@ -130,7 +130,7 @@ const useCartActions = () => {
       await meApi.toggleSaveCustomer(customerId);
       mutate(meApi.mutateSaveCustomersKey);
     } catch (error) {
-      console.error("Error removing property:", error);
+      console.error('Error removing property:', error);
       // TODO: Add proper error handling/notification
     }
   };
@@ -152,7 +152,8 @@ export function CustomerWishlist({ className }: Props) {
         <Button
           variant="outline"
           size="icon"
-          className={cn("rounded-full", className)}
+          aria-label="Khách hàng quan tâm"
+          className={cn('rounded-full', className)}
         >
           <Tooltip>
             <TooltipTrigger asChild>
@@ -163,7 +164,7 @@ export function CustomerWishlist({ className }: Props) {
                     variant="warning"
                     className="absolute -end-4 -top-4 h-4 w-4 rounded-full p-0 flex items-center justify-center text-xs text-white"
                   >
-                    {totalCount > 99 ? "99+" : totalCount}
+                    {totalCount > 99 ? '99+' : totalCount}
                   </Badge>
                 )}
               </div>

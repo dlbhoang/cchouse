@@ -40,7 +40,7 @@ export const ApartmentTable = ({
       selectedRows: IApartmentResponse[]
     ) => {
       console.log(
-        `selectedRowKeys: ${selectedRowKeys}`,
+        `selectedRowKeys: ${String(selectedRowKeys)}`,
         "selectedRows: ",
         selectedRows
       );

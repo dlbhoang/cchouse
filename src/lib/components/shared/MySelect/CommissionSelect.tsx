@@ -33,7 +33,7 @@ const CommissionSelect = ({ value, onChange, placeholder = "Chọn" }: Props & {
     <LucideSelect
       placeholder={placeholder}
       // eslint-disable-next-line react/no-unstable-nested-components
-      dropdownRender={(menu) => (
+      popupRender={(menu) => (
         <>
           {menu}
           <Divider style={{ margin: '8px 0' }} />

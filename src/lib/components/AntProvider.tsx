@@ -42,6 +42,8 @@ const AntProvider = ({
           // fontFamily: '"Be Vietnam Pro", sans-serif',
         },
         components: {
+          // Nút trong Figma: chữ 16px, đậm 500.
+          Button: { contentFontSize: 16, fontWeight: 500 },
           Segmented: {
             itemSelectedBg: adminDesignTheme.colorPrimary,
             itemSelectedColor: "#ffffff",

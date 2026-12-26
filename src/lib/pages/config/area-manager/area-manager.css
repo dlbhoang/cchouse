@@ -1,5 +1,5 @@
 .area-manager-page {
-  min-height: calc(var(--app-vh100) - 64px);
+  min-height: calc(var(--app-vh100) - 78px);
   padding: 44px 32px 32px 40px;
   background: #fbfbfd;
   color: #0a0a0a;
@@ -17,8 +17,9 @@
 .area-manager-heading h1 {
   margin: 0;
   color: #0a0a0a;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
+  line-height: 32px;
 }
 
 .area-manager-heading-actions {

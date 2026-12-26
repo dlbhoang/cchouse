@@ -1,5 +1,6 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
+import MobileFilter from "@/lib/components/shared/MobileFilter";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 import LeaveRequestCreate from "@/components/features/leave-request/create";
@@ -71,7 +72,9 @@ const LeaveRequestPage = ({ searchParams }: Props) => {
   return (
     <div className="leave-list-page">
       <div className="leave-list-filter">
-        <FilterForm onSubmit={handleFilter} opts={options} />
+        <MobileFilter>
+          <FilterForm onSubmit={handleFilter} opts={options} />
+        </MobileFilter>
       </div>
       <div className="leave-list-heading">
         <h2>ĐƠN XIN NGHỈ PHÉP</h2>

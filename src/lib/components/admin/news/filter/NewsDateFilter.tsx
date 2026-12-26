@@ -77,7 +77,7 @@ const NewsDateFilter = ({
       <div style={{ width: "100%" }} onMouseDownCapture={() => { ignoreNextClearRef.current = false; }}>
       <LucideDatePicker
         suffixIcon={<Calendar size={16} />}
-        popupClassName="news-date-picker-popup"
+        classNames={{ popup: { root: "news-date-picker-popup" } }}
         open={open}
         value={selectingEnd
           ? (toDateWatch ? dayjs(toDateWatch) : fromDateWatch ? dayjs(fromDateWatch) : null)

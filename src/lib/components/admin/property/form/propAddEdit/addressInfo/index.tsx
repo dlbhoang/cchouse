@@ -101,7 +101,7 @@ const PropAddressInfo = ({ form, model, showInlineMap, onOpenMap, onDuplicatesCh
     <Col style={oldStyle} xs={24} lg={6} className="property-address-number">
       <Space.Compact block>
         <Form.Item label={model?.Id ? "Số nhà (cũ)" : "Số nhà"} name={addressField("OldAddressNumber")} rules={after ? undefined : addressNumberRules(hasOfficialAddress && !isLand)} style={{ width: after ? "100%" : "56%" }}>
-          <Input />
+          <Input placeholder="VD: 235A" />
         </Form.Item>
         {!after && <Form.Item label="Chi tiết" name={addressField("SubAddress")} style={{ width: "44%" }}><SubAddressSelect {...PROPERTY_EDITOR_SELECT_PROPS} /></Form.Item>}
       </Space.Compact>
@@ -115,7 +115,7 @@ const PropAddressInfo = ({ form, model, showInlineMap, onOpenMap, onDuplicatesCh
         }
       }} /></Form.Item></Col>
       <Col xs={24} lg={6}><Form.Item label="Tên đường sau sáp nhập" name={addressField("StreetId")} rules={hasOfficialAddress ? [{ required: true, message: "Vui lòng chọn tên đường sau sáp nhập." }] : undefined}><StreetSelect {...PROPERTY_EDITOR_SELECT_PROPS} scopeByWard allowProposal isNew parentVal={currentWard?.toString()} /></Form.Item></Col>
-      {isLand ? <><Col xs={24} lg={6}><Form.Item label="Thửa đất" name={addressField("LandNumber")}><Input /></Form.Item></Col><Col xs={24} lg={6}><Form.Item label="Tờ bản đồ" name={addressField("MapNumber")}><Input /></Form.Item></Col></> : <Col xs={24} lg={6}><Space.Compact block><Form.Item label="Số nhà sau sáp nhập" name={addressField("AddressNumber")} rules={addressNumberRules(hasOfficialAddress)} style={{ width: "56%" }}><Input /></Form.Item><Form.Item label="Chi tiết" name={addressField("SubAddress")} style={{ width: "44%" }}><SubAddressSelect {...PROPERTY_EDITOR_SELECT_PROPS} /></Form.Item></Space.Compact></Col>}
+      {isLand ? <><Col xs={24} lg={6}><Form.Item label="Thửa đất" name={addressField("LandNumber")}><Input placeholder="Nhập số thửa" /></Form.Item></Col><Col xs={24} lg={6}><Form.Item label="Tờ bản đồ" name={addressField("MapNumber")}><Input placeholder="Nhập số tờ" /></Form.Item></Col></> : <Col xs={24} lg={6}><Space.Compact block><Form.Item label="Số nhà sau sáp nhập" name={addressField("AddressNumber")} rules={addressNumberRules(hasOfficialAddress)} style={{ width: "56%" }}><Input placeholder="VD: 235A" /></Form.Item><Form.Item label="Chi tiết" name={addressField("SubAddress")} style={{ width: "44%" }}><SubAddressSelect {...PROPERTY_EDITOR_SELECT_PROPS} /></Form.Item></Space.Compact></Col>}
   </>;
 
   return <div data-testid="property-address-entry" className="property-address-entry">

@@ -1,5 +1,6 @@
 "use client";
 import { Card, Col, Row } from "antd";
+import MobileFilter from "@/lib/components/shared/MobileFilter";
 import { usePathname, useRouter } from "next/navigation";
 import PropTempFilter from "@/lib/components/admin/propTemp/filter";
 
@@ -37,7 +38,9 @@ const PropTempPage = ({ searchParams }: Props) => {
       {searchOptions && (
         <Col span={24}>
           <Card>
-            <PropTempFilter onSubmit={handleFilter} model={searchOptions} />
+            <MobileFilter>
+              <PropTempFilter onSubmit={handleFilter} model={searchOptions} />
+            </MobileFilter>
 
             <Row>
               <Col xs={11} lg={9}>

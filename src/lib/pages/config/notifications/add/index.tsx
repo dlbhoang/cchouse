@@ -360,7 +360,7 @@ export default function NotificationEditorPage() {
           <label className="mb-2 block text-sm font-medium">
             Hình minh họa <span className="text-[#dc3e42]">*</span>
           </label>
-          <div className="relative mb-6 flex h-48 w-full max-w-[480px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#d4d4d8] bg-[#f5f5f5] text-[#a1a1aa] hover:border-[#0688f0]">
+          <div className="relative mb-2 flex aspect-video w-full max-w-[480px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#d4d4d8] bg-[#f5f5f5] text-[#a1a1aa] hover:border-[#0688f0]">
             {imagePreview ? (
               <>
                 <button
@@ -372,7 +372,7 @@ export default function NotificationEditorPage() {
                   <img
                     src={imagePreview}
                     alt="Ảnh minh họa thông báo"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </button>
                 <button
@@ -399,6 +399,10 @@ export default function NotificationEditorPage() {
               </button>
             )}
           </div>
+          <p className="mb-6 text-xs text-[#737373]">
+            Kích thước khuyến nghị: 960 × 540 px (tỉ lệ 16:9). PNG hoặc JPG, tối đa 8MB.
+            Ảnh khác tỉ lệ vẫn hiện đủ, có viền trống hai bên.
+          </p>
           <input
             ref={imageInput}
             type="file"

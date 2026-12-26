@@ -80,7 +80,7 @@ export default function NotificationDetailDialog({ notification, leave, employee
 
   return <>
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent overlayClassName="bg-black/30" className="w-[min(768px,calc(var(--app-vw100)-32px))] max-w-none max-h-[calc(var(--app-vh100)-32px)] overflow-hidden rounded-2xl border-0 p-0 gap-0 shadow-none [&>button]:right-6 [&>button]:top-8 [&>button>svg]:size-6">
+      <DialogContent overlayClassName="bg-black/30" className={`${image ? "w-[min(960px,calc(var(--app-vw100)-32px))]" : "w-[min(768px,calc(var(--app-vw100)-32px))]"} max-w-none max-h-[calc(var(--app-vh100)-32px)] overflow-hidden rounded-2xl border-0 p-0 gap-0 shadow-none [&>button]:right-6 [&>button]:top-8 [&>button>svg]:size-6`}>
         <header className="bg-[#f5f5f5] px-6 py-4 min-h-[88px]">
           <div className="flex items-center gap-2 text-xs text-[#a1a1aa]">
             <span className="rounded-[10px] bg-[#e5e5e5] px-2.5 py-0.5 text-[#0a0a0a]">{notification.Id}</span>
@@ -88,7 +88,7 @@ export default function NotificationDetailDialog({ notification, leave, employee
           </div>
           <DialogTitle className="mt-1 text-lg font-bold leading-7 text-[#0a0a0a]">{title}</DialogTitle>
         </header>
-        <div className={`${leave ? "min-h-[324px] max-h-[min(340px,calc(55*var(--app-vh)))]" : "max-h-[min(630px,calc(var(--app-vh100)-120px))]"} overflow-y-auto px-6 py-6 text-base leading-6`}>
+        <div className={`${leave ? "min-h-[324px] max-h-[min(340px,calc(55*var(--app-vh)))]" : image ? "max-h-[calc(var(--app-vh100)-120px)]" : "max-h-[min(630px,calc(var(--app-vh100)-120px))]"} overflow-y-auto px-6 py-6 text-base leading-6`}>
           {leave ? (
             <>
               {approved && <div className="rounded-lg bg-[#dcfce7] px-4 py-2 font-medium text-[#17803d]">Xác nhận xét duyệt nghỉ phép thành công trên hệ thống<br />• Người phê duyệt: <strong>{leave.UserApprovedName}</strong></div>}
@@ -119,7 +119,7 @@ export default function NotificationDetailDialog({ notification, leave, employee
                   </div>
                 </>}
               </div>}
-              {image && <img src={image} alt="" className="mx-auto aspect-[16/9] max-h-[270px] w-full max-w-[480px] rounded-2xl object-cover" />}
+              {image && <img src={image} alt="" className="max-h-[calc(var(--app-vh100)-240px)] w-full rounded-2xl object-contain" />}
               {birthday ? <>
                 {birthdayParagraphs[0] && <h3 className="font-bold">{birthdayParagraphs[0]}</h3>}
                 {birthdayParagraphs.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

@@ -30,17 +30,20 @@
     ]
   },
   "include": [
-    "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    "src",
-    "commitlint.config.js",
-    ".next/types/**/*.ts",
+    ".next-3033/types/**/*.ts",
+    ".next-buildcheck/types/**/*.ts",
     ".next-e2e/types/**/*.ts",
     ".next-local/types/**/*.ts",
-    ".next-buildcheck/types/**/*.ts",
+    ".next-perf/types/**/*.ts",
     ".next-prod/types/**/*.ts",
-    ".next-verify/types/**/*.ts"
+    ".next-verify/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "commitlint.config.js",
+    "next-env.d.ts",
+    "src",
+    ".next-alltest/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

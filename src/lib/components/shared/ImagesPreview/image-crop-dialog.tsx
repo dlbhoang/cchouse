@@ -60,7 +60,7 @@ const getImagePath = (image: IMyUploadFile) => {
 const ImageCropDialog = ({ image, transform, onCancel, onApply }: Props) => {
   const imageRef = useRef<HTMLImageElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const dragStart = useRef<CropPoint>();
+  const dragStart = useRef<CropPoint | undefined>(undefined);
   const [imagePath, setImagePath] = useState<string>();
   const [crop, setCrop] = useState<CropRect>();
   const [error, setError] = useState<string>();

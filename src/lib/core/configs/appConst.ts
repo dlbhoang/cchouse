@@ -17,6 +17,8 @@ export const appConst = {
   DAY_MONTH_FORMAT: "DD-MM",
   SUBMIT_DATE_FORMAT: "YYYY-MM-DD",
 
+  /** BĐS chưa có ảnh thì dùng logo công ty. */
+  PROP_FALLBACK_IMAGE: "/logo.png",
   PROP_STATUS_COLORS: [
     "#0688f0",
     "#89bf04",

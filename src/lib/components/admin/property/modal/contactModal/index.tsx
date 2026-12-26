@@ -17,6 +17,7 @@ import { isSoldContactHidden } from "@/lib/core/utils/sold-contact";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
 import propertyApi from "@/services/api/property/propertyApi";
+import { useRevealPhone } from "@/lib/hooks/useRevealPhone";
 import PropertySubTable from "../../table/subTable";
 import { MapIcon } from "lucide-react";
 
@@ -119,8 +120,10 @@ const ContactModal = ({
   const [data, setData] = useState<IPropResponse>();
   const propertyId = model.Id;
   const transType = model.TransType;
+  const phone = useRevealPhone(propertyId, model.CustomerPhone);
+  // Số đã che không tìm được tin liên quan: chỉ tìm sau khi "Xem SĐT" (hoặc khi API đã trả số đầy đủ).
   const phoneSearch = getValidVietnameseMobileNumbers(
-    model.CustomerPhone?.toString().split(","),
+    phone.revealed ?? phone.listed,
   ).join(",");
 
   useEffect(() => {
@@ -288,11 +291,21 @@ const ContactModal = ({
                 ([1, 2].includes(session?.user.RoleId ?? 0) ||
                   session?.user.Id === data?.UserAdminId ||
                   !data?.IsHidePhone) ? (
-                  <RenderPhone
-                    phones={getValidVietnameseMobileNumbers(
-                      data?.CustomerPhone?.toString().split(","),
-                    )}
-                  />
+                  phone.revealed ? (
+                    <Space>
+                      <RenderPhone phones={phone.revealed} />
+                      {phone.quota && <Typography.Text type="secondary">{phone.quota}</Typography.Text>}
+                    </Space>
+                  ) : (
+                    <Space>
+                      <span>{phone.listed.join(", ") || "--"}</span>
+                      {phone.listed.length > 0 && (
+                        <Button size="small" loading={phone.loading} onClick={phone.reveal}>
+                          Xem SĐT
+                        </Button>
+                      )}
+                    </Space>
+                  )
                 ) : (
                   <span>SĐT đang bị ẩn, vui lòng liên hệ quản lý</span>
                 )}

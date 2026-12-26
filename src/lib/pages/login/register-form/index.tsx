@@ -1,9 +1,4 @@
 import {
-  Modal as LucideModal,
-  Select,
-  DatePicker,
-} from "@/lib/components/antd-lucide";
-import {
   Button,
   Checkbox,
   ConfigProvider,
@@ -11,18 +6,23 @@ import {
   Input,
   Space,
   Typography,
-} from "antd";
-import dayjs from "dayjs";
-import { useState } from "react";
-import { PhoneNumber } from "@/lib/components/shared/MyFormItem/PhoneNumber";
-import { adminDesignTheme } from "@/lib/core/configs/admin-design";
-import { globalHandleFailed } from "@/lib/core/utils/ant-func";
-import type { IRegisterAdmin } from "@/services/api/userAdmin/IUserAdmin";
-import "./registration.css";
+} from 'antd';
+import dayjs from 'dayjs';
+import { useState } from 'react';
+import {
+  DatePicker,
+  Modal as LucideModal,
+  Select,
+} from '@/lib/components/antd-lucide';
+import { PhoneNumber } from '@/lib/components/shared/MyFormItem/PhoneNumber';
+import { adminDesignTheme } from '@/lib/core/configs/admin-design';
+import { globalHandleFailed } from '@/lib/core/utils/ant-func';
+import type { IRegisterAdmin } from '@/services/api/userAdmin/IUserAdmin';
+import './registration.css';
 
 const { Text, Link } = Typography;
 
-import { emailDomains, registrationEmail } from "../registration-email";
+import { emailDomains, registrationEmail } from '../registration-email';
 
 type Props = {
   isVisible: boolean;
@@ -33,18 +33,17 @@ type Props = {
 const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
   const [form] = Form.useForm<IRegisterAdmin>();
   const [loading, setLoading] = useState(false);
-  const agreedTerms = Form.useWatch("AgreeTerms", form);
+  const agreedTerms = Form.useWatch('AgreeTerms', form);
 
   const openTermsModal = () =>
     LucideModal.info({
       icon: null,
-      className: "terms-modal",
-      width: "min(760px, calc(var(--app-vw100) - 24px))",
+      className: 'terms-modal',
+      width: 'min(760px, calc(var(--app-vw100) - 24px))',
       centered: true,
       closable: true,
       maskClosable: true,
-      title:
-        "ĐIỀU KHOẢN & CHÍNH SÁCH BẢO MẬT KHI SỬ DỤNG PHẦN MỀM C.C.HOUSE",
+      title: 'ĐIỀU KHOẢN & CHÍNH SÁCH BẢO MẬT KHI SỬ DỤNG PHẦN MỀM C.C.HOUSE',
       content: (
         <div className="terms-modal-content">
           <Text>
@@ -77,10 +76,13 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
             thành nghĩa vụ thuế.
           </Text>
           <Checkbox
-            defaultChecked={Boolean(form.getFieldValue("AgreeTerms"))}
-            onChange={(event) => form.setFieldValue("AgreeTerms", event.target.checked)}
+            defaultChecked={Boolean(form.getFieldValue('AgreeTerms'))}
+            onChange={(event) =>
+              form.setFieldValue('AgreeTerms', event.target.checked)
+            }
           >
-            Bằng việc đăng ký tôi đồng ý cung cấp thông tin cá nhân, tuân thủ các Quy định và Chính sách bảo mật của công ty ban hành.
+            Bằng việc đăng ký tôi đồng ý cung cấp thông tin cá nhân, tuân thủ
+            các Quy định và Chính sách bảo mật của công ty ban hành.
           </Checkbox>
         </div>
       ),
@@ -92,7 +94,7 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
     onContinue({
       ...values,
       Name: values.Name.trim(),
-      DateOfBirth: dayjs(values.DateOfBirth).format("YYYY-MM-DD"),
+      DateOfBirth: dayjs(values.DateOfBirth).format('YYYY-MM-DD'),
       Email: registrationEmail(values.Email, values.EmailExt),
       AgreeTerms: true,
     });
@@ -112,7 +114,7 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
         autoComplete="on"
         layout="vertical"
         disabled={loading}
-        initialValues={{ EmailExt: "@gmail.com" }}
+        initialValues={{ EmailExt: '@gmail.com' }}
       >
         <div className="registration-heading">
           <h1>Đăng ký tài khoản</h1>
@@ -125,7 +127,7 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
             {
               required: true,
               whitespace: true,
-              message: "Vui lòng nhập họ tên",
+              message: 'Vui lòng nhập họ tên',
             },
             { max: 200 },
           ]}
@@ -140,25 +142,25 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
           <Form.Item
             label="Ngày sinh"
             name="DateOfBirth"
-            rules={[{ required: true, message: "Vui lòng chọn ngày sinh" }]}
+            rules={[{ required: true, message: 'Vui lòng chọn ngày sinh' }]}
           >
             <DatePicker
               format="DD/MM/YYYY"
               placeholder="Ngày/Tháng/Năm"
-              disabledDate={(date) => date.isAfter(dayjs(), "day")}
+              disabledDate={(date) => date.isAfter(dayjs(), 'day')}
             />
           </Form.Item>
           <Form.Item
             label="Giới tính"
             name="Sex"
-            rules={[{ required: true, message: "Vui lòng chọn giới tính" }]}
+            rules={[{ required: true, message: 'Vui lòng chọn giới tính' }]}
           >
             <Select
               placeholder="Chọn"
               options={[
-                { value: 1, label: "Nam" },
-                { value: 2, label: "Nữ" },
-                { value: 3, label: "Khác" },
+                { value: 1, label: 'Nam' },
+                { value: 2, label: 'Nữ' },
+                { value: 3, label: 'Khác' },
               ]}
             />
           </Form.Item>
@@ -174,17 +176,17 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
             <Form.Item
               noStyle
               name="Email"
-              dependencies={["EmailExt"]}
+              dependencies={['EmailExt']}
               rules={[
-                { required: true, message: "Vui lòng nhập email" },
+                { required: true, message: 'Vui lòng nhập email' },
                 {
                   validator: (_, value) =>
                     !value ||
                     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-                      registrationEmail(value, form.getFieldValue("EmailExt")),
+                      registrationEmail(value, form.getFieldValue('EmailExt'))
                     )
                       ? Promise.resolve()
-                      : Promise.reject(new Error("Email không đúng định dạng")),
+                      : Promise.reject(new Error('Email không đúng định dạng')),
                 },
               ]}
             >
@@ -212,14 +214,15 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
               validator: (_, value) =>
                 value
                   ? Promise.resolve()
-                  : Promise.reject(new Error("Vui lòng đồng ý quy định")),
+                  : Promise.reject(new Error('Vui lòng đồng ý quy định')),
             },
           ]}
         >
           <Checkbox>
             Bằng việc đăng ký tôi đồng ý cung cấp thông tin cá nhân, tuân thủ
-            các{" "}
+            các{' '}
             <Link
+              href="#"
               onClick={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -227,9 +230,10 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
               }}
             >
               Quy định
-            </Link>{" "}
-            và{" "}
+            </Link>{' '}
+            và{' '}
             <Link
+              href="#"
               onClick={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -237,7 +241,7 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
               }}
             >
               Chính sách bảo mật
-            </Link>{" "}
+            </Link>{' '}
             của công ty ban hành.
           </Checkbox>
         </Form.Item>
@@ -252,7 +256,16 @@ const RegisterForm = ({ isVisible, onModeChange, onContinue }: Props) => {
           Đăng ký
         </Button>
         <p className="registration-login">
-          Bạn đã có tài khoản? <Link onClick={onModeChange}>Đăng nhập</Link>
+          Bạn đã có tài khoản?{' '}
+          <Link
+            href="#"
+            onClick={(event) => {
+              event.preventDefault();
+              onModeChange();
+            }}
+          >
+            Đăng nhập
+          </Link>
         </p>
       </Form>
     </ConfigProvider>

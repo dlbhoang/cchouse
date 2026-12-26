@@ -1,23 +1,25 @@
 import { Pagination as LucidePagination } from "@/lib/components/antd-lucide";
-import { realDistrictName } from "@/lib/core/utils/myFormat";
+import { formatTimeAgo } from "@/lib/core/utils/myFormat";
+import dayjs from "dayjs";
 import { Empty, Skeleton, Tag, Tooltip } from "antd";
 import {
-  ArrowUpRight,
   Copy,
   History,
   Image as ImageIcon,
   LoaderCircle,
-  MapPin,
   ShoppingCart,
   Video,
 } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { formatPropertyAddress } from "@/lib/pages/property/prop-detail/detail-utils";
 import CustomerPhoneButton from "@/lib/components/shared/Button/customer-phone";
+import { appConst } from "@/lib/core/configs/appConst";
 import { isSoldContactHidden } from "@/lib/core/utils/sold-contact";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
 import { IPropCompare } from "@/lib/interfaces/Property/IPropCompare";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { IUserLogged } from "@/types/next-auth";
+import { toast } from "sonner";
 
 type Props = {
   data: IPropResponse[];
@@ -34,6 +36,55 @@ type Props = {
   onOpenVideo: (video: string) => void;
   onToggleSaved: (id: number) => Promise<void>;
   onCompare: (item: IPropCompare) => void;
+};
+
+// Tiêu đề cắt 2 dòng; chỉ hiện "Xem thêm" khi chữ thật sự bị cắt.
+const ClampedTitle = ({
+  children,
+  label,
+  onClick,
+}: {
+  children: ReactNode;
+  label: string;
+  onClick: () => void;
+}) => {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [clamped, setClamped] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setClamped(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        className={`mobile-property-title ${expanded ? "is-expanded" : ""}`}
+        onClick={onClick}
+        aria-label={label}
+      >
+        {children}
+      </button>
+      {(clamped || expanded) && (
+        <button
+          type="button"
+          className="mobile-property-more"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? "Thu gọn" : "Xem thêm"}
+        </button>
+      )}
+    </>
+  );
 };
 
 const MobilePropertyList = ({
@@ -86,22 +137,9 @@ const MobilePropertyList = ({
         <>
           <div className="mobile-property-cards">
             {data.map((property) => {
-              const address =
-                property.PropAddress.DisplayAddress?.replace(/, Đơn vị cấp xã 2025 của [^,]+/g, "") ||
-                [
-                  property.PropAddress.AddressNumber,
-                  property.PropAddress.SubAddressName,
-                  property.PropAddress.StreetName,
-                ]
-                  .filter(Boolean)
-                  .join(" ");
-              const place = [
-                property.PropAddress.WardName,
-                realDistrictName(property.PropAddress.DistrictName),
-                property.PropAddress.ProvinceName,
-              ]
-                .filter(Boolean)
-                .join(", ");
+              // Giống trang chi tiết: địa chỉ mới trước, phường/quận cũ trong ngoặc.
+              const [address, oldLine] = formatPropertyAddress(property).split("\n", 2);
+              const oldAddress = oldLine?.replace(/ \(cũ\)\)$/, " cũ)");
               const isCompared = listCompare.some(
                 (item) => item.Id === property.Id,
               );
@@ -113,59 +151,50 @@ const MobilePropertyList = ({
 
               return (
                 <article className="mobile-property-card" key={property.Id}>
-                  <div className="mobile-property-card-heading">
-                    <span className="mobile-property-id">Mã {property.Id}</span>
-                    <div className="mobile-property-tags">
-                      <Tag color="processing">{property.StatusName}</Tag>
-                      {property.IsMonopoly && <Tag color="orange">Độc quyền</Tag>}
+                  <div className="mobile-property-main">
+
+                    <div className="mobile-property-info">
+                      <div className="mobile-property-head">
+                        <span className="mobile-property-id">Mã {property.Id}</span>
+                        <span className="mobile-property-time">
+                          {formatTimeAgo(dayjs(property.UpdatedDate || property.CreatedDate))}
+                        </span>
+                        {property.StatusName && (
+                          <span className="mobile-property-status">{property.StatusName}</span>
+                        )}
+                      </div>
+
+                      <ClampedTitle
+                        onClick={() => onOpenDetail?.(property.Id)}
+                        label={`Xem chi tiết bất động sản ${property.Id}: ${address}`}
+                      >
+                        {property.IsMonopoly && <Tag color="orange">Độc quyền</Tag>}
+                        {address || "Chưa có địa chỉ"}
+                        {oldAddress && <span className="mobile-property-old-address"> {oldAddress}</span>}
+                      </ClampedTitle>
+
+                      <div className="mobile-property-chips">
+                        {property.PropAddress.PropTypeName && (
+                          <span>{property.PropAddress.PropTypeName}</span>
+                        )}
+                        {property.Area > 0 && (
+                          <span>
+                            {property.Area} m²
+                            {property.Width > 0 && property.Length > 0 &&
+                              ` (${property.Width}x${property.Length})m`}
+                          </span>
+                        )}
+                        {property.CustomDisplayStructures && (
+                          <span>{property.CustomDisplayStructures}</span>
+                        )}
+                        {property.PropAddress.LocationName && (
+                          <span>{property.PropAddress.LocationName}</span>
+                        )}
+                        {property.PropAddress.DirectionName && (
+                          <span>Hướng {property.PropAddress.DirectionName}</span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="mobile-property-price-row">
-                    <strong>{property.DisplayPrice}</strong>
-                    {property.PricePerSquareMeter && (
-                      <span>{property.PricePerSquareMeter}</span>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    className="mobile-property-address"
-                    onClick={() => onOpenDetail?.(property.Id)}
-                    aria-label={`Xem chi tiết bất động sản ${property.Id}: ${address}`}
-                  >
-                    {address || "Chưa có địa chỉ"}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </button>
-
-                  {place && (
-                    <p className="mobile-property-place">
-                      <MapPin size={15} aria-hidden="true" />
-                      <span>{place}</span>
-                    </p>
-                  )}
-
-                  <div className="mobile-property-facts">
-                    {property.PropAddress.PropTypeName && (
-                      <span>{property.PropAddress.PropTypeName}</span>
-                    )}
-                    {property.Area > 0 && (
-                      <span>
-                        {property.Area} m²
-                        {property.Length > 0 &&
-                          property.Width > 0 &&
-                          ` (${property.Length}×${property.Width}m)`}
-                      </span>
-                    )}
-                    {property.CustomDisplayStructures && (
-                      <span>{property.CustomDisplayStructures}</span>
-                    )}
-                    {property.PropAddress.LocationName && (
-                      <span>{property.PropAddress.LocationName}</span>
-                    )}
-                    {property.PropAddress.DirectionName && (
-                      <span>Hướng {property.PropAddress.DirectionName}</span>
-                    )}
                   </div>
 
                   <div className="mobile-property-actions">
@@ -181,19 +210,28 @@ const MobilePropertyList = ({
                       )}
                     </div>
 
-                    <div className="mobile-property-action-group">
-                      {property.MainImage && (
-                        <Tooltip title="Xem hình ảnh">
-                          <button
-                            type="button"
-                            className="mobile-property-action"
-                            aria-label="Xem hình ảnh bất động sản"
-                            onClick={() => onOpenImages(property.Id)}
-                          >
-                            <ImageIcon size={16} aria-hidden="true" />
-                          </button>
-                        </Tooltip>
+                    <div className="mobile-property-foot-price">
+                      <span className="mobile-property-price">{property.DisplayPrice}</span>
+                      {property.PricePerSquareMeter && (
+                        <span className="mobile-property-ppm">{property.PricePerSquareMeter}</span>
                       )}
+                    </div>
+
+                    <div className="mobile-property-action-group">
+                      <Tooltip title={property.MainImage ? "Xem hình ảnh" : "Chưa có hình ảnh"}>
+                        <button
+                          type="button"
+                          className={`mobile-property-action ${property.MainImage ? "" : "is-muted"}`}
+                          aria-label="Xem hình ảnh bất động sản"
+                          onClick={() =>
+                            property.MainImage
+                              ? onOpenImages(property.Id)
+                              : toast.info("Bất động sản này chưa có hình ảnh")
+                          }
+                        >
+                          <ImageIcon size={16} aria-hidden="true" />
+                        </button>
+                      </Tooltip>
                       {property.Video && (
                         <Tooltip title="Xem video">
                           <button
@@ -242,7 +280,8 @@ const MobilePropertyList = ({
                               Id: property.Id,
                               Image: property.MainImage
                                 ? property.MainImage.Path
-                                : "/home.jpg",
+                                : appConst.PROP_FALLBACK_IMAGE,
+                              PriceVnd: property.PriceVnd,
                               DisplayPrice: property.DisplayPrice,
                               PricePerSquareMeter: property.PricePerSquareMeter,
                               DisplayAddress: property.PropAddress.DisplayAddress,

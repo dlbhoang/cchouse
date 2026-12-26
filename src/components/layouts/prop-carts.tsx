@@ -1,35 +1,35 @@
-"use client";
+'use client';
 
-import { Alert } from "antd";
-import { LoaderCircle, ShoppingCart, X } from "lucide-react";
-import { useState } from "react";
-import { mutate } from "swr";
-import PropSimpleCard from "@/components/features/property/simple-card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Alert } from 'antd';
+import { LoaderCircle, ShoppingCart, X } from 'lucide-react';
+import { useState } from 'react';
+import { mutate } from 'swr';
+import PropSimpleCard from '@/components/features/property/simple-card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { ETransType } from "@/lib/core/enum";
-import type { IPropResponse } from "@/lib/interfaces/Property/IProp";
-import propertyApi from "@/services/api/property/propertyApi";
-import { cn } from "@/lib/utils";
-import userAdminApi from "@/services/api/userAdmin/userAdminApi";
+} from '@/components/ui/tooltip';
+import { ETransType } from '@/lib/core/enum';
+import type { IPropResponse } from '@/lib/interfaces/Property/IProp';
+import { cn } from '@/lib/utils';
+import propertyApi from '@/services/api/property/propertyApi';
+import userAdminApi from '@/services/api/userAdmin/userAdminApi';
 
 interface PropCartsProps {
   className?: string;
@@ -38,19 +38,24 @@ interface PropCartsProps {
 
 interface CartSectionProps {
   items: IPropResponse[] | undefined;
-  type: "sell" | "rent";
+  type: 'sell' | 'rent';
   onRemove: (propId: number) => void;
   removingId?: number;
 }
 
-const EmptyCartState = ({ type }: { type: "sell" | "rent" }) => (
+const EmptyCartState = ({ type }: { type: 'sell' | 'rent' }) => (
   <div className="text-center py-8 text-muted-foreground">
     <ShoppingCart className="h-8 w-8 mx-auto mb-2 opacity-50" />
-    <p>Chưa có bất động sản {type === "sell" ? "mua bán" : "cho thuê"} nào</p>
+    <p>Chưa có bất động sản {type === 'sell' ? 'mua bán' : 'cho thuê'} nào</p>
   </div>
 );
 
-const CartSection = ({ items, type, onRemove, removingId }: CartSectionProps) => {
+const CartSection = ({
+  items,
+  type,
+  onRemove,
+  removingId,
+}: CartSectionProps) => {
   if (!items || items.length === 0) {
     return <EmptyCartState type={type} />;
   }
@@ -86,7 +91,8 @@ const CartHeader = ({ onClose }: { onClose: () => void }) => (
 );
 
 const useCartData = (userId: number) => {
-  const { data, error, isLoading, mutate } = userAdminApi.useGetSaveProps(userId);
+  const { data, error, isLoading, mutate } =
+    userAdminApi.useGetSaveProps(userId);
   const items = Array.isArray(data?.data) ? data.data : [];
 
   const cartSell = items.filter((x) => x.TransType === ETransType.sell);
@@ -118,7 +124,7 @@ const useCartActions = () => {
         mutate(propertyApi.mutateKey),
       ]);
     } catch (error) {
-      console.error("Error removing property:", error);
+      console.error('Error removing property:', error);
     } finally {
       setRemovingId(undefined);
     }
@@ -139,8 +145,7 @@ export function PropCarts({ className, userId }: PropCartsProps) {
     error,
     isLoading,
     refresh,
-  } =
-    useCartData(userId);
+  } = useCartData(userId);
   const { handleRemove, removingId } = useCartActions();
 
   const handleClose = () => setOpen(false);
@@ -151,7 +156,8 @@ export function PropCarts({ className, userId }: PropCartsProps) {
         <Button
           variant="outline"
           size="icon"
-          className={cn("rounded-full", className)}
+          aria-label="Giỏ hàng / Quan tâm"
+          className={cn('rounded-full', className)}
         >
           <Tooltip>
             <TooltipTrigger asChild>
@@ -162,7 +168,7 @@ export function PropCarts({ className, userId }: PropCartsProps) {
                     variant="warning"
                     className="absolute -end-4 -top-4 h-4 w-4 rounded-full p-0 flex items-center justify-center text-xs text-white"
                   >
-                    {totalCount > 99 ? "99+" : totalCount}
+                    {totalCount > 99 ? '99+' : totalCount}
                   </Badge>
                 )}
               </div>
@@ -188,7 +194,11 @@ export function PropCarts({ className, userId }: PropCartsProps) {
                 showIcon
                 message="Không tải được giỏ hàng."
                 action={
-                  <Button variant="outline" size="sm" onClick={() => void refresh()}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void refresh()}
+                  >
                     Thử lại
                   </Button>
                 }

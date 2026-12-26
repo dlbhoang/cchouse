@@ -29,7 +29,7 @@ const utilsApi = {
     return axiosClient.get<any, ISingleData<IConfig>>(`${url}/Config`);
   },
   putConfig(data: IConfig) {
-    return axiosClient.put(`${url}`, data);
+    return axiosClient.put(`${url}/Config`, data);
   },
 
   // API đọc file log theo ngày: Utils/Logs/{yyyyMMdd}; không có ngày thì lấy hôm nay.

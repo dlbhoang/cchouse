@@ -4,12 +4,14 @@ import type { ColumnsType } from "antd/es/table";
 import type { TableRowSelection } from "antd/es/table/interface";
 import { ChevronRight } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { baseFilter } from "@/lib/core/configs/appConst";
 import { objToQueryString } from "@/lib/core/utils/app-func";
 import { ISearchOptions } from "@/lib/interfaces/filter/ISearchOptions";
 import { IBaseOpts } from "@/lib/types/filter";
 import { SkeletonTable } from "./TableSkeleton";
+import { useIsMobile } from "@/lib/hooks/use-mobile";
+import MobileCards from "../MobileCards";
 import CustomPagination, { type PaginationLabels } from "./CustomPagination";
 
 interface IListData<T> {
@@ -22,13 +24,15 @@ interface IListData<T> {
   bordered?: boolean;
   tableLayout?: "auto" | "fixed";
   onPageIndexChange?: (pageIndex: number, pageSize: number) => void;
-  expandedRowRender?: (index: number) => JSX.Element;
+  expandedRowRender?: (index: number) => React.JSX.Element;
   onRowClick?: (record: T) => void;
   useCustomPagination?: boolean;
   customPaginationLabels?: PaginationLabels;
   showPagination?: boolean;
   scrollY?: number | string;
   scrollX?: number | string;
+  /** Điện thoại: hiện mỗi dòng thành thẻ thay vì bảng cuộn ngang. */
+  mobileCards?: boolean;
 }
 
 function TableBase<T>({
@@ -47,19 +51,23 @@ function TableBase<T>({
   scrollY,
   scrollX,
   showPagination = true,
+  mobileCards,
   ...props
 }: IListData<T>) {
   const router = useRouter();
+  const isMobile = useIsMobile();
   const pathname = usePathname();
-  const [waitingData, setWaitingData] = useState(0);
+  const [timedOut, setTimedOut] = useState(false);
 
-  const timeout = setTimeout(() => {
-    if (loading && waitingData < 20) {
-      setWaitingData(waitingData + 1);
+  // Tắt spinner nếu loading quá 20 giây
+  useEffect(() => {
+    if (!loading) {
+      setTimedOut(false);
+      return;
     }
-  }, 1000);
-
-  if (waitingData === 20) clearTimeout(timeout);
+    const timeout = setTimeout(() => setTimedOut(true), 20000);
+    return () => clearTimeout(timeout);
+  }, [loading]);
 
   const handleRow = (record: T) => {
     if (onRowClick) {
@@ -79,52 +87,7 @@ function TableBase<T>({
       })}`
     );
   };
-  return (
-    <ConfigProvider
-      renderEmpty={() => (
-        <div style={{ textAlign: "center" }}>
-          <p>Không tìm thấy dữ liệu</p>
-        </div>
-      )}
-    >
-      {loading && waitingData < 20 ? (
-        <SkeletonTable columns={cols} rowCount={5} />
-      ) : (
-        <Table
-          {...props}
-          rowKey="Id"
-          size="small"
-          rowSelection={rowSelection}
-          columns={cols}
-          dataSource={data}
-          pagination={false}
-          bordered={bordered}
-          loading={false}
-          scroll={{ x: scrollX ?? "max-content", ...(scrollY ? { y: scrollY } : {}) }}
-          expandable={
-            expandedRowRender && {
-              expandedRowRender: (record: any, index: number) =>
-                expandedRowRender && expandedRowRender(index),
-              defaultExpandedRowKeys: ["0"],
-              expandIcon: ({ expanded, onExpand, record }) => (
-                <button
-                  type="button"
-                  aria-label={expanded ? "Thu gọn dòng" : "Mở rộng dòng"}
-                  className="inline-flex size-6 items-center justify-center text-[#737373] transition-colors hover:text-[#0788f5]"
-                  onClick={(event) => onExpand(record, event)}
-                >
-                  <ChevronRight
-                    size={16}
-                    strokeWidth={1.8}
-                    className={expanded ? "rotate-90 transition-transform" : "transition-transform"}
-                  />
-                </button>
-              ),
-            }
-          }
-          onRow={(record: T) => handleRow(record)}
-          // eslint-disable-next-line react/no-unstable-nested-components
-          footer={showPagination ? () => {
+  const footer = showPagination ? () => {
             const selectedCount = rowSelection?.selectedRowKeys?.length ?? 0;
             const currentPage = Number(searchOptions.pageIndex ?? 1);
             const currentPageSize = Number(
@@ -169,7 +132,64 @@ function TableBase<T>({
                 </div>
               </div>
             );
-          } : undefined}
+          } : undefined;
+
+  if (mobileCards && isMobile) {
+    return loading && !timedOut ? (
+      <SkeletonTable columns={cols} rowCount={5} />
+    ) : (
+      <div>
+        <MobileCards data={data} cols={cols} onRowClick={onRowClick} />
+        {footer?.()}
+      </div>
+    );
+  }
+
+  return (
+    <ConfigProvider
+      renderEmpty={() => (
+        <div style={{ textAlign: "center" }}>
+          <p>Không tìm thấy dữ liệu</p>
+        </div>
+      )}
+    >
+      {loading && !timedOut ? (
+        <SkeletonTable columns={cols} rowCount={5} />
+      ) : (
+        <Table
+          {...props}
+          rowKey="Id"
+          size="small"
+          rowSelection={rowSelection}
+          columns={cols}
+          dataSource={data}
+          pagination={false}
+          bordered={bordered}
+          loading={false}
+          scroll={{ x: scrollX ?? "max-content", ...(scrollY ? { y: scrollY } : {}) }}
+          expandable={
+            expandedRowRender && {
+              expandedRowRender: (record: any, index: number) =>
+                expandedRowRender && expandedRowRender(index),
+              defaultExpandedRowKeys: ["0"],
+              expandIcon: ({ expanded, onExpand, record }) => (
+                <button
+                  type="button"
+                  aria-label={expanded ? "Thu gọn dòng" : "Mở rộng dòng"}
+                  className="inline-flex size-6 items-center justify-center text-[#737373] transition-colors hover:text-[#0788f5]"
+                  onClick={(event) => onExpand(record, event)}
+                >
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={1.8}
+                    className={expanded ? "rotate-90 transition-transform" : "transition-transform"}
+                  />
+                </button>
+              ),
+            }
+          }
+          onRow={(record: T) => handleRow(record)}
+          footer={footer}
         />
       )}
     </ConfigProvider>

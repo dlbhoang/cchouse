@@ -19,6 +19,8 @@ import {
   Typography,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import MobileCards from "@/lib/components/shared/MobileCards";
+import { useIsMobile } from "@/lib/hooks/use-mobile";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { appConst } from "@/lib/core/configs/appConst";
@@ -437,6 +439,38 @@ export default function EmployeeTasksPage() {
     );
   }
 
+  const isMobile = useIsMobile();
+  const renderTaskDetail = (task: IEmployeeTask) => (
+                  <div className="space-y-2 py-1">
+                    {task.WorkLogs.length ? (
+                      task.WorkLogs.map((log) => (
+                        <div
+                          key={log.Id}
+                          className="flex flex-wrap items-start gap-x-3 gap-y-1"
+                        >
+                          <Text strong>{dayjs(log.WorkDate).format("DD/MM/YYYY")}</Text>
+                          <Tag>{formatDuration(log.Minutes)}</Tag>
+                          <Text>{log.Description}</Text>
+                        </div>
+                      ))
+                    ) : (
+                      <Text type="secondary">Chưa có nhật ký công việc.</Text>
+                    )}
+                    {task.PropertyResult && (
+                      <Text>
+                        <Text strong>Kết quả kiểm tra BĐS: </Text>
+                        {task.PropertyResult}
+                      </Text>
+                    )}
+                    {task.CompletionNote && (
+                      <Text>
+                        <Text strong>Ghi chú hoàn thành: </Text>
+                        {task.CompletionNote}
+                      </Text>
+                    )}
+                  </div>
+                );
+
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-5 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -502,6 +536,15 @@ export default function EmployeeTasksPage() {
                 </Text>
               }
             >
+              {isMobile ? (
+                <MobileCards
+                  data={board.Kpis}
+                  cols={kpiColumns}
+                  rowKey="EmployeeId"
+                  pageSize={10}
+                  empty="Chưa có dữ liệu KPI trong tuần này."
+                />
+              ) : (
               <Table<IEmployeeTaskKpi>
                 rowKey="EmployeeId"
                 columns={kpiColumns}
@@ -510,10 +553,22 @@ export default function EmployeeTasksPage() {
                 scroll={{ x: 760 }}
                 locale={{ emptyText: "Chưa có dữ liệu KPI trong tuần này." }}
               />
+              )}
             </Card>
           )}
 
           <Card title="Công việc trong tuần">
+            {isMobile ? (
+              <MobileCards
+                data={board.Tasks}
+                cols={taskColumns}
+                pageSize={10}
+                expand={(task) =>
+                  task.WorkLogs.length > 0 || task.CompletionNote || task.PropertyResult ? renderTaskDetail(task) : null
+                }
+                empty="Chưa có công việc trong tuần này."
+              />
+            ) : (
             <Table<IEmployeeTask>
               rowKey="Id"
               columns={taskColumns}
@@ -522,36 +577,7 @@ export default function EmployeeTasksPage() {
               pagination={{ pageSize: 10, showSizeChanger: true }}
               scroll={{ x: 900 }}
               expandable={{
-                expandedRowRender: (task) => (
-                  <div className="space-y-2 py-1">
-                    {task.WorkLogs.length ? (
-                      task.WorkLogs.map((log) => (
-                        <div
-                          key={log.Id}
-                          className="flex flex-wrap items-start gap-x-3 gap-y-1"
-                        >
-                          <Text strong>{dayjs(log.WorkDate).format("DD/MM/YYYY")}</Text>
-                          <Tag>{formatDuration(log.Minutes)}</Tag>
-                          <Text>{log.Description}</Text>
-                        </div>
-                      ))
-                    ) : (
-                      <Text type="secondary">Chưa có nhật ký công việc.</Text>
-                    )}
-                    {task.PropertyResult && (
-                      <Text>
-                        <Text strong>Kết quả kiểm tra BĐS: </Text>
-                        {task.PropertyResult}
-                      </Text>
-                    )}
-                    {task.CompletionNote && (
-                      <Text>
-                        <Text strong>Ghi chú hoàn thành: </Text>
-                        {task.CompletionNote}
-                      </Text>
-                    )}
-                  </div>
-                ),
+                expandedRowRender: renderTaskDetail,
                 rowExpandable: (task) =>
                   task.WorkLogs.length > 0
                   || Boolean(task.CompletionNote)
@@ -559,6 +585,7 @@ export default function EmployeeTasksPage() {
               }}
               locale={{ emptyText: "Chưa có công việc trong tuần này." }}
             />
+            )}
           </Card>
 
           <Card

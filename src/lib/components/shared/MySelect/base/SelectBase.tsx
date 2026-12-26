@@ -12,7 +12,7 @@ type SelectBaseProps = Omit<SelectProps, "options" | "onChange" | "mode"> & {
   placeholder?: SelectProps["placeholder"];
   options?: SelectProps["options"];
   onChange?: (val: any, opts: any) => void;
-  dropdownRender?: (
+  popupRender?: (
     menu: ReactElement<any, string | JSXElementConstructor<any>>
   ) => ReactElement<any, string | JSXElementConstructor<any>>;
 };

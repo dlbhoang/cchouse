@@ -163,14 +163,14 @@ const FirstZone = ({ model, form, isFull, section = "all", isCreatePage }: Props
               label="Cách mặt tiền (m)"
               name={["PropAddress", "DistanceToFont"]}
             >
-              <LucideInputNumber />
+              <LucideInputNumber placeholder="Nhập khoảng cách" />
             </Form.Item>
           ) : (
             <Form.Item
               label="Độ rộng đường (m)"
               name={["PropAddress", "StreetWidth"]}
             >
-              <LucideInputNumber />
+              <LucideInputNumber placeholder="Nhập độ rộng" />
             </Form.Item>
           )}
         </Col>

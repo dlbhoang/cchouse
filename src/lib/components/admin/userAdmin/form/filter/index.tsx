@@ -1,4 +1,5 @@
 import { Button, Col, Form, Input, Row, Select, Space, Tooltip } from "antd";
+import MobileFilter from "@/lib/components/shared/MobileFilter";
 import { Building2, Plus, RotateCcw, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -72,6 +73,7 @@ const UserAdminFilter = ({ model, onSubmit }: Props) => {
       form={form}
       layout="vertical"
     >
+      <MobileFilter>
       <div className="mb-4 mt-2 grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-[repeat(6,minmax(0,1fr))_auto_auto]">
         <FilterField label="Chi nhánh">
           <Form.Item name="BranchId" noStyle>
@@ -117,6 +119,7 @@ const UserAdminFilter = ({ model, onSubmit }: Props) => {
           <Button className="h-10 w-10" aria-label="Đặt lại bộ lọc" icon={<RotateCcw className="size-4" />} onClick={handleRefresh} />
         </Tooltip>
       </div>
+      </MobileFilter>
       <Row>
         <Col span={24}>
           <div className="mb-3 flex items-center justify-between gap-3">

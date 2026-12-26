@@ -1452,12 +1452,6 @@
   line-height: 1;
 }
 
-@media (max-width: 1279px) {
-  .map-admin-header [data-slot="navigation-menu"] {
-    display: none;
-  }
-}
-
 @media (max-width: 1350px) {
   .admin-map-page {
     height: 100%;

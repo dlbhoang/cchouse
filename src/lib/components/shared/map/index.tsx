@@ -1,7 +1,7 @@
 "use client";
 
 import { LocateFixed } from "lucide-react";
-import "@changey/react-leaflet-markercluster/dist/styles.min.css";
+import "react-leaflet-markercluster/styles";
 import { Button } from "antd";
 import L from "leaflet";
 

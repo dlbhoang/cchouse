@@ -95,6 +95,8 @@ export interface IPropAdminOpts extends AddressOpts {
   LastUpdateDate?: string;
   IsSaved?: boolean;
   IsMonopoly?: boolean;
+  // "soon": có ảnh hết hạn trong 7 ngày; "expired": có ảnh đã quá 3 tháng.
+  ImageExpiry?: "soon" | "expired";
   CustomerType?: number;
   // mới thêm cho Bộ lọc mobile
   FloorFrm?: number;

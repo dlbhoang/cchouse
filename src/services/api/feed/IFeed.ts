@@ -8,6 +8,8 @@ interface IFeedBase {
 
   Days: number;
   StartDate?: string | Dayjs;
+  /** Giờ tự đăng sau khi duyệt; null = đăng ngay khi duyệt. */
+  PublishAt?: string | Dayjs | null;
   ExpiredDate?: string | Dayjs;
 
   AutoRenew: number;
@@ -30,6 +32,8 @@ export interface IFeedResponse extends IFeedRequest {
   Status: number;
   StatusName: string;
   ReasonDeny: string;
+  /** Đã bị từ chối đủ 3 lần, không được sửa nữa. */
+  IsEditLocked?: boolean;
 }
 
 interface IFeedAuthor {
