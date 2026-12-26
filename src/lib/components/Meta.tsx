@@ -11,7 +11,7 @@ const Meta = () => {
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="theme-color" content="#FFFFFF" />
 
-      <link rel="shortcut icon" href="/logo.png" />
+      <link rel="shortcut icon" href="/api/brand/logo" />
 
       <link rel="manifest" href="/manifest.json" />
     </>

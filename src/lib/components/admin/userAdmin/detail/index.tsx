@@ -59,7 +59,7 @@ const UserAdminInfo = ({ data }: { data: IUserAdminResponse }) => {
                 size={80}
                 errorLevel="Q"
                 value="https://cchouse.vn/"
-                icon="/logo.png"
+                icon="/api/brand/logo"
                 iconSize={15}
               />
             </Col>
