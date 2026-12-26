@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import PersonalForm from '@/lib/components/admin/userAdmin/form/personal';
+import ResetPasswordButton from '@/lib/components/admin/userAdmin/ResetPasswordButton';
 import UserAccessForm from '@/lib/components/admin/userAdmin/form/userAccess';
 import { accessPayload, brokerAccess } from '@/lib/components/admin/userAdmin/form/userAccess/broker';
 import AppUpload from '@/lib/components/shared/components/app-upload';
@@ -313,6 +314,7 @@ const AddUserAdminPage = ({ id }: { id?: string }) => {
           ]}
         />
         <div className="employee-create-actions">
+          {isEdit && status !== undefined && status !== PENDING_STATUS && <ResetPasswordButton userId={Number(id)} />}
           <Button
             type="primary"
             size="large"

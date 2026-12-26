@@ -1,6 +1,6 @@
 import { InputNumber as LucideInputNumber } from "@/lib/components/antd-lucide";
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
-import {Button, Col, Form, Input, Modal, Radio, Row, Space, Typography} from "antd";
+import {Button, Col, Form, Input, Radio, Row, Space, Typography} from "antd";
 import { useEffect, useState } from "react";
 import { UserAdminStatusSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminStatusSelect";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
@@ -9,7 +9,6 @@ import {
   IUserAdminResponse,
 } from "@/services/api/userAdmin/IUserAdmin";
 import userAdminApi from "@/services/api/userAdmin/userAdminApi";
-import authApi from "@/services/auth/authApi";
 
 const { TextArea } = Input;
 type Props = {
@@ -69,20 +68,6 @@ const QuickUpdateModal = ({
       footer={
         model && (
           <Space>
-            <Button
-              danger
-              onClick={async () => {
-                if (!model.Id) return;
-                const res: any = await authApi.resetPassword(model.Id);
-                if (res?.Data)
-                  Modal.success({
-                    title: "Mật khẩu tạm thời (chỉ hiện một lần)",
-                    content: <Typography.Text copyable>{res.Data}</Typography.Text>,
-                  });
-              }}
-            >
-              Cấp lại mật khẩu
-            </Button>
             <Button onClick={handleCancel}>Đóng</Button>
             <Button type="primary" onClick={() => form.submit()}>
               Lưu
@@ -102,6 +87,10 @@ const QuickUpdateModal = ({
         style={{ padding: 10 }}
       >
         <Form.Item name="Id" hidden>
+          <Input />
+        </Form.Item>
+        {/* Không hiện theo Figma nhưng vẫn gửi lại, để lưu không xoá mất ghi chú cũ. */}
+        <Form.Item name="Note" hidden>
           <Input />
         </Form.Item>
         <Row gutter={12}>
@@ -152,11 +141,6 @@ const QuickUpdateModal = ({
               ]}
             >
               <TextArea rows={4} placeholder="Nhập" />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-            <Form.Item name="Note" label="Ghi chú">
-              <TextArea />
             </Form.Item>
           </Col>
         </Row>

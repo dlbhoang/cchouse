@@ -54,9 +54,9 @@ export const columns = ({
   },
   {
     title: (
-      <>
+      <span>
         Nhận diện KH <Text type="danger">*</Text>
-      </>
+      </span>
     ),
     dataIndex: "TypeName",
     render: (value: string) => (
@@ -91,9 +91,9 @@ export const columns = ({
   },
   {
     title: (
-      <>
+      <span>
         Mục đích <Text type="danger">*</Text>
-      </>
+      </span>
     ),
     dataIndex: ["UserWebsiteDemand", "BasicDemandNames"],
     render: (value, record) => {

@@ -58,8 +58,12 @@ const getErrorMessage = (error: unknown) => {
 
 const fileListFor = (files: UploadFile[]) => files.slice(-1);
 
+const PROFILE_FIELDS = ["Name", "Position", "Literacy", "DateOfBirth", "Sex", "Phone", "Email"] as const;
+
 const OnboardingPage = () => {
   const [form] = Form.useForm<ProfileValues>();
+  const watched = Form.useWatch([], form) as Partial<ProfileValues> | undefined;
+  const profileFilled = PROFILE_FIELDS.every((key) => String(watched?.[key] ?? "").trim());
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<ProfileValues>();
   const [files, setFiles] = useState<Record<UploadSlot, UploadFile[]>>({
@@ -316,8 +320,7 @@ const OnboardingPage = () => {
                   </div>
                   <p className="onboarding-email-note"><Info size={14} aria-hidden="true" />Chỉ nhân sự chính thức mới được sử dụng đuôi @cchouse.vn</p>
                   <div className="onboarding-actions">
-                    <Button type="default" icon={<ArrowLeft size={16} />} onClick={() => { window.location.href = "/login"; }}>Thoát</Button>
-                    <Button type="primary" htmlType="submit">Tiếp tục <ArrowRight size={16} /></Button>
+                    <Button type="primary" htmlType="submit" disabled={!profileFilled}>Tiếp tục <ArrowRight size={16} /></Button>
                   </div>
                 </Form>
               )}

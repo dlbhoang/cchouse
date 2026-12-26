@@ -1,4 +1,4 @@
-import { Card, Form, Segmented, Tabs } from "antd";
+import { Card, Form, Input, Segmented, Tabs } from "antd";
 import { LayoutGrid, List } from "lucide-react";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -70,7 +70,9 @@ const UserWebsiteFilter = ({ model, onSubmit }: Props) => {
           form={form}
           layout="vertical"
         >
-          <Form.Item name="IsActive" hidden />
+          <Form.Item name="IsActive" hidden>
+            <Input />
+          </Form.Item>
           <SelectBase
             value="member"
             showAllOption={false}

@@ -103,14 +103,14 @@ const getPageLayout = (pathname: string | null) => {
     return {
       isNewsPage: true,
       sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
-      contentClass: `admin-design-content min-w-0 gap-4 px-4 pb-4 pt-4 max-md:px-3 max-md:pt-4 max-md:pb-24 ${pathname === AppRoutes.news.url ? "bg-white" : "bg-[#fbfbfd]"}`,
+      contentClass: `admin-design-content min-w-0 gap-4 px-4 pb-4 pt-4 max-md:px-3 max-md:pt-4 ${pathname === AppRoutes.news.url ? "bg-white" : "bg-[#fbfbfd]"}`,
     };
   }
 
   return {
     isNewsPage: false,
     sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
-    contentClass: "gap-4 bg-gray-50",
+    contentClass: "gap-4 bg-gray-50 md:pb-24",
   };
 };
 
@@ -131,6 +131,9 @@ const RootLayout = ({ children, session }: LayoutProps) => {
     pageLayout.isNewsPage || pathname === AppRoutes.branch.url || pathname.startsWith(AppRoutes.userAdmin.url);
 
   const hideMobileMenu = !RoutesShowMobileMenu.includes(pathname ?? "");
+  // Bong bóng chat nằm cách đáy 96px trên điện thoại: chừa chỗ để cuộn hết nội dung ra khỏi nó.
+  const chatBubbleClearance =
+    pathname === AppRoutes.map.url || pathname === AppRoutes.internalChat.url ? "md:pb-4" : "max-md:pb-40";
   const isUserAdminRoute = pathname?.startsWith(AppRoutes.userAdmin.url);
   const hasUserAdminPermission = CheckPermission(
     Number(sessionUser?.Permission ?? 0),
@@ -240,7 +243,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
               <ChatWidget />
             </>
           )}
-          <div className={`flex flex-1 flex-col p-4 ${hideMobileMenu ? pageLayout.contentClass.replace("max-md:pb-24", "max-md:pb-4") : pageLayout.contentClass}`}>
+          <div className={`flex flex-1 flex-col p-4 ${pageLayout.contentClass} ${chatBubbleClearance}`}>
             {children}
           </div>
           {[1, 2].includes(Number(session.user.RoleId)) && serverConfigOpen && (

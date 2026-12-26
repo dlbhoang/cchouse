@@ -768,8 +768,8 @@ export default function AddressManagerPage() {
         <h1 className="whitespace-nowrap text-2xl font-bold leading-8 text-[#0a0a0a]">
           QUẢN LÝ ĐỊA GIỚI HÀNH CHÍNH
         </h1>
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 pl-4">
-          <div className="relative w-[600px] max-w-full">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 pl-4 max-md:flex-wrap">
+          <div className="relative w-[600px] max-w-full max-md:w-full">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#737373]"

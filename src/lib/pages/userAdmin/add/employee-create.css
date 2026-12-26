@@ -107,11 +107,15 @@
 }
 .employee-create-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 12px;
   padding-top: 48px;
 }
 .employee-create-actions .ant-btn {
   border-radius: 10px;
+}
+.employee-create-actions .ant-btn-primary {
   background: #0688f0;
   box-shadow: none;
 }

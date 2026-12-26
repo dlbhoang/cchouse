@@ -32,9 +32,9 @@ type FormErrors = Partial<Record<"documentTypeId" | "name" | "title" | "summary"
 const emptyState: FormState = { documentTypeId: undefined, name: "", title: "", summary: "", content: "" };
 const TITLE_MAX = 150;
 const SUMMARY_MAX = 350;
-// Backend Utils/Upload nhận tối đa 8 MiB cho cả request; chừa 64 KB cho phần multipart.
-const FILE_MAX_MB = 8;
-const FILE_MAX_BYTES = FILE_MAX_MB * 1024 * 1024 - 64 * 1024;
+// Khớp RequestSizeLimit của Utils/Upload (10 MiB + 64 KB cho phần multipart).
+const FILE_MAX_MB = 10;
+const FILE_MAX_BYTES = FILE_MAX_MB * 1024 * 1024;
 
 // Nội dung cũ là chữ thuần: giữ xuống dòng khi đưa vào trình soạn thảo.
 const toHtml = (value: string) =>
@@ -91,8 +91,9 @@ const AddEditDocument = ({ types = [], model, isOpen, onOpenChange }: Props) => 
   const validate = () => {
     const nextErrors: FormErrors = {};
     if (!form.documentTypeId) nextErrors.documentTypeId = "Vui lòng chọn loại văn bản";
-    if (!form.name.trim() && !form.title.trim()) nextErrors.name = "Vui lòng nhập tên văn bản hoặc tiêu đề";
-    if (!form.summary.trim()) nextErrors.summary = "Vui lòng nhập thời gian áp dụng";
+    if (!form.name.trim()) nextErrors.name = "Vui lòng nhập tên văn bản";
+    if (!form.title.trim()) nextErrors.title = "Vui lòng nhập tiêu đề";
+    if (!form.summary.trim()) nextErrors.summary = "Vui lòng nhập tóm tắt";
     if (!files.length) nextErrors.file = "Vui lòng chọn tệp";
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -107,9 +108,9 @@ const AddEditDocument = ({ types = [], model, isOpen, onOpenChange }: Props) => 
       setIsSubmit(true);
       const item: IDocumentRequest = {
         DocumentTypeId: documentTypeId,
-        Name: form.name.trim() || form.title.trim(),
+        Name: form.name.trim(),
         Note: form.summary.trim(),
-        Title: form.title.trim() || form.name.trim(),
+        Title: form.title.trim(),
         Summary: form.summary.trim(),
         Content: form.content.trim(),
       };
@@ -179,7 +180,7 @@ const AddEditDocument = ({ types = [], model, isOpen, onOpenChange }: Props) => 
 
             <div className="add-edit-field">
               <label htmlFor="document-name">
-                Tên văn bản
+                Tên văn bản <span className="required">*</span>
               </label>
               <input
                 id="document-name"
@@ -193,7 +194,7 @@ const AddEditDocument = ({ types = [], model, isOpen, onOpenChange }: Props) => 
 
             <div className="add-edit-field add-edit-field-full">
               <label htmlFor="document-title">
-                Tiêu đề
+                Tiêu đề <span className="required">*</span>
               </label>
               <textarea
                 id="document-title"
@@ -209,7 +210,7 @@ const AddEditDocument = ({ types = [], model, isOpen, onOpenChange }: Props) => 
 
             <div className="add-edit-field add-edit-field-full">
               <label htmlFor="document-summary">
-                Thời gian áp dụng <span className="required">*</span>
+                Tóm tắt <span className="required">*</span>
               </label>
               <textarea
                 id="document-summary"
@@ -414,6 +415,7 @@ const AddEditDocument = ({ types = [], model, isOpen, onOpenChange }: Props) => 
         }
 
         .add-edit-field input.has-error,
+        .add-edit-field textarea.has-error,
         .add-edit-select-wrap.has-error select {
           border-color: #ef4444;
         }
