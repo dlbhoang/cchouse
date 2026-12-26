@@ -123,6 +123,12 @@ export const MENU_CONFIG: MyMenuItem[] = [
         acceptedRoles: [1, 2, 6],
       },
       {
+        ...AppRoutes.employeeActivity,
+        icon: <HistoryIcon />,
+        url: AppRoutes.employeeActivity.url.replace("/admin", ""),
+        acceptedRoles: [1, 2],
+      },
+      {
         ...AppRoutes.activity,
         icon: <HistoryIcon />,
         url: AppRoutes.activity.url.replace("/admin", ""),

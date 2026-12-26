@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="min-h-[60vh]" />}>
+    <Suspense fallback={<div className="min-h-[calc(60*var(--app-vh))]" />}>
       <MapPage />
     </Suspense>
   );

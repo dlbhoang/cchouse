@@ -5,7 +5,6 @@ import type { RcFile, UploadFile } from "antd/es/upload";
 import type { ItemRender } from "antd/es/upload/interface";
 import type { UploadProps } from "antd/lib";
 import { PlusIcon, Trash2, Upload as LucideUpload } from "lucide-react";
-import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { FormatDate } from "@/lib/core/utils/myFormat";
 import type { IMyUploadFile } from "@/lib/interfaces/custom/IMyUploadFile";
@@ -106,7 +105,6 @@ export const UploadItem = ({
   action = imagesApi.uploadUrl,
   ...props
 }: Props) => {
-  const { data: session } = useSession();
 
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState<
@@ -170,13 +168,13 @@ export const UploadItem = ({
           listType={isFile ? undefined : listType}
           showUploadList={showUploadList}
           name="files" // name payload in FormData
-          headers={{
-            Authorization: `Bearer ${session?.user?.token}`,
-            Token: session?.user?.token ?? "",
-          }}
           action={action}
           data={model}
-          beforeUpload={fileServices.validateFileUpload}
+          beforeUpload={
+            isFile
+              ? fileServices.validateFileUpload
+              : fileServices.beforeUpload
+          }
           className={listType === "picture" ? "upload-list-inline" : className}
           onPreview={handlePreview}
           maxCount={maxCount}

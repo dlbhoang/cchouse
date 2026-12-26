@@ -1,4 +1,5 @@
 import { Form } from "antd";
+import { toast } from "sonner";
 import { ETransType } from "@/lib/core/enum";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { useAdminContext } from "@/lib/stored";
@@ -19,7 +20,13 @@ const PropertyFilter = ({ model, onSubmit, mapMode = false }: Props) => {
   return (
     <Form
       name="basic"
-      onFinish={onSubmit}
+      onFinish={(values: IPropAdminOpts) => {
+        if (values.AreaFrm && values.AreaTo && Number(values.AreaFrm) > Number(values.AreaTo)) {
+          toast.error("Diện tích 'Từ' không được lớn hơn 'Đến'.");
+          return;
+        }
+        onSubmit(values);
+      }}
       autoComplete="off"
       form={form}
       layout="vertical"

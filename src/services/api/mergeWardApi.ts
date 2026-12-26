@@ -16,10 +16,29 @@ export type IMergeWard = {
 
 export type IMergeWardRequest = { OldWardId: number; NewWardId: number; Description: string };
 const url = "MergeWard";
+const PAGE_SIZE = 10000;
 
 const mergeWardApi = {
-  get(newWardId?: number) {
-    return axiosClient.get<any, IListData<IMergeWard>>(url, { params: { pageIndex: 1, pageSize: 10000, NewWardId: newWardId } });
+  async get(filter: { NewWardId?: number; OldWardId?: number; OldDistrictId?: number } = {}) {
+    const data: IMergeWard[] = [];
+    let pageIndex = 1;
+
+    while (true) {
+      const response = await axiosClient.get<any, IListData<IMergeWard>>(url, {
+        params: { pageIndex, pageSize: PAGE_SIZE, ...filter },
+      });
+      data.push(...response.data);
+
+      const hasMorePages = response.data.length > 0 &&
+        (response.totalRow != null && response.totalRow > 0
+          ? data.length < response.totalRow
+          : response.data.length === PAGE_SIZE);
+      if (!hasMorePages) {
+        return { ...response, data };
+      }
+
+      pageIndex += 1;
+    }
   },
   add(data: IMergeWardRequest) {
     return axiosClient.post(url, data);

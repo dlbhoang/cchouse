@@ -39,12 +39,5 @@ const provinceApi = {
   delete(id: number) {
     return axiosClient.delete(`${url}/${id}`);
   },
-  upload(data: FormData) {
-    return axiosClient.post(`${url}/upload`, data, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-  },
 };
 export default provinceApi;

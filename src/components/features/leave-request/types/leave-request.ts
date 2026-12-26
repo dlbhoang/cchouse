@@ -3,13 +3,11 @@ import * as z from 'zod';
 export const LeaveRequestSchema = z
   .object({
     Id: z.union([z.number(), z.null()]).optional(),
-    StartDate: z.coerce.date({
+    StartDate: z.coerce.date<Date>({
       message: 'Vui lòng chọn ngày bắt đầu',
-      required_error: 'Vui lòng chọn ngày bắt đầu',
     }),
-    EndDate: z.coerce.date({
+    EndDate: z.coerce.date<Date>({
       message: 'Vui lòng chọn ngày kết thúc',
-      required_error: 'Vui lòng chọn ngày kết thúc',
     }),
     RequestNotes: z
       .string()

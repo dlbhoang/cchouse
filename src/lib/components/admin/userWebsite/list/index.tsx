@@ -1,4 +1,4 @@
-import { Card, Col, Empty, Row, Spin } from "antd";
+import { Alert, Card, Col, Empty, Row, Spin } from "antd";
 import AppPagination from "@/lib/components/shared/pagination";
 import type { IUserWebsiteOpts } from "@/services/api/userWebsite/model";
 import userWebsiteApi from "@/services/api/userWebsite/userWebsiteApi";
@@ -11,15 +11,15 @@ type Props = {
 };
 
 const UserWebsiteList = ({ opts, mode }: Props) => {
-  const { data, isLoading } = userWebsiteApi.useGet(opts);
+  const { data, error, isLoading } = userWebsiteApi.useGet(opts);
+
+  if (error)
+    return <Alert type="error" showIcon message="Không tải được danh sách thành viên. Vui lòng thử lại." />;
 
   if (mode === "list")
     return (
       <Card size="small">
         <Row gutter={[12, 12]}>
-          <Col span={24}>
-            Tìm được <b>{data?.totalRow || 0}</b> kết quả
-          </Col>
           <Col span={24}>
             <UserWebsiteTable
               data={data?.data || []}

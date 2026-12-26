@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ILeaveResponse } from "../types/leave-response";
 import { ILeaveQuery } from "../types/leave-query";
 import LeaveRequestEdit from "../edit";
+import { useAdminContext } from "@/lib/stored";
 
 type Props = {
   data: ILeaveResponse[];
@@ -24,8 +25,10 @@ const LeaveRequestTable = ({
   const [selectedItem, setSelectedItem] = useState<ILeaveResponse | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const users = useAdminContext((state) => state.listUserAdmin);
 
   const cols = columns({
+    users,
     onDetail: (item: ILeaveResponse) => {
       setSelectedItem(item);
       setIsDetailModalOpen(true);
@@ -39,12 +42,18 @@ const LeaveRequestTable = ({
   return (
     <>
       <TableBase
+        mobileCards
         cols={cols}
         data={data}
         total={totalCount}
         loading={isLoading}
         searchOptions={opts}
         onPageIndexChange={onPageIndexChange}
+        useCustomPagination
+        customPaginationLabels={{ selectedCount: (selected, total) => `${selected} trong ${total} dòng đã chọn`, pageCount: (page, pages) => `Trang ${page} của ${pages}` }}
+        scrollY={624}
+        scrollX={1270}
+        tableLayout="fixed"
       />
       {selectedItem && (
         <DetailModal

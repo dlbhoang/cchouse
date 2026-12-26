@@ -32,16 +32,11 @@ const documentApi = {
   update(data: IDocumentRequest) {
     return axiosClient.put(`${url}/${data.Id}`, data);
   },
+  review(id: number, approve: boolean) {
+    return axiosClient.put(`${url}/${id}/review`, { Approve: approve });
+  },
   delete(id: number) {
     return axiosClient.delete(`${url}/${id}`);
-  },
-
-  upload(data: FormData) {
-    return axiosClient.post(`${url}/upload`, data, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
   },
 };
 export default documentApi;

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/services/auth/auth";
 import { appConst } from "@/lib/core/configs/appConst";
+import { isRequestOrigin } from "@/lib/core/utils/requestOrigin";
 import {
   cleanErrorPath,
   cleanErrorText,
@@ -12,25 +13,6 @@ import { readClientErrors, saveClientError } from "@/lib/errors/store";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const rates = new Map<string, { start: number; count: number }>();
-function isRequestOrigin(request: NextRequest, origin: string) {
-  try {
-    const submitted = new URL(origin);
-    const requestHost = request.headers.get("host")?.trim().toLowerCase();
-    const forwardedProtocol = request.headers
-      .get("x-forwarded-proto")
-      ?.split(",")[0]
-      ?.trim();
-    const requestProtocol =
-      forwardedProtocol || request.nextUrl.protocol.replace(/:$/, "");
-    return (
-      Boolean(requestHost) &&
-      submitted.host.toLowerCase() === requestHost &&
-      submitted.protocol === `${requestProtocol}:`
-    );
-  } catch {
-    return false;
-  }
-}
 export async function POST(request: NextRequest) {
   const session = await auth();
   if (!session?.user)

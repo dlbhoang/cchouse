@@ -35,7 +35,7 @@ const MainForm = ({ form }: { form: UseFormReturn<ILeaveRequest> }) => {
 
       <div className="flex justify-between">
         <span className="text-sm font-medium">Số ngày nghỉ:</span>
-        <span className="font-medium text-blue-600">
+        <span className="font-medium text-[#0688f0]">
           {duration > 0 ? duration : "--"} ngày
         </span>
       </div>

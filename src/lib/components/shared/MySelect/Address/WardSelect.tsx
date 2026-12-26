@@ -1,5 +1,5 @@
+import { message } from "antd";
 import { useEffect, useState } from "react";
-import { WARD_AGENCIES } from "@/data/ward-agencies";
 import type { IWardResponse } from "@/lib/interfaces/ConfigAddress/IConfigAddress";
 import type { SelectType } from "@/lib/types/common";
 import wardApi from "@/services/api/wardApi";
@@ -11,6 +11,7 @@ type Props = SelectType & {
    * bỏ qua cấp Quận/Huyện). Khi false/undefined: parentVal là DistrictId (mặc định).
    */
   isNew?: boolean;
+  onDistrictChange?: (districtId?: number) => void;
 };
 
 export const WardSelect = ({
@@ -19,15 +20,19 @@ export const WardSelect = ({
   mode,
   isNew,
   onChange,
+  onDistrictChange,
   ...props
 }: Props) => {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<IWardResponse[]>([]);
+
   useEffect(() => {
     if (!parentVal) {
       setData([]);
+      setLoading(false);
       return;
     }
+    let active = true;
     setLoading(true);
     const fetchData = async () => {
       try {
@@ -37,51 +42,25 @@ export const WardSelect = ({
           pageIndex: 1,
           pageSize: 10000,
         });
+        if (!active) return;
         const wards = result.data ?? [];
-        if (wards.length > 0 || !isNew) {
-          setData(wards);
-        } else {
-          setData(
-            WARD_AGENCIES.map((ward) => ({
-              Id: ward.WardId,
-              Name: ward.WardName,
-              ShortName: ward.WardName,
-              RefKey: "",
-              Type: ward.WardType,
-              Images: [],
-              Slug: ward.WardName,
-              DistrictId: isNew ? 0 : Number(parentVal),
-              ProvinceId: isNew ? Number(parentVal) : undefined,
-              DistrictName: "",
-              ProvinceName: "",
-              IsNew: true,
-            }))
-          );
+        setData(wards);
+        if (isNew && wards.length === 0) {
+          message.error("Chưa có dữ liệu phường / xã sau sáp nhập cho tỉnh / thành phố đã chọn.");
         }
-      } catch {
-        setData(
-          isNew
-            ? (WARD_AGENCIES.map((ward) => ({
-                Id: ward.WardId,
-                Name: ward.WardName,
-                ShortName: ward.WardName,
-                RefKey: "",
-                Type: ward.WardType,
-                Images: [],
-                Slug: ward.WardName,
-                DistrictId: isNew ? 0 : Number(parentVal),
-                ProvinceId: isNew ? Number(parentVal) : undefined,
-                DistrictName: "",
-                ProvinceName: "",
-                IsNew: true,
-              })))
-            : []
-        );
+      } catch (error) {
+        if (!active) return;
+        console.error("Failed to load wards.", error);
+        setData([]);
+        message.error(isNew ? "Không thể tải dữ liệu phường / xã sau sáp nhập." : "Không thể tải dữ liệu phường / xã.");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-    fetchData();
+    void fetchData();
+    return () => {
+      active = false;
+    };
   }, [parentVal, isNew]);
   return (
     <SelectBase
@@ -94,7 +73,15 @@ export const WardSelect = ({
         value: e.Id,
         slug: e.Slug,
       }))}
-      onChange={onChange}
+      onChange={(nextValue, options) => {
+        if (onDistrictChange) {
+          const selectedWard = Array.isArray(nextValue)
+            ? undefined
+            : data.find((ward) => ward.Id === Number(nextValue));
+          onDistrictChange(selectedWard?.DistrictId);
+        }
+        onChange?.(nextValue, options);
+      }}
       loading={loading}
       {...props}
     />

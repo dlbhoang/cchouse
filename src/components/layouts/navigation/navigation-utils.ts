@@ -28,12 +28,13 @@ export function isPathActive(currentPath: string, targetPath: string): boolean {
   // If target has no query parameters, match any query
   if (!targetQuery) return true;
 
-  // If target has query parameters, current must also have them
-  if (!currentQuery) return false;
-
   // Parse query parameters
   const currentParams = new URLSearchParams(currentQuery);
   const targetParams = new URLSearchParams(targetQuery);
+  // /admin/property without TransType renders the sale list
+  if (currentPathOnly === '/admin/property' && !currentParams.has('TransType')) {
+    currentParams.set('TransType', '1');
+  }
 
   // Check if all target query parameters match current ones
   const targetEntries = Array.from(targetParams.entries());

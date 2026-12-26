@@ -32,18 +32,13 @@ const propTypeApi = {
   update(data: IPropTypeRequest) {
     return axiosClient.put(`${url}/${data.Id}`, data);
   },
+  delete(id: number) {
+    return axiosClient.delete(`${url}/${id}`);
+  },
   toggleActive(id: number) {
     return axiosClient.put<any, ISingleData<IPropTypeResponse>>(
       `${url}/${id}/ToggleActive`
     );
-  },
-
-  upload(data: any) {
-    return axiosClient.post(`${url}/upload`, data, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
   },
 };
 export default propTypeApi;

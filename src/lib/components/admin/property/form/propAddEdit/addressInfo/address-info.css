@@ -1,8 +1,8 @@
-.property-address-entry .ant-row:is(.address-primary, .address-converted, .address-old, .address-second) {
+.property-address-entry .ant-row:is(.address-primary, .address-old, .address-second) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
-.property-address-entry .ant-row:is(.address-primary, .address-converted, .address-old, .address-second) > .ant-col {
+.property-address-entry .ant-row:is(.address-primary, .address-old, .address-second) > .ant-col {
   max-width: 100%;
   min-width: 0;
 }
@@ -55,12 +55,6 @@
     padding: 24px;
   }
   .property-address-entry .address-primary {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .property-address-entry .address-primary-after {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .property-address-entry .address-primary-after:has(#PropAddress_LandNumber) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .property-address-entry .address-second {

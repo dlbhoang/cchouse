@@ -87,6 +87,7 @@ const FilterForm = ({ onSubmit, opts }: Props) => {
               name="dateRange"
               fromDateName="fromDate"
               toDateName="toDate"
+              compact
             />
           </div>
           <div className="col-span-2 md:col-span-3">

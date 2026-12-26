@@ -1,7 +1,7 @@
 'use client';
 
 import dayjs from 'dayjs';
-import { BellRing } from 'lucide-react';
+import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { AppRoutes } from '@/lib/core/configs/appRoutes';
@@ -10,7 +10,9 @@ import notiApi from '@/services/api/notifications/notiApi';
 import {
   BIRTHDAY_NOTIFICATION_PREFIX,
   isBirthdayNotification,
+  notificationPlainText,
 } from '@/services/api/notifications/notification-types';
+import { loadUnreadOnLoad } from '@/services/api/notifications/unread-on-load';
 import userAdminApi from '@/services/api/userAdmin/userAdminApi';
 
 type Props = { userId: number | string; roleId?: number };
@@ -130,11 +132,7 @@ export default function NewNotificationPopup({ userId, roleId }: Props) {
           }
         }
 
-        const response = await userAdminApi.getNotifications({
-          Status: 0,
-          pageIndex: 1,
-          pageSize: 20,
-        });
+        const response = await loadUnreadOnLoad(userId);
         const unread = response.data ?? [];
         const hasUnreadBirthday = unread.some((item) =>
           isBirthdayNotification(item.Notification)
@@ -155,6 +153,8 @@ export default function NewNotificationPopup({ userId, roleId }: Props) {
         }
       } catch {
         // The regular notification bell remains available if this request fails.
+        // Still start the shared request so the birthday popup is not left waiting.
+        void loadUnreadOnLoad(userId).catch(() => {});
       }
     };
 
@@ -173,37 +173,55 @@ export default function NewNotificationPopup({ userId, roleId }: Props) {
   if (!notification) return null;
 
   const item = notification.Notification;
+  const title =
+    /nghỉ lễ/i.test(item.Title.normalize("NFC")) && !item.Title.trimStart().startsWith('🎉')
+      ? `🎉 ${item.Title}`
+      : item.Title;
+  const notificationCode = item.Code ?? `NB-KD-${String(item.Id).padStart(2, '0')}`;
   const close = () => setNotification(undefined);
 
   return (
     <aside
       aria-label="Thông báo mới"
-      className="fixed bottom-6 right-6 z-[100] w-[min(420px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-sky-200 bg-white text-neutral-900 shadow-2xl max-sm:bottom-20 max-sm:right-4"
+      className="fixed right-4 top-[94px] z-[100] max-md:z-40 min-h-[192px] w-[384px] max-w-[calc(var(--app-vw100)-32px)] overflow-hidden rounded-2xl bg-white text-[#0a0a0a] max-sm:top-20"
       role="status"
     >
-      <div className="flex items-start gap-3 border-l-4 border-[#0588f0] p-4">
-        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[#0588f0]">
-          <BellRing size={19} aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="mb-1 flex items-center gap-2">
-            <p className="text-sm font-bold text-neutral-900">{item.Title}</p>
-            <span className="shrink-0 rounded-full bg-[#0588f0] px-2 py-0.5 text-[10px] font-semibold text-white">
-              Mới
+      <Link
+        href={`${AppRoutes.notifications.url}/${item.Id}`}
+        onClick={close}
+        className="block text-current outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0688f0]"
+      >
+        <div className="min-h-[88px] bg-[#f5f5f5] px-5 pb-5 pt-3 pr-12">
+          <div className="mb-1 flex items-center gap-2 text-xs leading-4">
+            <span className="rounded-[10px] bg-[#e5e5e5] px-2.5 py-0.5 text-[#0a0a0a]">
+              {notificationCode}
             </span>
+            <time className="text-[#a1a1aa]">
+              {dayjs(item.CreatedDate).format('DD/MM/YYYY HH:mm')}
+            </time>
           </div>
-          <p className="line-clamp-3 whitespace-pre-wrap text-sm leading-5 text-neutral-600">
-            {item.Description}
+          <p className="flex items-center text-lg font-bold leading-7">
+            {title}
           </p>
-          <Link
-            href={`${AppRoutes.notifications.url}/${item.Id}`}
-            onClick={close}
-            className="mt-2 inline-flex text-sm font-semibold text-[#0574c9] hover:underline"
-          >
-            Xem thông báo
-          </Link>
         </div>
-      </div>
+        <div className="min-h-[104px] px-4 py-4">
+          <p className="line-clamp-3 max-h-[72px] overflow-hidden text-base leading-6">
+            {notificationPlainText(item.Description)}
+          </p>
+        </div>
+      </Link>
+      <button
+        type="button"
+        onClick={close}
+        aria-label="Đóng thông báo"
+        className="absolute right-4 top-4 rounded-sm p-1 text-[#0a0a0a] outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0688f0]"
+      >
+        <X className="size-6" aria-hidden="true" />
+      </button>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-[#0a0a0a]"
+      />
     </aside>
   );
 }

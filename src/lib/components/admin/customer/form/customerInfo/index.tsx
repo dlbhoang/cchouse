@@ -13,12 +13,12 @@ import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 
-import { MultiplePhoneNumber } from "@/lib/components/shared/MyFormItem";
-import {
-  CustomerTypeSelect,
-  ProvinceSelect,
-  UserAdminSelect,
-} from "@/lib/components/shared/MySelect";
+import districtApi from "@/services/api/districtApi";
+
+import { MultiplePhoneNumber } from "@/lib/components/shared/MyFormItem/MultiplePhoneNumber";
+import { CustomerTypeSelect } from "@/lib/components/shared/MySelect/Customer/CustomerTypeSelect";
+import { ProvinceSelect } from "@/lib/components/shared/MySelect/Address/ProvinceSelect";
+import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
 import { ICustomerResponse } from "@/services/api/customer/ICustomer";
 import RequirementCard from "../requirement";
 
@@ -47,6 +47,17 @@ const CustomerInfo = ({ form, model }: Props) => {
         reqType.push(2);
       }
       if (reqType.length > 0) form.setFieldValue("Req_Type", reqType);
+
+      // Tỉnh không được lưu theo khách hàng: suy ra từ quận đã chọn để ô không trống khi sửa.
+      const districtId =
+        model.BuyingRequirement?.Districts?.[0] ??
+        model.RentingRequirement?.Districts?.[0];
+      if (districtId) {
+        void districtApi.getById(districtId).then(({ data }) => {
+          if (form.getFieldValue("Id") === model.Id && !form.getFieldValue("ProvinceId"))
+            form.setFieldValue("ProvinceId", data?.ProvinceId);
+        });
+      }
     }
   }, [form, model]);
 
@@ -86,36 +97,18 @@ const CustomerInfo = ({ form, model }: Props) => {
   }, [transType]);
 
   return (
-    <Row gutter={[12, 12]}>
+    <Row gutter={[24, 24]}>
       <Form.Item name="Id" hidden>
         <LucideInputNumber />
       </Form.Item>
-      <Col xs={12} xl={12}>
-        <Form.Item
-          label="Nhận diện khách hàng"
-          name="Type"
-          rules={[{ required: true }]}
-        >
-          <CustomerTypeSelect />
-        </Form.Item>
-      </Col>
-      <Col xs={12} xl={12}>
-        <Form.Item label="Họ và tên" name="Name" rules={[{ required: true }]}>
-          <Input />
-        </Form.Item>
-      </Col>
-      <Col xs={12} lg={12}>
-        <MultiplePhoneNumber required name="Phone" label="SĐT" />
-      </Col>
-
-      <Col xs={12} xl={12}>
+      <Col xs={24} sm={12}>
         <Form.Item
           label="Tỉnh/TP"
           name="ProvinceId"
-          rules={[{ required: true }]}
-          initialValue={1}
+          rules={[{ required: !model }]}
         >
           <ProvinceSelect
+            placeholder="Chọn"
             allowClear={false}
             onChange={(val) => {
               form.resetFields([["BuyingRequirement", "Districts"]]);
@@ -126,8 +119,30 @@ const CustomerInfo = ({ form, model }: Props) => {
           />
         </Form.Item>
       </Col>
+      <Col xs={24} sm={12}>
+        <Form.Item
+          label="Nhận diện khách hàng"
+          name="Type"
+          rules={[{ required: true }]}
+        >
+          <CustomerTypeSelect />
+        </Form.Item>
+      </Col>
+      <Col xs={24} sm={12}>
+        <Form.Item label="Họ và tên" name="Name" rules={[{ required: true }]}>
+          <Input placeholder="Nhập" />
+        </Form.Item>
+      </Col>
+      <Col xs={24} sm={12}>
+        <MultiplePhoneNumber
+          required
+          name="Phone"
+          label="Số điện thoại"
+          placeholder="Nhập"
+        />
+      </Col>
 
-      <Col xs={12}>
+      <Col xs={24} sm={12} className="customer-demand-field">
         <Form.Item label="Nhu cầu" name="Req_Type" rules={[{ required: true }]}>
           <Checkbox.Group
             onChange={(values) => {
@@ -158,8 +173,8 @@ const CustomerInfo = ({ form, model }: Props) => {
           <Switch />
         </Form.Item>
       </Col> */}
-      {(!model || session?.user.Name === model?.CreatedBy) && (
-        <Col xs={12} xl={12}>
+      {(!model || session?.user.Id === model?.CreatedById) && (
+        <Col xs={24} className="customer-access-field">
           <Form.Item
             label="Nhân sự chăm sóc"
             name="ViewableUserAdminIds"

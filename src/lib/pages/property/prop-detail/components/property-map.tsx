@@ -2,7 +2,7 @@
 
 import { Tag } from "antd";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
-import { hasMapCoordinates } from "@/lib/core/utils/map-coordinates";
+import { hasMapCoordinates, mapEmbedUrl } from "@/lib/core/utils/map-coordinates";
 import { formatPropertyAddress } from "../detail-utils";
 
 type Props = {
@@ -23,16 +23,13 @@ const PropertyMap = ({ data, height = 420 }: Props) => {
     );
   }
 
-  // shortcut: OSM tiles differ from the design basemap; switch when a matching map source is configured.
   return (
     <div className="pd-map-frame relative">
       <iframe
         title={`map-${data.Id}`}
         height={height}
         width="100%"
-        src={placeId
-          ? `https://maps.goong.io/?pid=${placeId}`
-          : `https://www.openstreetmap.org/export/embed.html?bbox=${Lng! - 0.015}%2C${Lat! - 0.015}%2C${Lng! + 0.015}%2C${Lat! + 0.015}&layer=mapnik&marker=${Lat}%2C${Lng}`}
+        src={mapEmbedUrl(placeId, Lat, Lng)}
         className="block border-0"
       />
       <div className="pd-map-box">

@@ -31,7 +31,7 @@ export default function LoginLayout({ children }: LayoutProps) {
       >
         <div
           style={{
-            height: "98vh",
+            height: "calc(98*var(--app-vh))",
             backgroundImage: "url(bg.png)",
             backgroundRepeat: "no-repeat",
             backgroundSize: "cover",

@@ -189,7 +189,7 @@ export default function AddressManagerPage() {
   }));
 
   return (
-    <div className="relative flex min-h-[calc(100vh-156px)] flex-col bg-[#fbfbfd] font-[Inter,sans-serif]">
+    <div className="relative flex min-h-[calc(var(--app-vh100)-156px)] flex-col bg-[#fbfbfd] font-[Inter,sans-serif]">
       <div className="flex items-center justify-between px-6 py-4">
         <h1 className="whitespace-nowrap text-2xl font-bold leading-8 text-[#0a0a0a]">
           QUẢN LÝ ĐỊA CHỈ

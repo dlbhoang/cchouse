@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import RootLayout from "@/components/layouts";
+import ClientRootLayout from "@/components/layouts/client-root-layout";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { auth } from "@/services/auth/auth";
 
@@ -14,5 +14,5 @@ export default async function layout({
     redirect(AppRoutes.login.url);
   }
 
-  return <RootLayout session={session}>{children}</RootLayout>;
+  return <ClientRootLayout session={session}>{children}</ClientRootLayout>;
 }

@@ -88,7 +88,7 @@ const ApartmentUnitSimpleCard = ({
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="flex gap-2 items-center">
-          <span className={cn("font-semibold", "text-blue-600")}>
+          <span className={cn("font-semibold", "text-[#0688f0]")}>
             {data.Contact.DisplayPrice}
           </span>
         </div>

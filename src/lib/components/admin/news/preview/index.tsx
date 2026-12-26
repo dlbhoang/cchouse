@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { FormatDateTime } from "@/lib/core/utils/myFormat";
+import { sanitizeHtml } from "@/lib/core/utils/sanitizeHtml";
 import type { INewsResponse } from "@/services/api/news/INews";
 
 type Props = {
@@ -234,7 +235,7 @@ const NewPreview = ({
           ref={contentRef}
           className="news-preview-content"
           dangerouslySetInnerHTML={{
-            __html: articleContent || "<p>Không có nội dung</p>",
+            __html: sanitizeHtml(articleContent || "<p>Không có nội dung</p>"),
           }}
         />
 

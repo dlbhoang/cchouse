@@ -1,0 +1,196 @@
+.employee-detail-page {
+  min-height: 100%;
+  padding-bottom: 24px;
+  background: #f8fafc;
+}
+
+.employee-detail-heading {
+  padding: 16px 24px 20px;
+  background: #fff;
+}
+
+.employee-detail-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.employee-detail-breadcrumb button {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0a0a0a;
+  cursor: pointer;
+}
+
+.employee-detail-breadcrumb h1 {
+  margin: 0;
+  color: #0a0a0a;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.employee-detail-breadcrumb-trail {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  color: #737373;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.employee-profile-banner {
+  position: relative;
+  min-height: 304px;
+  margin: 24px;
+  padding: 24px 40px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #72bdf7 0%, #cfeaff 42%, #fff 75%);
+}
+
+/* Hai lớp để thắng position: relative của .ant-qrcode. */
+.employee-profile-banner .employee-profile-qr {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #fff;
+}
+
+.employee-profile-main {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  min-height: 256px;
+  padding-top: 80px;
+}
+
+.employee-profile-avatar {
+  flex: none;
+  border: 4px solid #fff;
+  box-shadow: 0 1px 6px #0002;
+}
+
+.employee-profile-summary {
+  min-width: 0;
+  flex: 1;
+  padding-bottom: 4px;
+}
+
+.employee-profile-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.employee-profile-name-row h2 {
+  margin: 0;
+  color: #0a0a0a;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 34px;
+}
+
+.employee-profile-code {
+  padding: 4px 12px;
+  border: 1px solid #2463eb;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #2463eb;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.employee-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 12px;
+  color: #737373;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.employee-profile-meta strong {
+  color: #0a0a0a;
+  font-weight: 500;
+}
+
+.employee-profile-edit {
+  flex: none;
+  margin-bottom: 4px;
+}
+
+.employee-detail-tabs {
+  margin: 0 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.employee-detail-tabs > div {
+  padding: 16px;
+}
+
+@media (max-width: 760px) {
+  .employee-detail-heading {
+    padding: 16px;
+  }
+
+  .employee-profile-banner {
+    min-height: auto;
+    margin: 16px;
+    padding: 64px 16px 20px;
+  }
+
+  .employee-profile-main {
+    min-height: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 16px;
+  }
+
+  .employee-profile-avatar {
+    width: 96px;
+    height: 96px;
+  }
+
+  .employee-profile-name-row h2 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .employee-profile-meta {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .employee-profile-edit {
+    width: 100%;
+    margin: 0;
+  }
+
+  .employee-detail-tabs {
+    margin: 0 16px;
+  }
+
+  .employee-detail-tabs > div {
+    padding: 12px;
+  }
+}
+
+.employee-result-row.ant-col {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

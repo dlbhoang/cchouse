@@ -2,13 +2,11 @@
 
 /** @type {import('next').NextConfig} */
 module.exports = {
-  swcMinify: true,
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
   output: 'standalone',
-  compiler: {
-    removeConsole: process.env.NODE_ENV === 'production',
-  },
-  images: {
+  // Chỉ khai báo khi build production: Turbopack (next dev --turbo) từ chối chạy nếu có compiler.removeConsole.
+  ...(process.env.NODE_ENV === 'production' ? { compiler: { removeConsole: true } } : {}),  images: {
     unoptimized: true,
     remotePatterns: [
       {
@@ -19,44 +17,8 @@ module.exports = {
       },
     ],
   },
-  transpilePackages: [
-    // antd & deps
-    '@ant-design',
-    '@rc-component',
-    'antd',
-    'rc-cascader',
-    'rc-checkbox',
-    'rc-collapse',
-    'rc-dialog',
-    'rc-drawer',
-    'rc-dropdown',
-    'rc-field-form',
-    'rc-image',
-    'rc-input',
-    'rc-input-number',
-    'rc-mentions',
-    'rc-menu',
-    'rc-motion',
-    'rc-notification',
-    'rc-pagination',
-    'rc-picker',
-    'rc-progress',
-    'rc-rate',
-    'rc-resize-observer',
-    'rc-segmented',
-    'rc-select',
-    'rc-slider',
-    'rc-steps',
-    'rc-switch',
-    'rc-table',
-    'rc-tabs',
-    'rc-textarea',
-    'rc-tooltip',
-    'rc-tree',
-    'rc-tree-select',
-    'rc-upload',
-    'rc-util',
-  ],
+  // Dev only: drop routes idle >60s from memory so long test sessions don't grow to several GB.
+  onDemandEntries: { maxInactiveAge: 60_000, pagesBufferLength: 3 },
 };
 // module.exports = withPWA(
 //   {

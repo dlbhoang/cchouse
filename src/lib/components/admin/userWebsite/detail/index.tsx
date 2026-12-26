@@ -1,13 +1,11 @@
-import { CircleCheck, CircleX, UserRound } from "lucide-react";
-
 import {
-  Avatar,
+  Button,
   Card,
-  Col,
   Descriptions,
   type DescriptionsProps,
   Input,
-  Row,
+  Modal,
+  Radio,
   Space,
   Tag,
   Typography,
@@ -17,14 +15,12 @@ import { useState } from "react";
 import BtnConfirm from "@/lib/components/shared/BtnConfirm";
 import RenderPhone from "@/lib/components/shared/CustomRender/RenderPhone";
 import ImagesPreview from "@/lib/components/shared/ImagesPreview";
-import { appConst } from "@/lib/core/configs/appConst";
+import { NotiBase } from "@/lib/components/shared/NotiBase";
 import { FormatDate } from "@/lib/core/utils/myFormat";
 import { useAdminContext } from "@/lib/stored";
 import { fileServices } from "@/services/api/services/fileServices";
 import type { IUserWebsiteResponse } from "@/services/api/userWebsite/model";
 import userWebsiteApi from "@/services/api/userWebsite/userWebsiteApi";
-import UserWebsiteStatus from "../user-status";
-import UserWebsiteType from "../user-type";
 
 type Props = {
   data: IUserWebsiteResponse;
@@ -32,21 +28,59 @@ type Props = {
 
 const { Text } = Typography;
 
+const REJECT_REASONS = [
+  "Số điện thoại không đúng",
+  "Spam thông tin nhiều lần",
+  "Thông tin cá nhân không rõ ràng",
+];
+const OTHER_REASON = "Khác";
+
 const UseWebsiteDetail = ({ data }: Props) => {
   const { enumList } = useAdminContext();
   const router = useRouter();
   const { Sex } = enumList;
   const demand = data?.UserWebsiteDemand;
-  const [note, setNote] = useState<string>();
+  const [note, setNote] = useState("");
+  const [reason, setReason] = useState<string>();
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejecting, setRejecting] = useState(false);
+
+  const reject = async () => {
+    const text = reason === OTHER_REASON ? note.trim() : reason;
+    if (!data.Id) return;
+    if (!text) {
+      NotiBase("error", "Chưa nhập lý do");
+      return;
+    }
+    setRejecting(true);
+    try {
+      await userWebsiteApi.approve(data.Id, { IsApproved: false, Note: text });
+      setRejectOpen(false);
+      router.refresh();
+    } catch (e: any) {
+      NotiBase("error", e?.message);
+    } finally {
+      setRejecting(false);
+    }
+  };
+  const hasSearch = !!demand && (demand.TransTypes?.length ?? 0) > 0;
+  const images = [data.FrontCCCDImg, data.BackCCCDImg].filter(Boolean) as string[];
+  // Họ tên và đối tượng đã có trên banner; CCCD, giới thiệu chỉ hiện khi có dữ liệu.
   const items: DescriptionsProps["items"] = [
     {
-      key: "1",
-      label: "Họ tên",
-      children: data.FullName,
+      key: "dob",
+      label: "Ngày sinh",
+      children: data.Dob ? FormatDate(data.Dob.toString()) : "Chưa cập nhật",
     },
     {
-      key: "2",
-      label: "Số điện thoại",
+      key: "sex",
+      label: "Giới tính",
+      children: Sex.find((x) => x.Value === data.Gender)?.Name ?? "Chưa cập nhật",
+    },
+    { key: "email", label: "Email", children: data.Email || "Chưa cập nhật" },
+    {
+      key: "phone",
+      label: "Điện thoại",
       children: (
         <Space>
           <RenderPhone phones={data.Phone ? [data.Phone] : undefined} />
@@ -56,195 +90,104 @@ const UseWebsiteDetail = ({ data }: Props) => {
         </Space>
       ),
     },
+    { key: "status", label: "Trạng thái", children: data.StatusName },
+    // shortcut: website members have no certificate field yet; bind it once the API stores one.
+    { key: "certificate", label: "Chứng chỉ hành nghề", children: "Chưa cập nhật" },
     {
-      key: "5",
-      label: "Đối tượng",
-      children: data.TypeName,
+      key: "demand",
+      label: "Mục đích / Nhu cầu",
+      children: demand?.BasicDemandNames?.join(", ") || "Chưa cập nhật",
     },
-    {
-      key: "4",
-      label: "Email",
-      children: data.Email || appConst.TEXT_DEFAULT,
-    },
-
-    {
-      key: "3",
-      label: "Ngày sinh",
-      children: data.Dob
-        ? FormatDate(data.Dob?.toString())
-        : appConst.TEXT_DEFAULT,
-    },
-    {
-      key: "sex",
-      label: "Giới tính",
-      children: data.Gender
-        ? Sex.find((x) => x.Value === data.Gender)?.Name
-        : appConst.TEXT_DEFAULT,
-    },
-
-    {
-      key: "CCCD",
-      label: "CCCD",
-      children:
-        data.FrontCCCDImg && data.BackCCCDImg ? (
-          <ImagesPreview
-            imgWidth={100}
-            images={
-              fileServices.mapFromString([
-                data.FrontCCCDImg,
-                data.BackCCCDImg,
-              ]) || []
-            }
-          />
-        ) : (
-          appConst.TEXT_DEFAULT
-        ),
-      span: 2,
-    },
-    {
-      key: "status",
-      label: "Trạng thái",
-      children: <UserWebsiteStatus value={data.StatusName} />,
-    },
-    {
-      key: "about",
-      label: "Tự giới thiệu",
-      children: data.About,
-      span: 3,
-    },
+    ...(hasSearch
+      ? [
+          {
+            key: "search",
+            label: "Tìm bất động sản",
+            children: (
+              <Space direction="vertical">
+                <Text>
+                  Khu vực:{" "}
+                  {[...(demand.DistrictNames ?? []), demand.ProvinceName].filter(Boolean).join(", ") || "Chưa cập nhật"}
+                </Text>
+                <Text>Khoảng giá mua: {`${demand.PriceSellFrom} - ${demand.PriceSellTo} tỷ`}</Text>
+                <Text>Khoảng giá thuê: {`${demand.PriceRentFrom} - ${demand.PriceRentTo} triệu`}</Text>
+              </Space>
+            ),
+          },
+        ]
+      : []),
+    ...(images.length
+      ? [
+          {
+            key: "cccd",
+            label: "CCCD",
+            children: <ImagesPreview imgWidth={100} images={fileServices.mapFromString(images) || []} />,
+          },
+        ]
+      : []),
+    ...(data.About ? [{ key: "about", label: "Tự giới thiệu", children: data.About }] : []),
   ];
-
-  const demandItems: DescriptionsProps["items"] = [
-    {
-      key: "1",
-      label: "Mục đích",
-      children: demand?.BasicDemandNames?.join(", "),
-    },
-    {
-      key: "2",
-      label: "Tìm bất động sản",
-      children:
-        demand && (demand?.TransTypes?.length ?? 0) > 0 ? (
-          <Space direction="vertical">
-            <Text>
-              Khu vực:{" "}
-              {demand.DistrictNames.length === 0 && !demand?.ProvinceName
-                ? appConst.TEXT_DEFAULT
-                : `${demand?.DistrictNames?.join(", ")}, ${
-                    demand?.ProvinceName
-                  }`}
-            </Text>
-            <Text>
-              Khoảng giá mua:{" "}
-              {`${demand.PriceSellFrom} - ${demand.PriceSellTo} tỷ`}
-            </Text>
-            <Text>
-              Khoảng giá thuê:{" "}
-              {`${demand.PriceRentFrom} - ${demand.PriceRentTo} triệu`}
-            </Text>
-          </Space>
-        ) : (
-          appConst.TEXT_DEFAULT
-        ),
-    },
-  ];
-
-  const title = (
-    <Row gutter={[12, 12]} justify="space-between">
-      <Col>
-        <Typography.Title level={5} style={{ marginTop: 10 }}>
-          Thông tin khách hàng
-        </Typography.Title>
-        <Avatar src={data.Avatar} icon={<UserRound size={16} />} size={64} />
-      </Col>
-      {data?.StatusName === "Chờ duyệt" && (
-        <Col>
-          <Space direction="vertical">
-            <Typography.Text type="secondary">
-              Đã nhận thông tin xác thực
-            </Typography.Text>
-            <Space>
-              <BtnConfirm
-                btnText="Duyệt"
-                btnType="primary"
-                type="text"
-                icon={<CircleCheck size={16} />}
-                title="Xác nhận duyệt tài khoản?"
-                description="Sau khi duyệt, tài khoản sẽ có thể đăng tin bất động sản"
-                onOkClick={async () => {
-                  if (data.Id) {
-                    await userWebsiteApi.approve(data.Id, {
-                      IsApproved: true,
-                      Note: "",
-                    });
-                    router.refresh();
-                  }
-                }}
-              />
-              <BtnConfirm
-                btnText="Từ chối"
-                danger
-                type="text"
-                icon={<CircleX size={16} />}
-                title="Xác nhận từ chối?"
-                onOkClick={async () => {
-                  if (data.Id) {
-                    if (note) {
-                      await userWebsiteApi.approve(data.Id, {
-                        IsApproved: false,
-                        Note: note,
-                      });
-                      router.refresh();
-                    } else throw new Error("Chưa nhập lý do");
-                  }
-                }}
-                description={
-                  <Input.TextArea
-                    placeholder="Lý do từ chối"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                  />
-                }
-              />
-            </Space>
-          </Space>
-        </Col>
-      )}
-    </Row>
-  );
 
   return (
-    <UserWebsiteType text={data.TypeName} placement="start">
-      <Card>
-        <Row gutter={[12, 12]}>
-          <Col span={24}>
-            <Descriptions title={title} items={items} />
-          </Col>
-          <Col span={24}>
-            <Descriptions
-              layout="vertical"
-              title={"Mục đích / Nhu cầu"}
-              extra={
-                <Tag color={demand?.Status === 1 ? "success" : "default"}>
-                  {demand?.StatusName}
-                </Tag>
-              }
-              items={
-                demand
-                  ? demandItems
-                  : [
-                      {
-                        key: "empty",
-                        label: "",
-                        children: "Không có dữ liệu",
-                      },
-                    ]
-              }
-            />
-          </Col>
-        </Row>
+    <>
+      {/* body có overflow nên sticky không dính: thanh duyệt dùng fixed, chừa chỗ bên dưới thẻ */}
+      <Card className={`user-website-info-card ${data.StatusName === "Chờ duyệt" ? "mb-20" : ""}`}>
+        <Descriptions
+          items={items}
+          column={1}
+          colon={false}
+          styles={{ label: { width: 170, maxWidth: "40%", color: "#737373" }, content: { fontWeight: 600 } }}
+        />
       </Card>
-    </UserWebsiteType>
+      {data?.StatusName === "Chờ duyệt" && (
+        <div className="member-approve-bar fixed bottom-0 left-0 right-0 z-10 flex md:left-[var(--sidebar-width-icon,3rem)] flex-wrap items-center justify-end gap-3 border-t border-[#e5e5e5] bg-white px-4 py-3">
+          <Text type="secondary" className="mr-auto">Đã nhận thông tin xác thực</Text>
+          <Button type="primary" danger onClick={() => setRejectOpen(true)}>
+            Từ chối
+          </Button>
+          <BtnConfirm
+            btnText="Duyệt"
+            btnType="primary"
+            type="text"
+            title="Xác nhận duyệt tài khoản?"
+            description="Sau khi duyệt, tài khoản sẽ có thể đăng tin bất động sản"
+            onOkClick={async () => {
+              if (data.Id) {
+                await userWebsiteApi.approve(data.Id, { IsApproved: true, Note: "" });
+                router.refresh();
+              }
+            }}
+          />
+        </div>
+      )}
+      <Modal
+        title="LÝ DO TỪ CHỐI"
+        open={rejectOpen}
+        onCancel={() => setRejectOpen(false)}
+        onOk={reject}
+        confirmLoading={rejecting}
+        okText="Xác nhận"
+        cancelText="Đóng"
+        destroyOnHidden
+      >
+        <Radio.Group value={reason} onChange={(e) => setReason(e.target.value)}>
+          <Space direction="vertical">
+            {[...REJECT_REASONS, OTHER_REASON].map((item) => (
+              <Radio key={item} value={item}>{item}</Radio>
+            ))}
+          </Space>
+        </Radio.Group>
+        {reason === OTHER_REASON && (
+          <Input.TextArea
+            className="mt-3"
+            aria-label="Lý do khác"
+            placeholder="Lý do từ chối"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        )}
+      </Modal>
+    </>
   );
 };
 

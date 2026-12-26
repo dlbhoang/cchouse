@@ -229,7 +229,7 @@ export default function ErrorMonitor() {
           if (!open) setSelected(undefined);
         }}
       >
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
+        <DialogContent className="max-h-[calc(85*var(--app-vh))] overflow-y-auto sm:max-w-3xl">
           <DialogTitle>Chi tiết lỗi</DialogTitle>
           <DialogDescription>
             {selected?.id} •{" "}

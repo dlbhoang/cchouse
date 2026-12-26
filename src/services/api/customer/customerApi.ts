@@ -5,7 +5,7 @@ import { IListData, ISingleData } from '@/lib/interfaces/base/IResponseBase';
 import { ICustomerOpts } from '../../../lib/interfaces/filter/ISearchOptions';
 import { axiosClient } from '../api_config';
 
-import { ICustomerRequest, ICustomerResponse } from './ICustomer';
+import { ICustomerActivity, ICustomerRequest, ICustomerResponse } from './ICustomer';
 
 const url = 'Customer';
 
@@ -17,6 +17,20 @@ const customerApi = {
         params: query,
       });
     });
+  },
+  useGetActivities(customerId: number, pageSize: number) {
+    return useSWR([`${url}/${customerId}/Activities`, pageSize] as const, async ([route, size]) => {
+      return axiosClient.get<any, IListData<ICustomerActivity>>(route, { params: { pageSize: size } });
+    });
+  },
+  addActivity(customerId: number, data: { Type: number; Content: string }) {
+    return axiosClient.post(`${url}/${customerId}/Activities`, data);
+  },
+  autoCall(customerId: number) {
+    return axiosClient.post(`${url}/${customerId}/AutoCall`);
+  },
+  setStage(customerId: number, data: { Stage: number; Reason?: string }) {
+    return axiosClient.put(`${url}/${customerId}/Stage`, data);
   },
   getById(id: number) {
     return axiosClient.get(`${url}/${id}`);

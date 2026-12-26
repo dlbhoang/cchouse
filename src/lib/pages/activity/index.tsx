@@ -1,5 +1,6 @@
 "use client";
 import { Card } from "antd";
+import MobileFilter from "@/lib/components/shared/MobileFilter";
 import { useState } from "react";
 
 import ActivityFilter from "@/lib/components/admin/activity/filter";
@@ -32,7 +33,9 @@ const ActivityPage = () => {
   };
   return (
     <Card>
-      <ActivityFilter onSubmit={handleFilter} model={searchOptions} />
+      <MobileFilter>
+        <ActivityFilter onSubmit={handleFilter} model={searchOptions} />
+      </MobileFilter>
       <TitlePage title={AppRoutes.activity.name} />
       <ActivityTable
         searchOptions={searchOptions}

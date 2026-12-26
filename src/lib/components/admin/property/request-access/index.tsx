@@ -43,7 +43,7 @@ const RequestAccess = ({ model, onClose }: Props) => {
   };
   return (
     <div className="w-full max-w-6xl mx-auto">
-      <div className="flex flex-col md:flex-row md:h-[80vh] justify-center gap-3 items-center">
+      <div className="flex flex-col md:flex-row md:h-[calc(80*var(--app-vh))] justify-center gap-3 items-center">
         <Card className="w-[400px] h-fit max-w-sm">
           <CardHeader>
             <CardTitle className="text-lg">

@@ -6,9 +6,12 @@ export const PropTypeSelect = ({
   mode,
   value,
   onChange,
+  onOptionChange,
   placeholder = "Loại BĐS",
   ...props
-}: SelectType) => {
+}: SelectType & {
+  onOptionChange?: (option?: { label: string; value: number | string }) => void;
+}) => {
   const { propType } = useAdminContext();
   return (
     <SelectBase
@@ -17,12 +20,16 @@ export const PropTypeSelect = ({
       placeholder={placeholder}
       allowClear
       showSearch={props.showSearch}
-      options={propType.map((e) => ({
+      // Nhà phố và các loại hay dùng nằm cuối danh mục máy chủ, nên đảo ngược.
+      options={[...propType].reverse().map((e) => ({
         label: e.Name,
         value: e.Id,
         disabled: !e.IsActive,
       }))}
-      onChange={onChange}
+      onChange={(selectedValue, option) => {
+        onChange?.(selectedValue, option);
+        onOptionChange?.(Array.isArray(option) ? undefined : option);
+      }}
       value={value}
     />
   );

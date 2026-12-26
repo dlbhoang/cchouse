@@ -9,7 +9,7 @@ export const UserWebsiteTypeSelect = ({ ...props }: SelectProps) => {
   return (
     <SelectBase
       {...props}
-      placeholder="Chọn đối tượng"
+      placeholder={props.placeholder ?? "Chọn đối tượng"}
       options={UserWebsiteType.map((e) => ({
         label: `${e.Name}`,
         value: e.Value,

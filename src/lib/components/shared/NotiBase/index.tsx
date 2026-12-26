@@ -20,7 +20,7 @@ function _getContainer() {
     container = document.createElement('div');
     container.style.cssText = `
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      z-index: 9999; width: 460px; max-width: calc(100vw - 32px); pointer-events: none;
+      z-index: 9999; width: 460px; max-width: calc(var(--app-vw100) - 32px); pointer-events: none;
     `;
     document.body.appendChild(container);
     activeRoot = createRoot(container);
@@ -80,8 +80,8 @@ const palette: Record<NotificationType, {
   info: {
     accent: '#3b82f6',
     iconBg: 'rgba(59,130,246,0.12)',
-    iconColor: '#2563eb',
-    btnColor: '#1d4ed8',
+    iconColor: '#0688f0',
+    btnColor: '#0d74ce',
     btnBorder: 'rgba(59,130,246,0.35)',
     btnBg: 'rgba(59,130,246,0.08)',
   },
@@ -267,9 +267,11 @@ export const NotiBase = (
   type: NotificationType,
   message: string,
   callback?: () => void,
-  description?: string
+  description?: string,
+  id?: string
 ) => {
   const options = {
+    id,
     description,
     duration: 4000,
     action: callback

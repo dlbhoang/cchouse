@@ -1,17 +1,15 @@
 import { Button, Col, Form, Input, Row, Tabs, Tooltip } from 'antd';
+import MobileFilter from "@/lib/components/shared/MobileFilter";
+import { FilterField } from "@/lib/components/shared/MyFormItem/FilterField";
 import { Plus, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import {
-  AreaFilter,
-  DateFilter,
-  PriceFilter,
-  SearchInput,
-} from '@/lib/components/shared/MyFormItem';
-import {
-  CustomerTypeSelect,
-  UserAdminSelect,
-} from '@/lib/components/shared/MySelect';
+import { AreaFilter } from '@/lib/components/shared/MyFormItem/AreaFilter';
+import { DateFilter } from '@/lib/components/shared/MyFormItem/DateFilter';
+import { PriceFilter } from '@/lib/components/shared/MyFormItem/PriceFilter';
+import { SearchInput } from '@/lib/components/shared/MyFormItem/SearchInput';
+import { priceData } from '@/lib/components/shared/MyFormItem/PriceFilter';
+import { CustomerTypeSelect } from '@/lib/components/shared/MySelect/Customer/CustomerTypeSelect';
 import SelectBase from '@/lib/components/shared/MySelect/base/SelectBase';
 import { baseFilter } from '@/lib/core/configs/appConst';
 import { AppRoutes } from '@/lib/core/configs/appRoutes';
@@ -21,15 +19,15 @@ import { globalHandleFailed } from '@/lib/core/utils/ant-func';
 import { convertToNumber } from '@/lib/core/utils/myFormat';
 import { ICountItem } from '@/lib/interfaces/base/ICountStatus';
 import { ICustomerOpts } from '@/lib/interfaces/filter/ISearchOptions';
-import { IWardResponse } from '@/lib/interfaces/ConfigAddress/IConfigAddress';
 import customerApi from '@/services/api/customer/customerApi';
-import wardApi from '@/services/api/wardApi';
+import { CUSTOMER_STAGES } from '@/services/api/customer/customerStage';
 
 type Props = {
   model?: ICustomerOpts;
   onSubmit: (values: ICustomerOpts) => void;
   onCreateCustomer: () => void;
   onOpenListings: () => void;
+  onOpenMembers: () => void;
   showDesktopCreateButton: boolean;
 };
 
@@ -38,19 +36,13 @@ const CustomerFilter = ({
   onSubmit,
   onCreateCustomer,
   onOpenListings,
+  onOpenMembers,
   showDesktopCreateButton,
 }: Props) => {
   const [form] = Form.useForm<ICustomerOpts>();
   const [counts, setCounts] = useState<ICountItem[]>([]);
   const _priceFrm = Form.useWatch('PriceFrm', form);
   const _priceTo = Form.useWatch('PriceTo', form);
-  const createdBy = Form.useWatch('CreatedBy', form);
-  const wardIds = Form.useWatch('WardIds', form);
-  const wardFilterKey = Array.isArray(wardIds) ? wardIds.join(',') : (wardIds ?? '');
-  const lastCreatedBy = useRef(createdBy);
-  const lastWardIds = useRef(wardFilterKey);
-  const [wards, setWards] = useState<IWardResponse[]>([]);
-
   const handleRefresh = () => {
     form.resetFields();
     onSubmit({ ...baseFilter, TransType: ETransType.sell });
@@ -73,37 +65,13 @@ const CustomerFilter = ({
         PriceTo: convertToNumber(model.PriceTo),
         AreaFrm: convertToNumber(model.AreaFrm),
         AreaTo: convertToNumber(model.AreaTo),
+        Stage: convertToNumber(model.Stage),
       });
     }
   }, [form, model]);
 
-  useEffect(() => {
-    if (lastCreatedBy.current !== createdBy) {
-      lastCreatedBy.current = createdBy;
-      form.submit();
-    }
-  }, [createdBy, form]);
-
-  useEffect(() => {
-    if (lastWardIds.current !== wardFilterKey) {
-      lastWardIds.current = wardFilterKey;
-      form.submit();
-    }
-  }, [wardFilterKey, form]);
-
-  useEffect(() => {
-    let cancelled = false;
-    wardApi.get({ pageIndex: 1, pageSize: 10000, IsNew: true })
-      .then((res) => {
-        if (!cancelled) setWards(res.data ?? []);
-      })
-      .catch(() => {
-        if (!cancelled) setWards([]);
-      });
-    return () => { cancelled = true; };
-  }, []);
-
   return (
+    <>
     <Form
       name="basic"
       initialValues={{
@@ -116,15 +84,26 @@ const CustomerFilter = ({
       layout="vertical"
     >
       <Row gutter={[12, 12]}>
+        <MobileFilter>
         <Col xs={24} md={8} xl={4}>
-          <Form.Item name="Type" noStyle>
-            <CustomerTypeSelect className="w-full" placeholder="Khách hàng" />
-          </Form.Item>
+          <SelectBase
+            value="customer"
+            showAllOption={false}
+            aria-label="Loại danh sách"
+            className="w-full"
+            options={[
+              { value: 'customer', label: 'Khách hàng' },
+              { value: 'member', label: 'Thành viên' },
+            ]}
+            onChange={(value) => value === 'member' && onOpenMembers()}
+          />
         </Col>
-        <Col xs={24} md={8} xl={4}>
-          <DateFilter form={form} />
+        <Col xs={24} md={8} xl={6}>
+          <FilterField label="Thời gian">
+            <DateFilter form={form} />
+          </FilterField>
         </Col>
-        <Col xs={24} xl={16}>
+        <Col xs={24} xl={14}>
           <SearchInput
             form={form}
             placeholder="Tìm theo tên, số điện thoại"
@@ -134,49 +113,67 @@ const CustomerFilter = ({
           />
         </Col>
 
-        <Col xs={24} md={8} xl={5}>
-          <Form.Item name="CreatedBy" noStyle>
-            <UserAdminSelect
-              valueAsName
-              allowClear
-              placeholder="Nhân viên chăm sóc"
-              aria-label="Lọc theo nhân sự chăm sóc"
-              className="w-full"
-            />
-          </Form.Item>
+        <Col xs={24} md={8} xl={6}>
+          <FilterField label="Nhận diện khách hàng">
+            <Form.Item name="Type" noStyle>
+              <CustomerTypeSelect className="w-full" placeholder="Chọn" />
+            </Form.Item>
+          </FilterField>
         </Col>
-        <Col xs={24} md={8} xl={5}>
-          <Form.Item name="WardIds" noStyle>
+        <Col xs={24} md={8} xl={6}>
+          <FilterField label={model?.TransType === ETransType.rent ? 'Giá (triệu)' : 'Giá (tỷ)'}>
             <SelectBase
-              mode="multiple"
+              value={priceData.find((p) => p.priceFrom === _priceFrm && p.priceTo === _priceTo)?.id}
               allowClear
               showAllOption={false}
-              placeholder="Khu vực"
-              aria-label="Lọc theo khu vực"
+              placeholder="Chọn"
+              aria-label="Lọc theo mức giá"
               className="w-full"
-              options={wards.map((ward) => ({
-                value: ward.Id,
-                label: `${ward.Name}${ward.ProvinceName ? ` · ${ward.ProvinceName}` : ''}`,
-              }))}
+              options={priceData.map((p) => ({ value: p.id, label: p.text }))}
+              onChange={(id) => {
+                const preset = priceData.find((p) => p.id === id);
+                form.setFieldsValue({ PriceFrm: preset?.priceFrom, PriceTo: preset?.priceTo });
+                form.submit();
+              }}
             />
-          </Form.Item>
+          </FilterField>
+        </Col>
+        <Col xs={24} md={8} xl={6}>
+          <FilterField label="Khoảng giá">
+            <PriceFilter form={form} showPresets={false} />
+          </FilterField>
         </Col>
         <Col xs={24} md={8} xl={5}>
-          <PriceFilter form={form} showPresets={false} />
+          <FilterField label="Diện tích">
+            <AreaFilter form={form} />
+          </FilterField>
         </Col>
-        <Col xs={24} md={8} xl={5}>
-          <AreaFilter form={form} />
+        <Col xs={24} md={8} xl={6}>
+          <FilterField label="Giai đoạn">
+            <Form.Item name="Stage" noStyle>
+              <SelectBase
+                allowClear
+                showAllOption={false}
+                placeholder="Chọn"
+                aria-label="Lọc theo giai đoạn"
+                className="w-full"
+                options={CUSTOMER_STAGES}
+                onChange={() => form.submit()}
+              />
+            </Form.Item>
+          </FilterField>
         </Col>
-        <Col xs={24} xl={4} className="flex justify-end">
+        <Col xs={24} xl={1} className="flex justify-end">
           <Tooltip title="Đặt lại bộ lọc">
             <Button
               aria-label="Đặt lại bộ lọc"
               icon={<RotateCcw size={16} strokeWidth={1.8} />}
               onClick={handleRefresh}
-              style={{ color: '#0588f0', borderColor: '#0588f0' }}
             />
           </Tooltip>
         </Col>
+
+        </MobileFilter>
 
         <Col span={24}>
           <div className="flex min-h-10 items-center justify-between gap-3">
@@ -203,32 +200,32 @@ const CustomerFilter = ({
           <Form.Item name="TransType" hidden>
             <Input />
           </Form.Item>
-          <Tabs
-            items={[
-              {
-                key: ETransType.sell.toString(),
-                label: `Tìm mua (${counts.find((x) => x.Id === ETransType.sell)?.Count ?? 0})`,
-              },
-              {
-                key: ETransType.rent.toString(),
-                label: `Tìm thuê (${counts.find((x) => x.Id === ETransType.rent)?.Count ?? 0})`,
-              },
-              { key: 'feed', label: 'Tin đăng' },
-            ]}
-            activeKey={model?.TransType?.toString()}
-            onChange={(key) => {
-              if (key === 'feed') {
-                onOpenListings();
-                return;
-              }
-              form.resetFields();
-              form.setFieldsValue({ TransType: Number(key) });
-              form.submit();
-            }}
-          />
         </Col>
       </Row>
     </Form>
+    <Tabs
+      items={[
+        {
+          key: ETransType.sell.toString(),
+          label: `Tìm mua (${counts.find((x) => x.Id === ETransType.sell)?.Count ?? 0})`,
+        },
+        {
+          key: ETransType.rent.toString(),
+          label: `Tìm thuê (${counts.find((x) => x.Id === ETransType.rent)?.Count ?? 0})`,
+        },
+        { key: 'feed', label: 'Tin đăng' },
+      ]}
+      activeKey={model?.TransType?.toString()}
+      onTabClick={(key) => {
+        if (key === 'feed') {
+          onOpenListings();
+          return;
+        }
+        form.resetFields();
+        onSubmit({ ...baseFilter, TransType: Number(key) });
+      }}
+    />
+    </>
   );
 };
 

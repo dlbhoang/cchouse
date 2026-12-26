@@ -33,7 +33,8 @@ const ConsignmentPage = ({ searchParams }: Props) => {
 
   useEffect(() => {
     mutate();
-  }, [opts]);
+    // opts đổi mỗi lần vẽ lại: nếu phụ thuộc vào nó, API lỗi sẽ bị gọi lại vô hạn.
+  }, [searchParams]);
 
   return (
     <Card loading={isLoading}>

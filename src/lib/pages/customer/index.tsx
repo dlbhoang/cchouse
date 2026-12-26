@@ -1,5 +1,5 @@
 'use client';
-import { Card } from 'antd';
+import { Card, ConfigProvider } from 'antd';
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo, useRef } from 'react';
 
@@ -9,7 +9,9 @@ import { ETransType } from '@/lib/core/enum';
 import { AppRoutes } from '@/lib/core/configs/appRoutes';
 import { objToQueryString } from '@/lib/core/utils/app-func';
 import { ICustomerOpts } from '@/lib/interfaces/filter/ISearchOptions';
+import './customer-management.css';
 import { useAdminContext } from '@/lib/stored';
+import { adminDesignTheme } from '@/lib/core/configs/admin-design';
 
 type Props = {
   searchParams: { [key: string]: string | string[] | undefined };
@@ -41,21 +43,26 @@ const CustomerPage = ({ searchParams }: Props) => {
   };
 
   return (
-    <Card>
-      <CustomerFilter
-        model={opts}
-        onSubmit={handleFilter}
-        onCreateCustomer={() => customerTableRef.current?.createCustomer()}
-        onOpenListings={() => router.push(AppRoutes.feed.url)}
-        showDesktopCreateButton={!smallScreen}
-      />
+    <ConfigProvider theme={{ token: adminDesignTheme }}>
+      <div className="customer-management-page">
+        <Card className="customer-management-card">
+          <CustomerFilter
+            model={opts}
+            onSubmit={handleFilter}
+            onCreateCustomer={() => customerTableRef.current?.createCustomer()}
+            onOpenListings={() => router.push(AppRoutes.feed.url)}
+            onOpenMembers={() => router.push(AppRoutes.userWebsite.url)}
+            showDesktopCreateButton={!smallScreen}
+          />
 
-      <CustomerTable
-        ref={customerTableRef}
-        searchOptions={opts}
-        onPageIndexChange={handlePageIndexChange}
-      />
-    </Card>
+          <CustomerTable
+            ref={customerTableRef}
+            searchOptions={opts}
+            onPageIndexChange={handlePageIndexChange}
+          />
+        </Card>
+      </div>
+    </ConfigProvider>
   );
 };
 

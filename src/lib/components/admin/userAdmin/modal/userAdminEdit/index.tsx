@@ -27,13 +27,13 @@ const UserAdminEdit = ({ isModalOpen, model, handleCancel }: Props) => {
       console.log("Success:", values);
       setIsSubmit(true);
       if (Array.isArray(values.Images) && values.Images.length > 0) {
-        values.Images = await fileServices.uploadFiles(values.Images, "User");
+        values.Images = await fileServices.uploadFiles(values.Images, "UserPaper");
       }
 
       if (Array.isArray(values.IdentityImages)) {
         values.IdentityImages = await fileServices.uploadFiles(
           values.IdentityImages,
-          "User"
+          "UserPaper"
         );
       }
       if (Array.isArray(values.Avatar)) {
@@ -42,7 +42,8 @@ const UserAdminEdit = ({ isModalOpen, model, handleCancel }: Props) => {
         ).toString();
       }
 
-      Object.assign(model, values);
+      // Form này chỉ có vài trường của UserAccess; giữ phần còn lại để không bị ghi đè.
+      Object.assign(model, values, { UserAccess: { ...model.UserAccess, ...values.UserAccess } });
       await userAdminApi.update(model);
     } finally {
       setIsSubmit(false);

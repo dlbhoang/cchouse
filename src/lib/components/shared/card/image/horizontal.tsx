@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { FormatDate } from "@/lib/core/utils/myFormat";
 import { IMyUploadFile } from "@/lib/interfaces/custom/IMyUploadFile";
 import { useAdminContext } from "@/lib/stored";
+import { viewUrl } from "@/lib/core/utils/paperUrl";
 
 type Props = {
   image: IMyUploadFile;
@@ -35,7 +36,7 @@ const CardImageHorizontal = ({
   const ImageButton = (
     <div style={{ position: "relative" }}>
       <Image
-        src={url}
+        src={viewUrl(url)}
         alt={uid}
         width={80}
         height={80}
@@ -46,6 +47,7 @@ const CardImageHorizontal = ({
       {onDelete && (
         <Tooltip title="Xóa">
           <Button
+            type="button"
             size="icon-sm"
             variant="outline"
             className="rounded-full absolute top-1 right-1"
@@ -64,7 +66,7 @@ const CardImageHorizontal = ({
       <Row gutter={12} align={"middle"}>
         <Col span={8}>
           <Image
-            src={url}
+            src={viewUrl(url)}
             alt={uid}
             height={120}
             onClick={onClick}
@@ -83,6 +85,7 @@ const CardImageHorizontal = ({
             >
               <Tooltip title="Xóa">
                 <Button
+                  type="button"
                   size="icon-sm"
                   variant="outline"
                   className="rounded-full"

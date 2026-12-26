@@ -4,7 +4,10 @@ import {Checkbox, Col, Form, FormInstance, Row, Typography} from "antd";
 import { useEffect, useState } from "react";
 
 import MyCard from "@/lib/components/shared/MyCard";
-import { StatusUsageSelect } from "@/lib/components/shared/MySelect";
+import { EquipmentSelect } from "@/lib/components/shared/MySelect/EquipmentSelect";
+import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
+import { UtilitySelect } from "@/lib/components/shared/MySelect/UtilitySelect";
+import { StatusUsageSelect } from "@/lib/components/shared/MySelect/Property/StatusUsageSelect";
 import PriceAutoComplete from "@/lib/components/shared/PriceAutoComplete";
 import { ETransType } from "@/lib/core/enum";
 import { FormatNumber } from "@/lib/core/utils/myFormat";
@@ -17,6 +20,8 @@ type Props = {
 
 const SecondCard = ({ form }: Props) => {
   const transTypeWatch = Form.useWatch(["Property", "TransType"], form);
+  const propTypeWatch = Form.useWatch(["Property", "PropTypeId"], form);
+  const isApartment = Number(propTypeWatch) === 3;
   const fullPriceWatch = Form.useWatch(["Property", "FullPrice"], form);
   const depositPriceWatch = Form.useWatch(["Property", "DepositPrice"], form);
 
@@ -39,23 +44,33 @@ const SecondCard = ({ form }: Props) => {
   }, []);
 
   return (
-    <MyCard title="2. Diện tích / Giá">
+    <MyCard
+      title={
+        isApartment
+          ? "2. Đặc điểm BĐS / Giá bán"
+          : "3. Diện tích / Giá"
+      }
+    >
       <Row gutter={12}>
-        <Col xs={12} lg={8} xl={6}>
-          <Form.Item label="Chiều rộng (m)" name={["Property", "Width"]}>
-            <LucideInputNumber />
-          </Form.Item>
-        </Col>
-        <Col xs={12} lg={8} xl={6}>
-          <Form.Item label="Chiều dài (m)" name={["Property", "Length"]}>
-            <LucideInputNumber />
-          </Form.Item>
-        </Col>
+        {!isApartment && (
+          <>
+            <Col xs={12} lg={8} xl={6}>
+              <Form.Item label="Chiều rộng (m)" name={["Property", "Width"]}>
+                <LucideInputNumber />
+              </Form.Item>
+            </Col>
+            <Col xs={12} lg={8} xl={6}>
+              <Form.Item label="Chiều dài (m)" name={["Property", "Length"]}>
+                <LucideInputNumber />
+              </Form.Item>
+            </Col>
+          </>
+        )}
         <Col xs={12} lg={8} xl={6}>
           <Form.Item
             label={
               <Typography.Text>
-                Tổng diện tích (m<sup>2</sup>)
+                {isApartment ? "Diện tích sử dụng" : "Tổng diện tích"} (m<sup>2</sup>)
               </Typography.Text>
             }
             name={["Property", "Area"]}
@@ -69,28 +84,34 @@ const SecondCard = ({ form }: Props) => {
             <LucideInputNumber formatter={FormatNumber} />
           </Form.Item>
         </Col>
-        <Col xs={12} lg={8} xl={6}>
-          <Form.Item
-            label={
-              <Typography.Text>
-                Diện tích sàn (m<sup>2</sup>)
-              </Typography.Text>
-            }
-            name={["Property", "FloorArea"]}
-          >
-            <LucideInputNumber formatter={FormatNumber} />
-          </Form.Item>
-        </Col>
-        <Col xs={12} lg={8} xl={6}>
-          <Form.Item label="Số phòng" name={["Property", "Bedroom"]}>
-            <LucideInputNumber />
-          </Form.Item>
-        </Col>
-        <Col xs={12} lg={8} xl={6}>
-          <Form.Item label="Số toilet" name={["Property", "Bathroom"]}>
-            <LucideInputNumber />
-          </Form.Item>
-        </Col>
+        {!isApartment && (
+          <Col xs={12} lg={8} xl={6}>
+            <Form.Item
+              label={
+                <Typography.Text>
+                  Diện tích sàn (m<sup>2</sup>)
+                </Typography.Text>
+              }
+              name={["Property", "FloorArea"]}
+            >
+              <LucideInputNumber formatter={FormatNumber} />
+            </Form.Item>
+          </Col>
+        )}
+        {isApartment && (
+          <>
+            <Col xs={12} lg={8} xl={6}>
+              <Form.Item label="Số phòng" name={["Property", "Bedroom"]}>
+                <LucideInputNumber />
+              </Form.Item>
+            </Col>
+            <Col xs={12} lg={8} xl={6}>
+              <Form.Item label="Số toilet" name={["Property", "Bathroom"]}>
+                <LucideInputNumber />
+              </Form.Item>
+            </Col>
+          </>
+        )}
 
         <Col xs={24} lg={12}>
           <Form.Item
@@ -136,11 +157,36 @@ const SecondCard = ({ form }: Props) => {
             </Form.Item>
           </Col>
         )}
-        <Col xs={12} lg={8} xl={6}>
-          <Form.Item label="Tình trạng nhà" name={["Property", "StatusUsage"]}>
-            <StatusUsageSelect />
-          </Form.Item>
-        </Col>
+        {isApartment && (
+          <>
+            <Col xs={24} lg={8}>
+              <Form.Item
+                label="Đặc điểm nổi bật"
+                name={["Property", "Equipments"]}
+              >
+                <EquipmentSelect mode="multiple" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} lg={8}>
+              <Form.Item label="Tiện ích" name={["Property", "Utils"]}>
+                <UtilitySelect mode="multiple" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} lg={8}>
+              <Form.Item label="Nội thất" name={["Property", "Furniture"]}>
+                <FurnitureSelect />
+              </Form.Item>
+            </Col>
+            <Col xs={12} lg={8}>
+              <Form.Item
+                label="Tình trạng BĐS"
+                name={["Property", "StatusUsage"]}
+              >
+                <StatusUsageSelect />
+              </Form.Item>
+            </Col>
+          </>
+        )}
       </Row>
     </MyCard>
   );

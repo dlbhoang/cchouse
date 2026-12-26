@@ -11,9 +11,14 @@ export interface IRegisterAdmin {
   TempAddress?: string;
   DateOfBirth?: string | Dayjs;
 
-  Password: string;
+  Password?: string;
   Phone: string;
-  IdentityImages: any[];
+  IdentityImages?: string[];
+  Position?: string;
+  Literacy?: number;
+  QualificationImages?: string[];
+  PracticeCertificateImages?: string[];
+  AgreeTerms: boolean;
   ApprovalRequestCount?: number;
 }
 
@@ -33,6 +38,13 @@ interface IUserAdminBase {
 }
 
 interface IUserAdminRequestBase extends IUserAdminBase {
+  MaritalStatus?: string;
+  TravelBenefit?: boolean;
+  Department?: string;
+  Position?: string;
+  PracticeCertificateCode?: string;
+  QualificationImages?: string[];
+  PracticeCertificateImages?: string[];
   Address: string;
   TempAddress: string;
   DateOfBirth: string | Dayjs;
@@ -90,6 +102,9 @@ export interface IUserAdminQU {
   RejectedReason?: string;
   RejectedAt?: string;
 }
+
+// Lookup/user-admin chỉ trả các trường này (toàn bộ nhân viên, nạp ở mọi trang).
+export type IUserAdminLookup = { Id: number; Name: string; RoleName: string; Avatar?: string };
 
 export interface IUserAdminPublic extends IUserAdminBase {
   Code: string;

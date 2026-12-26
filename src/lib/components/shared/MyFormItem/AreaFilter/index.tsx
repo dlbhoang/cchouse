@@ -2,6 +2,7 @@ import { Select as LucideSelect } from "@/lib/components/antd-lucide";
 import {Col, Divider, Form, FormInstance, Input, Row, Space, Typography} from "antd";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FloatingField } from "../FloatingField";
 
 const { Text } = Typography;
 const { Option } = LucideSelect;
@@ -34,12 +35,13 @@ const areaData = [
 ];
 // Admin property-list presets follow Figma's 50/100/200/300/500 m² bands.
 const adminAreaData = [
-  { id: 1, text: "Dưới 50", areaFrom: 0, areaTo: 50 },
-  { id: 2, text: "Từ 50 - 100", areaFrom: 50, areaTo: 100 },
-  { id: 3, text: "Từ 100 - 200", areaFrom: 100, areaTo: 200 },
-  { id: 4, text: "Từ 200 - 300", areaFrom: 200, areaTo: 300 },
-  { id: 5, text: "Từ 300 - 500", areaFrom: 300, areaTo: 500 },
-  { id: 6, text: "Trên 500", areaFrom: 500, areaTo: undefined },
+  { id: 1, text: "Dưới 50 m²", areaFrom: 0, areaTo: 50 },
+  { id: 2, text: "Từ 50 m² - 100 m²", areaFrom: 50, areaTo: 100 },
+  { id: 3, text: "Dưới 100 m²", areaFrom: 0, areaTo: 100 },
+  { id: 4, text: "Từ 100 m² - 200 m²", areaFrom: 100, areaTo: 200 },
+  { id: 5, text: "Từ 200 m² - 300 m²", areaFrom: 200, areaTo: 300 },
+  { id: 6, text: "Từ 300 m² - 500 m²", areaFrom: 300, areaTo: 500 },
+  { id: 7, text: "Trên 500 m²", areaFrom: 500, areaTo: undefined },
 ];
 type Props = {
   form: FormInstance;
@@ -85,21 +87,21 @@ export const AreaFilter = ({ form, mapMode = false, adminMode = false, placehold
     <LucideSelect
       style={{ width: "100%" }}
       open={isDropdownOpen}
-      dropdownMatchSelectWidth={false}
+      popupMatchSelectWidth={false}
+      dropdownAlign={adminMode ? { offset: [-4, 9] } : undefined}
       onChange={handleDropdownChange}
-      onDropdownVisibleChange={setIsDropdownOpen}
+      onOpenChange={setIsDropdownOpen}
       placeholder={placeholder}
-      value={selectValue}
-      // eslint-disable-next-line react/no-unstable-nested-components
-      popupClassName={
+      value={isDropdownOpen ? undefined : selectValue}
+      classNames={
         mapMode
-          ? "admin-map-area-dropdown"
+          ? { popup: { root: "admin-map-area-dropdown" } }
           : adminMode
-            ? "property-admin-area-dropdown"
+            ? { popup: { root: "property-admin-area-dropdown" } }
             : undefined
       }
       className={mapMode ? "admin-map-area-select" : undefined}
-      dropdownRender={(menu) => mapMode ? (
+      popupRender={(menu) => mapMode ? (
         <div className="admin-map-area-content">
           <div className="admin-map-area-options">{menu}</div>
           <div className="admin-map-area-section">
@@ -134,42 +136,57 @@ export const AreaFilter = ({ form, mapMode = false, adminMode = false, placehold
         </div>
       ) : adminMode ? (
         <div className="property-admin-area-content">
-          <div className="property-admin-area-options">{menu}</div>
-          <section className="property-admin-area-section">
-            <strong>Diện tích</strong>
-            <div className="property-admin-area-inputs">
-              <label><span>Từ <i>*</i></span><Form.Item name="AreaFrm" noStyle><Input placeholder="Nhập" inputMode="numeric" /></Form.Item></label>
-              <label><span>Đến <i>*</i></span><Form.Item name="AreaTo" noStyle><Input placeholder="Nhập" inputMode="numeric" /></Form.Item></label>
-            </div>
-          </section>
-          <section className="property-admin-area-section">
-            <strong>Diện tích sàn</strong>
-            <div className="property-admin-area-inputs">
-              <label><span>Từ <i>*</i></span><Form.Item name="FloorAreaFrm" noStyle><Input placeholder="Nhập" inputMode="numeric" /></Form.Item></label>
-              <label><span>Đến <i>*</i></span><Form.Item name="FloorAreaTo" noStyle><Input placeholder="Nhập" inputMode="numeric" /></Form.Item></label>
-            </div>
-          </section>
-          <section className="property-admin-area-section">
-            <strong>Ngang (m) - Dài (m)</strong>
-            <div className="property-admin-area-inputs">
-              <label><span>Từ <i>*</i></span><Form.Item name="WidthFrm" noStyle><Input placeholder="Nhập" inputMode="numeric" /></Form.Item></label>
-              <label><span>Đến <i>*</i></span><Form.Item name="LengthFrm" noStyle><Input placeholder="Nhập" inputMode="numeric" /></Form.Item></label>
-            </div>
-          </section>
+          <div className="property-admin-area-body">
+            <div className="property-admin-area-options">{menu}</div>
+            <section className="property-admin-area-section">
+              <strong>Diện tích công nhận (m²)</strong>
+              <div className="property-admin-area-inputs">
+                <FloatingField label="Từ" required>
+                  <Form.Item name="AreaFrm" noStyle>
+                    <Input aria-label="Từ" placeholder=" " inputMode="numeric" />
+                  </Form.Item>
+                </FloatingField>
+                <span className="property-admin-area-separator" aria-hidden="true" />
+                <FloatingField label="Đến" required>
+                  <Form.Item name="AreaTo" noStyle>
+                    <Input aria-label="Đến" placeholder=" " inputMode="numeric" />
+                  </Form.Item>
+                </FloatingField>
+              </div>
+            </section>
+            <section className="property-admin-area-section">
+              <strong>Ngang (m) - Dài (m)</strong>
+              <div className="property-admin-area-inputs">
+                <FloatingField label="Ngang từ" required>
+                  <Form.Item name="WidthFrm" noStyle>
+                    <Input aria-label="Ngang từ" placeholder=" " inputMode="numeric" />
+                  </Form.Item>
+                </FloatingField>
+                <span className="property-admin-area-separator" aria-hidden="true" />
+                <FloatingField label="Dài đến" required>
+                  <Form.Item name="LengthFrm" noStyle>
+                    <Input aria-label="Dài đến" placeholder=" " inputMode="numeric" />
+                  </Form.Item>
+                </FloatingField>
+              </div>
+            </section>
+          </div>
           <div className="property-admin-area-footer">
             <button
               type="button"
               className="property-admin-area-reset-btn"
-              onClick={() => form.resetFields(["AreaFrm", "AreaTo", "FloorAreaFrm", "FloorAreaTo", "WidthFrm", "LengthFrm"])}
+              onClick={() => form.resetFields(["AreaFrm", "AreaTo", "WidthFrm", "LengthFrm"])}
             >
-              <span aria-hidden="true">↻</span>Đặt lại
+              <span className="property-admin-area-reset-icon" aria-hidden="true" />
+              Đặt lại
             </button>
             <button
               type="button"
               className="property-admin-area-apply-btn"
               onClick={() => { form.submit(); setIsDropdownOpen(false); }}
             >
-              <span aria-hidden="true">✓</span>Áp dụng
+              <span className="property-admin-area-apply-icon" aria-hidden="true" />
+              Áp dụng
             </button>
           </div>
         </div>
@@ -205,7 +222,7 @@ export const AreaFilter = ({ form, mapMode = false, adminMode = false, placehold
             </Form.Item>
             <Text style={{ marginInline: 10 }}>-</Text>
             <Form.Item name="LengthFrm" noStyle>
-              <Input placeholder="Dài từ" />
+              <Input placeholder="Dài đến" />
             </Form.Item>
           </Space.Compact>
           <Divider style={{ margin: 5 }} />
@@ -237,7 +254,7 @@ export const AreaFilter = ({ form, mapMode = false, adminMode = false, placehold
     >
       {presetData.map((e) => (
         <Option key={e.id} value={e.id}>
-          {e.text} m<sup>2</sup>
+          {adminMode ? e.text : <>{e.text} m<sup>2</sup></>}
         </Option>
       ))}
     </LucideSelect>

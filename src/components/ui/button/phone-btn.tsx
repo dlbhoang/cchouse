@@ -4,7 +4,15 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { maskPhone } from "@/lib/utils";
 
-const PhoneBtn = ({ phone }: { phone: string }) => {
+const PhoneBtn = ({
+  phone,
+  revealLabel,
+  className,
+}: {
+  phone: string;
+  revealLabel?: string;
+  className?: string;
+}) => {
   const [isRevealed, setIsRevealed] = useState(false);
   const [hasRevealed, setHasRevealed] = useState(false);
 
@@ -21,8 +29,13 @@ const PhoneBtn = ({ phone }: { phone: string }) => {
   const displayText = isRevealed ? phone : maskPhone(phone);
 
   return (
-    <Button type="button" variant="link" className="p-0" onClick={handleClick}>
-      {displayText}
+    <Button
+      type="button"
+      variant="link"
+      className={["p-0", className].filter(Boolean).join(" ")}
+      onClick={handleClick}
+    >
+      {displayText}{!isRevealed && revealLabel && <span className="phone-reveal-label">{revealLabel}</span>}
     </Button>
   );
 };

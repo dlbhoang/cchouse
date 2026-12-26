@@ -66,7 +66,7 @@ export const subCols: ColumnsType<IPropCheckAddress> = [
   },
   {
     title: "Người nhập",
-    dataIndex: "CreatedBy",
+    dataIndex: "UserAdminName",
   },
   {
     title: "Chức năng",

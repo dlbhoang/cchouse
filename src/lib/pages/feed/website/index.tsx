@@ -7,6 +7,7 @@ import FeedTable from "@/lib/components/admin/feed/table";
 import { baseFilter } from "@/lib/core/configs/appConst";
 import type { IFeedFilter } from "@/lib/interfaces/filter/ISearchOptions";
 import feedApi from "@/services/api/feed/feedApi";
+import "../feed-management.css";
 
 const FeedWebsitePage = () => {
   const [searchOptions, setSearchOptions] = useState<IFeedFilter>({
@@ -40,13 +41,15 @@ const FeedWebsitePage = () => {
   };
 
   return (
-    <Card>
+    <Card className="feed-management-page">
       <Row gutter={12}>
         <Col span={24}>
           <FeedFilter model={searchOptions} onSubmit={handleFilter} isWebsite />
         </Col>
         <Col span={24}>
           <FeedTable
+            layout="management"
+            showReason
             loading={isLoading}
             total={data?.totalRow ?? 0}
             searchOptions={searchOptions}

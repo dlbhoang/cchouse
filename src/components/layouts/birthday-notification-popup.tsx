@@ -5,39 +5,65 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import type { INotiUserResponse } from '@/services/api/notifications/INoti';
 import { isBirthdayNotification } from '@/services/api/notifications/notification-types';
-import userAdminApi from '@/services/api/userAdmin/userAdminApi';
+import { waitUnreadOnLoad } from '@/services/api/notifications/unread-on-load';
 
 type Props = { userId: number | string };
 
-// Layout instances may remount during route navigation. Keep a dismissal for
-// this tab session so one unread birthday notice doesn't reopen on every page.
-const dismissedBirthdayPopupIds = new Set<string>();
+// Each birthday notice (ReferenceId is per person and day) shows once per
+// browser: auto-closing or pressing X both count as seen.
+const seenStorageKey = (userId: number | string) => `cchouse-birthday-popup-seen:${userId}`;
+const AUTO_CLOSE_MS = 3000;
+
+function readSeen(userId: number | string): string[] {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(seenStorageKey(userId)) ?? '[]');
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function markSeen(userId: number | string, key: string) {
+  try {
+    const seen = readSeen(userId).filter((item) => item !== key);
+    window.localStorage.setItem(seenStorageKey(userId), JSON.stringify([...seen, key].slice(-200)));
+  } catch {
+    // Storage may be blocked; the popup then just shows once per page load.
+  }
+}
+
+const popupKey = (item: INotiUserResponse) =>
+  item.Notification.ReferenceId || String(item.Notification.Id);
 
 export default function BirthdayNotificationPopup({ userId }: Props) {
-  const [notification, setNotification] = useState<INotiUserResponse>();
+  const [queue, setQueue] = useState<INotiUserResponse[]>([]);
   const checkedRef = useRef(false);
+  const notification = queue[0];
 
   useEffect(() => {
     if (!userId || checkedRef.current) return;
     checkedRef.current = true;
 
-    void userAdminApi
-      .getNotifications({ Status: 0, pageIndex: 1, pageSize: 50 })
+    void waitUnreadOnLoad(userId)
       .then((response) => {
-        const birthday = (response.data ?? [])
-          .filter((item) => isBirthdayNotification(item.Notification))
-          .sort((a, b) => b.Notification.Id - a.Notification.Id)[0];
-        const dismissalKey = birthday
-          ? `${userId}:${birthday.Notification.Id}`
-          : "";
-        if (birthday && !dismissedBirthdayPopupIds.has(dismissalKey)) {
-          setNotification(birthday);
-        }
+        const seen = new Set(readSeen(userId));
+        setQueue(
+          (response.data ?? [])
+            .filter((item) => isBirthdayNotification(item.Notification) && !seen.has(popupKey(item)))
+            .sort((a, b) => b.Notification.Id - a.Notification.Id),
+        );
       })
       .catch(() => {
         // The notification center remains available if this optional popup fails.
       });
   }, [userId]);
+
+  useEffect(() => {
+    if (!notification) return;
+    markSeen(userId, popupKey(notification));
+    const timer = window.setTimeout(() => setQueue((items) => items.slice(1)), AUTO_CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [notification, userId]);
 
   if (!notification) return null;
 
@@ -92,7 +118,7 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
     ? 'Ngày mai là sinh nhật đồng nghiệp. C.C.House cùng gửi lời chúc tốt đẹp và chuẩn bị một ngày thật vui nhé!'
     : 'Hôm nay là một ngày đặc biệt! C.C.House gửi những lời chúc tốt đẹp nhất đến bạn. Chúc bạn tuổi mới thật nhiều niềm vui, hạnh phúc, sức khỏe và thành công rực rỡ trong sự nghiệp. Cảm ơn bạn đã luôn đồng hành cùng công ty.');
   const popupWidth = {
-    width: 'min(768px, calc(100vw - 2rem), calc((100dvh - 2rem) * 1.7902))',
+    width: 'min(768px, calc(var(--app-vw100) - 2rem), calc((var(--app-vh100) - 2rem) * 1.7902))',
   };
 
   return (
@@ -102,7 +128,7 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
         aria-label="Thông báo sinh nhật"
         aria-modal="true"
         style={popupWidth}
-        className="static m-0 block max-h-[90dvh] max-w-full overflow-y-auto rounded-xl border-0 bg-white p-4 shadow-[0_16px_48px_rgba(15,23,42,.24)] max-sm:p-3"
+        className="static m-0 block max-h-[calc(90*var(--app-vh))] max-w-full overflow-y-auto rounded-xl border-0 bg-white p-4 shadow-[0_16px_48px_rgba(15,23,42,.24)] max-sm:p-3"
       >
         <div className="relative aspect-[256/143] w-full overflow-hidden">
           <Image
@@ -162,12 +188,7 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
           <button
             type="button"
             aria-label="Đóng thông báo sinh nhật"
-            onClick={() => {
-              dismissedBirthdayPopupIds.add(
-                `${userId}:${item.Id}`,
-              );
-              setNotification(undefined);
-            }}
+            onClick={() => setQueue((items) => items.slice(1))}
             className="absolute right-1 top-1 z-20 rounded-full bg-white/90 p-1.5 text-neutral-700 shadow-md transition hover:bg-white max-sm:p-1"
           >
             <X size={17} aria-hidden="true" />

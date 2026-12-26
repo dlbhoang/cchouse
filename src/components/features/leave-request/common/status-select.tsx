@@ -24,7 +24,8 @@ const StatusSelectField = ({
   hiddenLabel = false,
   isRequired = false,
   placeholder = "Trạng thái",
-}: IFormFieldProps) => {
+  contentClassName,
+}: IFormFieldProps & { contentClassName?: string }) => {
   const options = LeaveRequestStatusOptions;
   const formTest = useFormContext();
 
@@ -47,7 +48,7 @@ const StatusSelectField = ({
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>
             </FormControl>
-            <SelectContent>
+            <SelectContent className={contentClassName}>
               {options.map((option) => (
                 <SelectItem key={option.value} value={option.value.toString()}>
                   {option.label}

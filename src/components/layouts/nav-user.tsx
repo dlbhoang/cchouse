@@ -25,7 +25,7 @@ import {
 import type { IUserLogged } from "@/types/next-auth";
 import { ChangePasswordModal } from "../../lib/components/shared/MyModal/ChangePasswordShadcn";
 import { AppRoutes } from "../../lib/core/configs/appRoutes";
-import WardLookupDialog from "./modal/ward-lookup";
+import WardLookupDialog from "./modal/ward-lookup-lazy";
 
 export function NavUser({ user }: { user: IUserLogged }) {
   const [openModal, setOpenModal] = useState(false);
@@ -123,6 +123,11 @@ export function NavUser({ user }: { user: IUserLogged }) {
           <DropdownMenuSeparator />
           <DropdownMenuLabel>Quy định chung</DropdownMenuLabel>
           <DropdownMenuGroup>
+            <DropdownMenuItem>
+              <Link href={AppRoutes.hoiDapQuyDinh.url}>
+                {AppRoutes.hoiDapQuyDinh.name}
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem>
               <Link href={AppRoutes.suDung.url}>{AppRoutes.suDung.name}</Link>
             </DropdownMenuItem>

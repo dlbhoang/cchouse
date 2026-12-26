@@ -3,7 +3,8 @@ import { Col, Form, FormInstance, Input, Row } from "antd";
 import Link from "next/link";
 import { useState } from "react";
 import FloorAutoComplete from "@/lib/components/shared/components/FloorAutoComplete";
-import { FurnitureSelect, LawSelect } from "@/lib/components/shared/MySelect";
+import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
+import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import apartmentUnitApi from "@/services/api/apartment/unit/apartmentUnitApi";
 import {

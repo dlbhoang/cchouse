@@ -41,11 +41,22 @@ export interface ICustomerRequest {
   RentingRequirement?: IPropRentingRequirementRequest;
 }
 
+export interface ICustomerActivity {
+  Id: number;
+  Type: number;
+  Content: string;
+  UserAdminName: string;
+  CreatedDate: string;
+}
+
 export interface ICustomerResponse extends ICustomerRequest {
   TypeName: string;
   IsSaved: boolean;
   IsShared: boolean;
+  Stage: number;
+  CanCare: boolean;
   CreatedBy: string;
+  CreatedById?: number | null;
   CreatedDate: string;
   ViewableUserAdminNames: string[];
   BuyingRequirement?: IPropRequirementResponse;

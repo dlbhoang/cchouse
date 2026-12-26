@@ -1,8 +1,8 @@
-import { Col, Row, Timeline, Typography, theme } from "antd";
-import { ArrowRightIcon } from "lucide-react";
-import { useEffect, useState } from "react";
-import historyApi from "@/services/api/history/historyApi";
-import { IHistory } from "@/services/api/history/IHistory";
+import { Col, Row, Timeline, Typography, theme } from 'antd';
+import { ArrowRightIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import historyApi from '@/services/api/history/historyApi';
+import { IHistory } from '@/services/api/history/IHistory';
 
 const { useToken } = theme;
 const { Text, Paragraph } = Typography;
@@ -29,49 +29,52 @@ const ActivityTree = ({ userId, tableName }: Props) => {
 
   const { token } = useToken();
 
-  const ellipsis = { rows: 1, expandable: true, symbol: "Xem thêm" };
+  const ellipsis = { rows: 1, expandable: true, symbol: 'Xem thêm' };
 
   return data.length > 0 ? (
-    <div style={{ maxHeight: 500, overflow: "auto", padding: 10 }}>
-      <Timeline>
-        {data.map((item) => (
-          <Timeline.Item key={item.Id}>
-            <Row
-              style={{ borderBlockEnd: `1px solid ${token.colorPrimary}` }}
-              gutter={[12, 12]}
-              justify="space-between"
-            >
-              <Col>
-                <Text>{item.ActionDate}</Text>
-              </Col>
-              <Col>
-                <Text>{item.UserAdmin.Name}</Text>
-              </Col>
-            </Row>
-            {item.HistoryDetails.map((e) => (
+    <div style={{ maxHeight: 500, overflow: 'auto', padding: 10 }}>
+      <Timeline
+        items={data.map((item) => ({
+          key: item.Id,
+          children: (
+            <>
               <Row
-                key={`${item.Id}_${e.ColumnNameVietnamese}`}
+                style={{ borderBlockEnd: `1px solid ${token.colorPrimary}` }}
                 gutter={[12, 12]}
+                justify="space-between"
               >
-                <Col span={6}>
-                  <Text strong ellipsis={{ tooltip: e.ColumnNameVietnamese }}>
-                    {e.ColumnNameVietnamese}:{" "}
-                  </Text>
+                <Col>
+                  <Text>{item.ActionDate}</Text>
                 </Col>
-                <Col span={8}>
-                  <Paragraph ellipsis={ellipsis}>{e.OldValue}</Paragraph>
-                </Col>
-                <Col span={2}>
-                  <ArrowRightIcon />
-                </Col>
-                <Col span={8}>
-                  <Paragraph ellipsis={ellipsis}>{e.NewValue}</Paragraph>
+                <Col>
+                  <Text>{item.UserAdmin.Name}</Text>
                 </Col>
               </Row>
-            ))}
-          </Timeline.Item>
-        ))}
-      </Timeline>
+              {item.HistoryDetails.map((e) => (
+                <Row
+                  key={`${item.Id}_${e.ColumnNameVietnamese}`}
+                  gutter={[12, 12]}
+                >
+                  <Col span={6}>
+                    <Text strong ellipsis={{ tooltip: e.ColumnNameVietnamese }}>
+                      {e.ColumnNameVietnamese}:{' '}
+                    </Text>
+                  </Col>
+                  <Col span={8}>
+                    <Paragraph ellipsis={ellipsis}>{e.OldValue}</Paragraph>
+                  </Col>
+                  <Col span={2}>
+                    <ArrowRightIcon />
+                  </Col>
+                  <Col span={8}>
+                    <Paragraph ellipsis={ellipsis}>{e.NewValue}</Paragraph>
+                  </Col>
+                </Row>
+              ))}
+            </>
+          ),
+        }))}
+      />
     </div>
   ) : (
     <Row align="middle" justify="center">

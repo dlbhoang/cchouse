@@ -9,22 +9,29 @@ import {
   Typography,
 } from "antd";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
+import { needsPropName } from "@/lib/components/shared/MySelect/property-options";
+import { useAdminContext } from "@/lib/stored";
 import { TransStatusConfirm } from "@/lib/components/shared/MyConfirm";
 import {
-  LocationFeatureSelect,
-  LocationSelect,
-  PropTypeSelect,
-  TransStatusSelect,
-  UsageLawSelect,
-} from "@/lib/components/shared/MySelect";
+  PROPERTY_EDITOR_PROP_TYPE_SELECT_PROPS,
+  PROPERTY_EDITOR_SELECT_PROPS,
+  PROPERTY_EDITOR_SPACIOUS_SELECT_PROPS,
+} from "../select-props";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
+import { LocationFeatureSelect } from "@/lib/components/shared/MySelect/Property/LocationFeatureSelect";
+import { LocationSelect } from "@/lib/components/shared/MySelect/LocationSelect";
+import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
+import { TransStatusSelect } from "@/lib/components/shared/MySelect/Property/TransStatusSelect";
+import { UsageLawSelect } from "@/lib/components/shared/MySelect/UsageLawSelect";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
 
 type Props = {
   form: FormInstance;
   model?: IPropResponse;
   isFull: boolean;
+  section?: "all" | "identity" | "position";
+  isCreatePage?: boolean;
 };
 
 const _colFullResponsive = {
@@ -36,33 +43,35 @@ const _colQuickResponsive = {
   xs: 24,
 };
 
-const FirstZone = ({ model, form, isFull }: Props) => {
+const FirstZone = ({ model, form, isFull, section = "all", isCreatePage }: Props) => {
   const _router = useRouter();
   const LocationWatch = Form.useWatch(["PropAddress", "Location"], form);
+  const AlleyTurnsWatch = Form.useWatch(["PropAddress", "AlleyTurns"], form);
 
   const transType = form.getFieldValue("TransType");
-  const [alleyTurns, setAlleyTurns] = useState<number | null>(
-    model?.PropAddress.AlleyTurns ?? null
-  );
-  const [showPropName, setShowPropName] = useState(
-    !!model?.PropAddress.PropName
-  );
-
-  // const { data } = apartmentApi.useGet({ pageIndex: 1, pageSize: 100 });
-
-  useEffect(() => {
-    form.setFieldValue(
-      ["PropAddress", "AlleyValues"],
-      Array(alleyTurns).fill(null)
-    );
-  }, [alleyTurns, form]);
+  const { propType } = useAdminContext();
+  const propTypeIdWatch = Form.useWatch(["PropAddress", "PropTypeId"], form);
+  // Giữ ô khi bản ghi đã có tên, để lưu lại không làm mất dữ liệu.
+  const showPropName =
+    !!model?.PropAddress?.PropName ||
+    needsPropName(propType.find((item) => item.Id === Number(propTypeIdWatch))?.Name);
 
   if (isFull)
     return (
-      <Row gutter={12}>
-        <Col lg={8} xl={8} xs={24}>
+      <Row
+        gutter={12}
+        className={
+          section === "identity"
+            ? "property-identity-row"
+            : section === "all"
+              ? "property-position-row property-identity-position-row"
+              : "property-position-row"
+        }
+      >
+        {section !== "position" && <>
+        <Col lg={8} xl={section === "identity" ? 6 : 8} xs={24}>
           <Form.Item
-            label={
+            label={section === "identity" ? "Loại BĐS" : (
               <div className="form-item-checkbox">
                 <Typography.Text>Loại BĐS</Typography.Text>
 
@@ -74,33 +83,27 @@ const FirstZone = ({ model, form, isFull }: Props) => {
                 >
                   Độc quyền
                 </Checkbox>
-              </div>
+              </div>)
             }
             name={["PropAddress", "PropTypeId"]}
             rules={[{ required: true, message: "Loại BĐS không để trống!" }]}
           >
             <PropTypeSelect
-              onChange={(val) => {
-                if (["3", "4", "5", "6", "8", "9"].includes(val?.toString())) {
-                  setShowPropName(true);
-                } else {
-                  setShowPropName(false);
-                }
-              }}
+              {...PROPERTY_EDITOR_PROP_TYPE_SELECT_PROPS}
             />
           </Form.Item>
         </Col>
         {showPropName && (
-          <Col lg={8} xl={8} xs={24}>
+          <Col lg={8} xl={section === "identity" ? 6 : 8} xs={24}>
             <Form.Item
-              label="Tên bất động sản"
+              label={section === "identity" ? "Tên BĐS" : "Tên bất động sản"}
               name={["PropAddress", "PropName"]}
             >
-              <Input placeholder="Tên gọi khác (nếu có)" />
+              <Input placeholder={section === "identity" ? undefined : "Tên gọi khác (nếu có)"} />
             </Form.Item>
           </Col>
         )}
-        <Col lg={8} xl={8} xs={12}>
+        <Col lg={8} xl={section === "identity" ? 6 : 8} xs={12} className="property-identity-status">
           <Form.Item
             label="Trạng thái giao dịch"
             name="Status"
@@ -111,85 +114,102 @@ const FirstZone = ({ model, form, isFull }: Props) => {
                 propId={model.Id}
                 transType={Number(model.TransType)}
                 transStatus={model.Status}
-                handleOkClick={(status, reason) => {
+                soldPhones={model.CustomerPhone} phoneLocked={model.NeedsNewPhone}
+                handleOkClick={(status, reason, newPhone) => {
                   form.setFieldValue("Status", status);
+                  if (newPhone) form.setFieldValue("CustomerPhone", [newPhone]);
                   if (reason && reason !== "")
                     form.setFieldValue("Note", reason);
                 }}
               />
             ) : (
-              <TransStatusSelect transType={transType} disabled={!model?.Id} />
+              <TransStatusSelect
+                {...PROPERTY_EDITOR_SELECT_PROPS}
+                transType={transType}
+                disabled={!model?.Id}
+              />
             )}
           </Form.Item>
         </Col>
 
-        <Col lg={8} xl={8} xs={12}>
+        <Col lg={8} xl={section === "identity" ? 6 : 8} xs={12}>
           <Form.Item
-            label="Mục đích sử dụng"
+              label={section === "identity" ? "Loại đất" : "Mục đích sử dụng"}
             name={["PropAddress", "UsageLaw"]}
           >
-            <UsageLawSelect />
+            <UsageLawSelect {...PROPERTY_EDITOR_SELECT_PROPS} />
           </Form.Item>
         </Col>
+        </>}
 
-        <Col lg={8} xl={8} xs={12}>
+        {section !== "identity" && <>
+        <Col
+          lg={8}
+          xl={8}
+          xs={12}
+          className={section === "all" ? "property-position-start" : undefined}
+        >
           <Form.Item
-            label={
-              <div className="form-item-checkbox">
-                <Typography.Text>Vị trí</Typography.Text>
-                <Checkbox
-                  defaultChecked={model?.PropAddress.IsOneWay}
-                  onChange={(e) =>
-                    form.setFieldValue(
-                      ["PropAddress", "IsOneWay"],
-                      e.target.checked
-                    )
-                  }
-                >
-                  1 Chiều
-                </Checkbox>
-              </div>
-            }
+            label="Vị trí"
             name={["PropAddress", "Location"]}
             rules={[{ required: true, message: "Vị trí không để trống!" }]}
           >
-            <LocationSelect />
+            <LocationSelect {...PROPERTY_EDITOR_SPACIOUS_SELECT_PROPS} />
           </Form.Item>
         </Col>
         <Col lg={8} xl={8} xs={12}>
-          <Form.Item
-            label="Đặc điểm vị trí"
-            name={["PropAddress", "LocationFeature"]}
-          >
-            <LocationFeatureSelect />
-          </Form.Item>
-        </Col>
-        <Col lg={8} xl={8} xs={24}>
           {LocationWatch === 2 ? (
             <Form.Item
               label="Cách mặt tiền (m)"
               name={["PropAddress", "DistanceToFont"]}
             >
-              <LucideInputNumber />
+              <LucideInputNumber placeholder="Nhập khoảng cách" />
             </Form.Item>
           ) : (
             <Form.Item
-              label="Độ rộng đường(m)"
+              label="Độ rộng đường (m)"
               name={["PropAddress", "StreetWidth"]}
             >
-              <LucideInputNumber />
+              <LucideInputNumber placeholder="Nhập độ rộng" />
             </Form.Item>
           )}
+        </Col>
+        <Col lg={8} xl={8} xs={12}>
+          <Form.Item
+            label={section === "position" ? "Đặc điểm" : "Đặc điểm vị trí"}
+            name={["PropAddress", "LocationFeature"]}
+          >
+            <LocationFeatureSelect {...PROPERTY_EDITOR_SELECT_PROPS} />
+          </Form.Item>
+        </Col>
+        <Col lg={8} xl={8} xs={24}>
+          <Form.Item label="Hướng" name={["PropAddress", "Direction"]}>
+            <DirectionSelect {...PROPERTY_EDITOR_SELECT_PROPS} />
+          </Form.Item>
         </Col>
 
         {LocationWatch === 2 && (
           <>
             <Col xs={12} lg={8} xl={6}>
               <Form.Item label="Số lần rẽ" name={["PropAddress", "AlleyTurns"]}>
-                <LucideInputNumber max={5} onChange={setAlleyTurns} />
+                <LucideInputNumber
+                  max={5}
+                  onChange={(value) => {
+                    const nextTurns = Number(value ?? 0);
+                    const currentValues =
+                      form.getFieldValue(["PropAddress", "AlleyValues"]) ?? [];
+                    form.setFieldValue(
+                      ["PropAddress", "AlleyValues"],
+                      Array.from(
+                        { length: nextTurns },
+                        (_, index) => currentValues[index] ?? null
+                      )
+                    );
+                  }}
+                />
               </Form.Item>
             </Col>
-            {alleyTurns && alleyTurns > 0 && (
+            {Number(AlleyTurnsWatch ?? 0) > 0 && (
               <Form.List name={["PropAddress", "AlleyValues"]}>
                 {(fields) => (
                   <>
@@ -214,6 +234,7 @@ const FirstZone = ({ model, form, isFull }: Props) => {
             )}
           </>
         )}
+        </>}
       </Row>
     );
 
@@ -230,13 +251,19 @@ const FirstZone = ({ model, form, isFull }: Props) => {
               propId={model.Id}
               transType={Number(model.TransType)}
               transStatus={model.Status}
-              handleOkClick={(status, reason) => {
+              soldPhones={model.CustomerPhone} phoneLocked={model.NeedsNewPhone}
+              handleOkClick={(status, reason, newPhone) => {
                 form.setFieldValue("Status", status);
+                if (newPhone) form.setFieldValue("CustomerPhone", [newPhone]);
                 if (reason && reason !== "") form.setFieldValue("Note", reason);
               }}
             />
           ) : (
-            <TransStatusSelect transType={transType} disabled={!model?.Id} />
+            <TransStatusSelect
+              {...PROPERTY_EDITOR_SELECT_PROPS}
+              transType={transType}
+              disabled={!model?.Id}
+            />
           )}
         </Form.Item>
       </Col>
@@ -261,13 +288,7 @@ const FirstZone = ({ model, form, isFull }: Props) => {
           rules={[{ required: true, message: "Loại BĐS không để trống!" }]}
         >
           <PropTypeSelect
-            onChange={(val) => {
-              if (["3", "4", "5", "6", "8", "9"].includes(val?.toString())) {
-                setShowPropName(true);
-              } else {
-                setShowPropName(false);
-              }
-            }}
+            {...PROPERTY_EDITOR_PROP_TYPE_SELECT_PROPS}
           />
         </Form.Item>
       </Col>
@@ -284,26 +305,11 @@ const FirstZone = ({ model, form, isFull }: Props) => {
 
       <Col lg={8} xl={8} xs={12}>
         <Form.Item
-          label={
-            <div className="form-item-checkbox">
-              <Typography.Text>Vị trí</Typography.Text>
-              <Checkbox
-                defaultChecked={model?.PropAddress.IsOneWay}
-                onChange={(e) =>
-                  form.setFieldValue(
-                    ["PropAddress", "IsOneWay"],
-                    e.target.checked
-                  )
-                }
-              >
-                1 Chiều
-              </Checkbox>
-            </div>
-          }
+          label="Vị trí"
           name={["PropAddress", "Location"]}
           rules={[{ required: true, message: "Vị trí không để trống!" }]}
         >
-          <LocationSelect />
+          <LocationSelect {...PROPERTY_EDITOR_SPACIOUS_SELECT_PROPS} />
         </Form.Item>
       </Col>
 
@@ -311,10 +317,24 @@ const FirstZone = ({ model, form, isFull }: Props) => {
         <>
           <Col xs={12} lg={8} xl={6}>
             <Form.Item label="Số lần rẽ" name={["PropAddress", "AlleyTurns"]}>
-              <LucideInputNumber max={5} onChange={setAlleyTurns} />
+              <LucideInputNumber
+                max={5}
+                onChange={(value) => {
+                  const nextTurns = Number(value ?? 0);
+                  const currentValues =
+                    form.getFieldValue(["PropAddress", "AlleyValues"]) ?? [];
+                  form.setFieldValue(
+                    ["PropAddress", "AlleyValues"],
+                    Array.from(
+                      { length: nextTurns },
+                      (_, index) => currentValues[index] ?? null
+                    )
+                  );
+                }}
+              />
             </Form.Item>
           </Col>
-          {alleyTurns && alleyTurns > 0 && (
+            {Number(AlleyTurnsWatch ?? 0) > 0 && (
             <Form.List name={["PropAddress", "AlleyValues"]}>
               {(fields) => (
                 <>

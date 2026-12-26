@@ -12,7 +12,7 @@ export function HistoryEntry({
   className,
 }: {
   timestamp: string;
-  actor?: string;
+  actor?: ReactNode;
   action?: string;
   children: ReactNode;
   className?: string;

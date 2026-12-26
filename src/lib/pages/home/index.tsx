@@ -5,7 +5,7 @@ const figmaReference =
 
 const Home = () => {
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#081d45]">
+    <div className="relative min-h-(--app-vh100) w-full overflow-hidden bg-[#081d45]">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(31,110,255,0.88),rgba(9,43,104,0.96)_28%,rgba(5,19,46,1)_100%)]" />
       <img
         src={figmaReference}

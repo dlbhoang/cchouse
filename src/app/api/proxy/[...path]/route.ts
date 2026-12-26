@@ -1,19 +1,77 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/services/auth/auth";
+import { getToken } from "next-auth/jwt";
+import { authConfig } from "@/services/auth/auth.config";
 import { adminUiQaEnabled, getAdminUiFixture } from "@/lib/dev/admin-ui-fixtures";
+import { clientIpHeaders } from "@/lib/core/utils/clientIp";
+import { isRequestOrigin } from "@/lib/core/utils/requestOrigin";
 
 export const dynamic = "force-dynamic";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+// API_INTERNAL_URL (vd http://127.0.0.1:5224/api): gọi thẳng API trên cùng máy. Khi đi vòng qua domain
+// công khai, API thấy IP của VPS thay vì người dùng và rate limit theo IP gộp mọi người làm một.
+const API_BASE_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
 
-const HOP_BY_HOP_REQUEST_HEADERS = new Set([
-  "host",
-  "connection",
-  "content-length",
-  "cookie",
-  "authorization",
-  "accept-encoding",
+// Chỉ chuyển tiếp các header thật sự cần thiết (allowlist) để tránh lọt
+// x-forwarded-*, cookie, origin... từ client xuống backend.
+const FORWARDED_REQUEST_HEADERS = new Set([
+  "content-type",
+  "accept",
+  "accept-language",
 ]);
+
+const MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB
+// Chưa đăng nhập: /AdminAuth và upload ảnh/PDF của trang onboarding. Bằng giới hạn
+// RequestSizeLimit 8 MiB của backend Utils/Upload, để người lạ không đẩy được file lớn vào RAM.
+const MAX_ANON_BODY_BYTES = 8 * 1024 * 1024;
+const UPSTREAM_TIMEOUT_MS = 5 * 60 * 1000; // đủ cho upload video
+
+// Đếm byte thật khi đọc: content-length có thể thiếu (chunked) hoặc khai sai.
+async function readBody(req: NextRequest, limit: number): Promise<Blob | null> {
+  const chunks: BlobPart[] = [];
+  let size = 0;
+  const reader = req.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value as BlobPart);
+  }
+  return new Blob(chunks);
+}
+
+function safePath(segments: string[] | undefined): string | null {
+  if (!segments || segments.length === 0) return null;
+  for (const raw of segments) {
+    let seg: string;
+    try {
+      seg = decodeURIComponent(raw);
+    } catch {
+      return null;
+    }
+    if (
+      !seg ||
+      seg === "." ||
+      seg === ".." ||
+      seg.includes("/") ||
+      seg.includes("\\") ||
+      seg.includes("\0")
+    ) {
+      return null;
+    }
+  }
+  return segments.map(encodeURIComponent).join("/");
+}
+
+// The backend token is only in the encrypted session cookie, never in the session sent to the browser.
+async function backendToken(req: NextRequest): Promise<string | undefined> {
+  const secureCookie = req.cookies.getAll().some((c) => c.name.startsWith("__Secure-authjs.session-token"));
+  const jwt = await getToken({ req, secret: authConfig.secret!, secureCookie });
+  return jwt?.token as string | undefined;
+}
 
 async function proxy(
   req: NextRequest,
@@ -27,56 +85,71 @@ async function proxy(
   }
 
   const { path } = await params;
-  const targetPath = (path ?? []).join("/");
+  const targetPath = safePath(path);
+  if (!targetPath) {
+    return NextResponse.json({ message: "Đường dẫn không hợp lệ" }, { status: 400 });
+  }
   const targetUrl = `${API_BASE_URL.replace(/\/$/, "")}/${targetPath}${req.nextUrl.search}`;
 
-  const session = await auth();
+  // Chặn CSRF: request ghi từ site khác mang cookie phiên nhưng Origin lạ.
+  const origin = req.headers.get("origin");
+  if (!["GET", "HEAD"].includes(req.method) && origin && !isRequestOrigin(req, origin)) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  }
+
+  const token = await backendToken(req);
 
   if (adminUiQaEnabled(process.env)) {
-    if (!session?.user?.token) {
+    if (!token) {
       return NextResponse.json({ message: "Cần đăng nhập để kiểm tra UI" }, { status: 401 });
     }
     if (!["GET", "HEAD"].includes(req.method)) {
       return NextResponse.json({ message: "Chế độ UI QA chỉ dùng dữ liệu mẫu, không lưu vào backend" }, { status: 405 });
     }
     const fixture = getAdminUiFixture(targetPath, req.nextUrl.searchParams);
-    if (fixture !== null) {
-      return NextResponse.json(fixture, { headers: { "X-Admin-UI-Fixture": "1", "Cache-Control": "no-store" } });
-    }
+    return NextResponse.json(fixture ?? { data: [], totalRow: 0, message: "Dữ liệu mẫu", status: 200 }, {
+      headers: { "X-Admin-UI-Fixture": "1", "Cache-Control": "no-store" },
+    });
   }
 
   const forwardHeaders = new Headers();
   req.headers.forEach((value, key) => {
-    if (!HOP_BY_HOP_REQUEST_HEADERS.has(key.toLowerCase())) {
+    if (FORWARDED_REQUEST_HEADERS.has(key.toLowerCase())) {
       forwardHeaders.set(key, value);
     }
   });
+  for (const [key, value] of Object.entries(clientIpHeaders(req.headers))) {
+    forwardHeaders.set(key, value);
+  }
   if (!forwardHeaders.has("content-type")) {
     forwardHeaders.set("content-type", "application/json");
   }
-  if (session?.user?.token) {
-    forwardHeaders.set("Authorization", `Bearer ${session.user.token}`);
+  if (token) {
+    forwardHeaders.set("Authorization", `Bearer ${token}`);
   }
 
   const init: RequestInit = {
     method: req.method,
     headers: forwardHeaders,
-    // @ts-expect-error - duplex is required by undici when streaming a body but not in the DOM lib types yet
-    duplex: "half",
+    cache: "no-store",
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   };
 
   if (!["GET", "HEAD"].includes(req.method)) {
-    if (req.headers.get("content-type")?.startsWith("multipart/form-data")) {
-      init.body = await req.arrayBuffer();
-    } else {
-      const bodyText = await req.text();
-      if (bodyText) init.body = bodyText;
+    const limit = token ? MAX_BODY_BYTES : MAX_ANON_BODY_BYTES;
+    const declaredLength = Number(req.headers.get("content-length") ?? 0);
+    const body = declaredLength > limit ? null : await readBody(req, limit);
+    if (!body) {
+      return NextResponse.json({ message: "Dữ liệu gửi lên quá lớn" }, { status: 413 });
     }
+    if (body.size) init.body = body;
   }
 
   let upstreamRes: Response;
+  let resBody: ArrayBuffer;
   try {
     upstreamRes = await fetch(targetUrl, init);
+    resBody = await upstreamRes.arrayBuffer();
   } catch (err) {
     console.error("Proxy fetch error:", err);
     return NextResponse.json(
@@ -85,12 +158,19 @@ async function proxy(
     );
   }
 
-  const resBody = await upstreamRes.arrayBuffer();
   const contentType = upstreamRes.headers.get("content-type") ?? "application/json";
-
+  // nosniff: trình duyệt không tự đoán HTML từ phản hồi backend.
+  const headers: Record<string, string> = { "Content-Type": contentType, "X-Content-Type-Options": "nosniff" };
+  // Giữ chính sách backend đặt cho file (vd. giấy tờ private: CSP sandbox, cache private).
+  for (const name of ["content-security-policy", "cache-control"]) {
+    const value = upstreamRes.headers.get(name);
+    if (value) headers[name] = value;
+  }
+  // Không tự nén: Next 15 bỏ header Content-Encoding của route handler (send-response.js), nên body gzip
+  // tới trình duyệt như JSON hỏng. Next cũng không tự nén route handler: bật gzip_types application/json ở nginx.
   return new NextResponse(resBody, {
     status: upstreamRes.status,
-    headers: { "Content-Type": contentType },
+    headers,
   });
 }
 

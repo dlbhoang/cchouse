@@ -8,6 +8,9 @@ import { Modal as LucideModal } from "@/lib/components/antd-lucide";
 import HistoryTree from "@/lib/components/shared/HistoryTree";
 import styles from "@/lib/components/shared/HistoryTree/history.module.css";
 
+import { findAbbreviation } from "./abbreviation";
+import { useNoteAbbreviations } from "./useNoteAbbreviations";
+
 type Props = {
   value: string;
   tableName?: string;
@@ -37,6 +40,8 @@ const NoteModal = ({
   const [saveFailed, setSaveFailed] = useState(false);
   const { mutate } = useSWRConfig();
   const editing = screen === "add";
+  const abbreviations = useNoteAbbreviations();
+  const abbreviation = editing ? findAbbreviation(note, abbreviations) : null;
   const subtitle = address ? <>{title} - Địa chỉ: {address}</> : title;
 
   const open = () => {
@@ -67,6 +72,7 @@ const NoteModal = ({
   };
 
   const add = () => {
+    // Có lịch sử thì "Thêm" là ghi chú mới, ghi chú cũ nằm lại trong lịch sử.
     setNote(historyId ? "" : value);
     setSaveFailed(false);
     setScreen("add");
@@ -103,18 +109,20 @@ const NoteModal = ({
             {subtitle && <div className={styles.subtitle}>{subtitle}</div>}
           </>
         }
-        footer={handleChange ? (
-          <Button
-            type="primary"
-            className={styles.noteAction}
-            icon={<SquarePen size={16} />}
-            loading={saving}
-            disabled={editing && Boolean(historyId) && !note.trim()}
-            onClick={editing ? save : add}
-          >
-            {editing && !historyId ? "Cập nhật" : "Thêm"}
-          </Button>
-        ) : null}
+        footer={
+          !handleChange ? null : (
+            <Button
+              type="primary"
+              className={styles.noteAction}
+              icon={<SquarePen size={16} />}
+              loading={saving}
+              disabled={editing && ((Boolean(historyId) && !note.trim()) || Boolean(abbreviation))}
+              onClick={editing ? save : add}
+            >
+              Thêm
+            </Button>
+          )
+        }
       >
         {editing ? (
           <div className={styles.noteEditor}>
@@ -128,10 +136,20 @@ const NoteModal = ({
               placeholder="Nhập ghi chú nội bộ..."
               style={{ height: 168, resize: "none" }}
             />
+            {abbreviation && (
+              <Alert
+                type="warning"
+                showIcon
+                message={`Không được viết tắt "${abbreviation.abbr}", hãy viết đầy đủ "${abbreviation.full}".`}
+              />
+            )}
             {saveFailed && <Alert type="error" showIcon message="Không lưu được ghi chú. Vui lòng thử lại." />}
           </div>
         ) : historyId && screen === "history" ? (
-          <HistoryTree instanceId={historyId} TableName={tableName} noteOnly />
+          <>
+            {saveFailed && <Alert type="error" showIcon message="Không cập nhật được ghi chú. Vui lòng thử lại." />}
+            <HistoryTree instanceId={historyId} TableName={tableName} noteOnly />
+          </>
         ) : (
           <div style={{ whiteSpace: "pre-wrap" }}>{value || "Chưa có ghi chú"}</div>
         )}

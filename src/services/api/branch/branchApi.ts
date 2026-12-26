@@ -2,22 +2,31 @@ import useSWR from "swr";
 
 import { axiosClient } from "../api_config";
 import { IListData, ISingleData } from "@/lib/interfaces/base/IResponseBase";
-import { ISearchOptions } from "@/lib/interfaces/filter/ISearchOptions";
 
-import { IBranchRequest, IBranchResponse } from "./IBranch";
+import {
+  IBranchFilterOptions,
+  IBranchRequest,
+  IBranchResponse,
+  IBranchSearchOptions,
+} from "./IBranch";
 
 const url = "Branch";
 const branchApi = {
   mutateKey: url,
-  useGet(params: ISearchOptions) {
+  useGet(params: IBranchSearchOptions) {
     return useSWR(url, async (route) => {
       return axiosClient.get<any, IListData<IBranchResponse>>(route, {
         params,
       });
     });
   },
-  get(params: ISearchOptions) {
+  get(params: IBranchSearchOptions) {
     return axiosClient.get<any, IListData<IBranchResponse>>(url, { params });
+  },
+  useFilterOptions() {
+    return useSWR(`${url}/filter-options`, async (route) =>
+      axiosClient.get<any, ISingleData<IBranchFilterOptions>>(route)
+    );
   },
   getById(id: number) {
     return axiosClient.get<any, ISingleData<IBranchResponse>>(`${url}/${id}`);
@@ -33,13 +42,6 @@ const branchApi = {
   },
   delete(id: number) {
     return axiosClient.delete(`${url}/${id}`);
-  },
-  upload(data: FormData) {
-    return axiosClient.post(`${url}/upload`, data, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
   },
 };
 export default branchApi;

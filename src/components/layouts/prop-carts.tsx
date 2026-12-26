@@ -1,33 +1,35 @@
-"use client";
+'use client';
 
-import { ShoppingCart, X } from "lucide-react";
-import { useState } from "react";
-import { mutate } from "swr";
-import PropSimpleCard from "@/components/features/property/simple-card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Alert } from 'antd';
+import { LoaderCircle, ShoppingCart, X } from 'lucide-react';
+import { useState } from 'react';
+import { mutate } from 'swr';
+import PropSimpleCard from '@/components/features/property/simple-card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { ETransType } from "@/lib/core/enum";
-import type { IPropResponse } from "@/lib/interfaces/Property/IProp";
-import { cn } from "@/lib/utils";
-import userAdminApi from "@/services/api/userAdmin/userAdminApi";
+} from '@/components/ui/tooltip';
+import { ETransType } from '@/lib/core/enum';
+import type { IPropResponse } from '@/lib/interfaces/Property/IProp';
+import { cn } from '@/lib/utils';
+import propertyApi from '@/services/api/property/propertyApi';
+import userAdminApi from '@/services/api/userAdmin/userAdminApi';
 
 interface PropCartsProps {
   className?: string;
@@ -36,18 +38,24 @@ interface PropCartsProps {
 
 interface CartSectionProps {
   items: IPropResponse[] | undefined;
-  type: "sell" | "rent";
+  type: 'sell' | 'rent';
   onRemove: (propId: number) => void;
+  removingId?: number;
 }
 
-const EmptyCartState = ({ type }: { type: "sell" | "rent" }) => (
+const EmptyCartState = ({ type }: { type: 'sell' | 'rent' }) => (
   <div className="text-center py-8 text-muted-foreground">
     <ShoppingCart className="h-8 w-8 mx-auto mb-2 opacity-50" />
-    <p>Chưa có bất động sản {type === "sell" ? "mua bán" : "cho thuê"} nào</p>
+    <p>Chưa có bất động sản {type === 'sell' ? 'mua bán' : 'cho thuê'} nào</p>
   </div>
 );
 
-const CartSection = ({ items, type, onRemove }: CartSectionProps) => {
+const CartSection = ({
+  items,
+  type,
+  onRemove,
+  removingId,
+}: CartSectionProps) => {
   if (!items || items.length === 0) {
     return <EmptyCartState type={type} />;
   }
@@ -58,6 +66,7 @@ const CartSection = ({ items, type, onRemove }: CartSectionProps) => {
         <PropSimpleCard
           key={`${type}-${item.Id}-${index}`}
           data={item}
+          removing={removingId === item.Id}
           onRemove={() => onRemove(item.Id)}
         />
       ))}
@@ -82,7 +91,8 @@ const CartHeader = ({ onClose }: { onClose: () => void }) => (
 );
 
 const useCartData = (userId: number) => {
-  const { data } = userAdminApi.useGetSaveProps(userId);
+  const { data, error, isLoading, mutate } =
+    userAdminApi.useGetSaveProps(userId);
   const items = Array.isArray(data?.data) ? data.data : [];
 
   const cartSell = items.filter((x) => x.TransType === ETransType.sell);
@@ -90,6 +100,9 @@ const useCartData = (userId: number) => {
 
   return {
     data,
+    error,
+    isLoading,
+    refresh: mutate,
     cartSell,
     cartRent,
     totalCount: items.length,
@@ -99,25 +112,41 @@ const useCartData = (userId: number) => {
 };
 
 const useCartActions = () => {
+  const [removingId, setRemovingId] = useState<number>();
+
   const handleRemove = async (propId: number) => {
+    if (removingId === propId) return;
+    setRemovingId(propId);
     try {
       await userAdminApi.toggleSaveProp(propId);
-      mutate(userAdminApi.mutateSavePropsKey);
+      await Promise.all([
+        mutate(userAdminApi.mutateSavePropsKey),
+        mutate(propertyApi.mutateKey),
+      ]);
     } catch (error) {
-      console.error("Error removing property:", error);
-      // TODO: Add proper error handling/notification
+      console.error('Error removing property:', error);
+    } finally {
+      setRemovingId(undefined);
     }
   };
 
-  return { handleRemove };
+  return { handleRemove, removingId };
 };
 
 export function PropCarts({ className, userId }: PropCartsProps) {
   const [open, setOpen] = useState(false);
 
-  const { cartSell, cartRent, totalCount, sellCount, rentCount } =
-    useCartData(userId);
-  const { handleRemove } = useCartActions();
+  const {
+    cartSell,
+    cartRent,
+    totalCount,
+    sellCount,
+    rentCount,
+    error,
+    isLoading,
+    refresh,
+  } = useCartData(userId);
+  const { handleRemove, removingId } = useCartActions();
 
   const handleClose = () => setOpen(false);
 
@@ -127,7 +156,8 @@ export function PropCarts({ className, userId }: PropCartsProps) {
         <Button
           variant="outline"
           size="icon"
-          className={cn("rounded-full", className)}
+          aria-label="Giỏ hàng / Quan tâm"
+          className={cn('rounded-full', className)}
         >
           <Tooltip>
             <TooltipTrigger asChild>
@@ -138,7 +168,7 @@ export function PropCarts({ className, userId }: PropCartsProps) {
                     variant="warning"
                     className="absolute -end-4 -top-4 h-4 w-4 rounded-full p-0 flex items-center justify-center text-xs text-white"
                   >
-                    {totalCount > 99 ? "99+" : totalCount}
+                    {totalCount > 99 ? '99+' : totalCount}
                   </Badge>
                 )}
               </div>
@@ -158,28 +188,55 @@ export function PropCarts({ className, userId }: PropCartsProps) {
           <CartHeader onClose={handleClose} />
 
           <CardContent className="pt-0 px-4">
-            <Tabs defaultValue="sell" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="sell">Mua bán ({sellCount})</TabsTrigger>
-                <TabsTrigger value="rent">Cho thuê ({rentCount})</TabsTrigger>
-              </TabsList>
+            {error ? (
+              <Alert
+                type="error"
+                showIcon
+                message="Không tải được giỏ hàng."
+                action={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void refresh()}
+                  >
+                    Thử lại
+                  </Button>
+                }
+              />
+            ) : isLoading ? (
+              <div
+                className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"
+                role="status"
+              >
+                <LoaderCircle className="size-4 animate-spin" />
+                Đang tải giỏ hàng...
+              </div>
+            ) : (
+              <Tabs defaultValue="sell" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="sell">Mua bán ({sellCount})</TabsTrigger>
+                  <TabsTrigger value="rent">Cho thuê ({rentCount})</TabsTrigger>
+                </TabsList>
 
-              <TabsContent value="sell" className="mt-2">
-                <CartSection
-                  items={cartSell}
-                  type="sell"
-                  onRemove={handleRemove}
-                />
-              </TabsContent>
+                <TabsContent value="sell" className="mt-2">
+                  <CartSection
+                    items={cartSell}
+                    type="sell"
+                    onRemove={handleRemove}
+                    removingId={removingId}
+                  />
+                </TabsContent>
 
-              <TabsContent value="rent" className="mt-2">
-                <CartSection
-                  items={cartRent}
-                  type="rent"
-                  onRemove={handleRemove}
-                />
-              </TabsContent>
-            </Tabs>
+                <TabsContent value="rent" className="mt-2">
+                  <CartSection
+                    items={cartRent}
+                    type="rent"
+                    onRemove={handleRemove}
+                    removingId={removingId}
+                  />
+                </TabsContent>
+              </Tabs>
+            )}
           </CardContent>
         </Card>
       </DropdownMenuContent>

@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { realDistrictName } from "@/lib/core/utils/myFormat";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { Dropdown, Space, Tag, Tooltip, Typography } from "antd";
 import { ColumnsType } from "antd/lib/table";
@@ -7,17 +8,20 @@ import {
   CopyIcon,
   HistoryIcon,
   ImageIcon,
+  LoaderCircle,
   ShoppingCartIcon,
   Trash2Icon,
   VideoIcon,
 } from "lucide-react";
 import { ReactNode } from "react";
+import { useState } from "react";
 import { mutate } from "swr";
 import { Button } from "@/components/ui/button";
 import CustomerPhoneButton from "@/lib/components/shared/Button/customer-phone";
 import RenderArea from "@/lib/components/shared/CustomRender/RenderArea";
 import NoteModal from "@/lib/components/shared/noteModal";
 import { appConst } from "@/lib/core/configs/appConst";
+import { isSoldContactHidden } from "@/lib/core/utils/sold-contact";
 import { ETransType } from "@/lib/core/enum";
 import { CopyProp } from "@/lib/core/utils/actionCopy";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
@@ -27,6 +31,50 @@ import userAdminApi from "@/services/api/userAdmin/userAdminApi";
 import { IUserLogged } from "@/types/next-auth";
 
 const { Text } = Typography;
+
+const SavePropertyButton = ({ record }: { record: IPropResponse }) => {
+  const [saving, setSaving] = useState(false);
+
+  const toggleSaved = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await userAdminApi.toggleSaveProp(record.Id);
+      await Promise.all([
+        mutate(propertyApi.mutateKey),
+        mutate(userAdminApi.mutateSavePropsKey),
+      ]);
+    } catch (error) {
+      console.error("Unable to update saved property.", error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Tooltip title={record.IsSaved ? "Bỏ lưu" : "Lưu giỏ hàng"}>
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        className="rounded-full"
+        aria-label={record.IsSaved ? "Bỏ lưu bất động sản" : "Lưu giỏ hàng"}
+        aria-busy={saving}
+        disabled={saving}
+        onClick={() => void toggleSaved()}
+      >
+        {saving ? (
+          <LoaderCircle className="size-4 animate-spin" />
+        ) : (
+          <ShoppingCartIcon
+            className={
+              record.IsSaved ? "text-blue-500 fill-blue-500" : undefined
+            }
+          />
+        )}
+      </Button>
+    </Tooltip>
+  );
+};
 
 const AlleyInfo = ({ record }: { record: IPropResponse }) => {
   return (
@@ -96,10 +144,10 @@ Props): ColumnsType<IPropResponse> => {
                 className="rounded-full"
                 onClick={() => handleOpenHistory(record.Id)}
                 style={{
-                  color: appConst.PROP_STATUS_COLORS[record.Status - 1],
+                  color: record.Status === 1 ? "#0688f0" : appConst.PROP_STATUS_COLORS[record.Status - 1],
                 }}
               >
-                <HistoryIcon className="size-4" />
+                <HistoryIcon className="size-6" />
               </Button>
             </Tooltip>
           </Space>
@@ -208,10 +256,10 @@ Props): ColumnsType<IPropResponse> => {
         return detailLink(
           record.Id,
           <>
-            <Text style={{ whiteSpace: "nowrap" }}>
+            <Text>
               {[
                 value,
-                record.PropAddress.DistrictName,
+                realDistrictName(record.PropAddress.DistrictName),
               ]
                 .filter(Boolean)
                 .join(", ")}
@@ -227,7 +275,6 @@ Props): ColumnsType<IPropResponse> => {
                     fontStyle: "normal",
                     fontWeight: 400,
                     lineHeight: "var(--Line-height-text-xs, 16px)",
-                    whiteSpace: "nowrap",
                   }}
                 >
                   {oldParts.join(", ")} (cũ)
@@ -266,7 +313,7 @@ Props): ColumnsType<IPropResponse> => {
                 <Button
                   type="button"
                   size="icon-sm"
-                  className="property-media-button rounded-md"
+                  className="property-media-button rounded-full"
                   onClick={() => {
                     handleOpenImages(record.Id);
                   }}
@@ -278,7 +325,7 @@ Props): ColumnsType<IPropResponse> => {
                 <Button
                   type="button"
                   size="icon-sm"
-                  className="property-media-button rounded-md"
+                  className="property-media-button rounded-full"
                   onClick={() => {
                     handleOpenVideo(record.Video);
                   }}
@@ -355,7 +402,7 @@ Props): ColumnsType<IPropResponse> => {
             )}
             {record.PropAddress.AlleyTurns > 1 && <AlleyInfo record={record} />}
             {record.PropAddress.LocationFeatureName && (
-              <Tag color="#000000" style={{ color: "#fff", border: "none" }}>
+              <Tag color="#0a0a0a" style={{ color: "#fff", border: "none", borderRadius: 10, fontWeight: 500 }}>
                 {record.PropAddress.LocationFeatureName}
               </Tag>
             )}
@@ -373,9 +420,10 @@ Props): ColumnsType<IPropResponse> => {
       align: "center",
       width: 60,
       render: (value, record) => {
-        return record.IsHidePhone &&
-          record.UserAdminId !== userSession?.Id &&
-          userSession?.RoleName !== "Admin" ? (
+        return isSoldContactHidden(record) ||
+          (record.IsHidePhone &&
+            record.UserAdminId !== userSession?.Id &&
+            userSession?.RoleName !== "Admin") ? (
           <Tag>Ẩn SĐT</Tag>
         ) : (
           <Space direction="vertical">
@@ -392,8 +440,9 @@ Props): ColumnsType<IPropResponse> => {
     {
       key: "Action",
       title: "Hành động",
+      align: "center",
       dataIndex: "CreatedDate",
-      width: 140,
+      width: 138,
       render: (value, record) => (
         <Space direction="vertical">
           {record.StatusName === "Chờ xoá" ? (
@@ -414,24 +463,7 @@ Props): ColumnsType<IPropResponse> => {
             )
           ) : (
             <Space>
-              <Tooltip title={record.IsSaved ? "Bỏ lưu" : "Lưu giỏ hàng"}>
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  onClick={async () => {
-                    await userAdminApi.toggleSaveProp(record.Id);
-                    mutate(propertyApi.mutateKey);
-                    mutate(userAdminApi.mutateSavePropsKey);
-                  }}
-                >
-                  <ShoppingCartIcon
-                    className={
-                      record.IsSaved ? "text-blue-500 fill-blue-500" : undefined
-                    }
-                  />
-                </Button>
-              </Tooltip>
+              <SavePropertyButton record={record} />
               <Tooltip
                 title="Sao chép"
               >
@@ -464,8 +496,10 @@ Props): ColumnsType<IPropResponse> => {
                   onClick={() => {
                     onCompare({
                       Id: record.Id,
-                      Image: record.MainImage ? record.MainImage.Path : "/home.jpg",
+                      Image: record.MainImage ? record.MainImage.Path : appConst.PROP_FALLBACK_IMAGE,
+                      PriceVnd: record.PriceVnd,
                       DisplayPrice: record.DisplayPrice,
+                      PricePerSquareMeter: record.PricePerSquareMeter,
                       DisplayAddress: record.PropAddress.DisplayAddress,
                     });
                   }}

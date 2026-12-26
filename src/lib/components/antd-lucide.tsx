@@ -62,7 +62,16 @@ const DatePicker = Object.assign(
       suffixIcon={
         props.suffixIcon ?? <CalendarDays size={16} strokeWidth={1.8} />
       }
-      clearIcon={props.clearIcon ?? <CircleX size={14} strokeWidth={1.8} />}
+      allowClear={
+        props.allowClear === false
+          ? false
+          : props.allowClear && typeof props.allowClear === "object"
+            ? props.allowClear
+            : {
+                clearIcon:
+                  props.clearIcon ?? <CircleX size={14} strokeWidth={1.8} />,
+              }
+      }
     />
   ),
   {
@@ -74,7 +83,18 @@ const DatePicker = Object.assign(
         suffixIcon={
           props.suffixIcon ?? <CalendarDays size={16} strokeWidth={1.8} />
         }
-        clearIcon={props.clearIcon ?? <CircleX size={14} strokeWidth={1.8} />}
+        allowClear={
+          props.allowClear === false
+            ? false
+            : props.allowClear && typeof props.allowClear === "object"
+              ? props.allowClear
+              : {
+                  clearIcon:
+                    props.clearIcon ?? (
+                      <CircleX size={14} strokeWidth={1.8} />
+                    ),
+                }
+        }
       />
     ),
   }

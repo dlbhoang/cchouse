@@ -6,10 +6,8 @@ import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 
 import { PhoneNumber } from "@/lib/components/shared/MyFormItem/PhoneNumber";
-import {
-  MobileNetworkSelect,
-  UserAdminSelect,
-} from "@/lib/components/shared/MySelect";
+import { MobileNetworkSelect } from "@/lib/components/shared/MySelect/MobileNetworkSelect";
+import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
 import { FormatNumber } from "@/lib/core/utils/myFormat";
 import { ISimRequest, ISimResponse } from "@/lib/interfaces/ISim";

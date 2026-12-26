@@ -1,5 +1,6 @@
 import { Grid, Spin } from 'antd';
 import { ReactNode, useState } from 'react';
+import { appZoom } from '@/lib/core/utils/app-zoom';
 
 const { useBreakpoint } = Grid;
 const RightFixed = ({
@@ -48,7 +49,7 @@ const RightFixed = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            top: scrollTop + window.innerHeight / 2,
+            top: scrollTop + window.innerHeight / appZoom() / 2,
           }}
         >
           <Spin size="default" />

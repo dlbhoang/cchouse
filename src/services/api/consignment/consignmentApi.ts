@@ -31,8 +31,5 @@ const consignmentApi = {
       `${url}/${id}`
     );
   },
-  delete(id: number) {
-    return axiosClient.delete(`${url}/${id}`);
-  },
 };
 export default consignmentApi;

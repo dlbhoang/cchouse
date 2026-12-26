@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown, RotateCcw } from "lucide-react";
 import {
   Button,
   Col,
@@ -11,7 +11,7 @@ import {
   theme,
   Typography,
 } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { useAdminContext } from "@/lib/stored";
 
@@ -44,44 +44,41 @@ export const LocationSelectCustom = ({
     setOpen(false);
   };
 
-  const colStyle = {
-    xs: 24,
-    lg: 12,
-  };
-
   const { token } = useToken();
 
   const contentStyle = {
     backgroundColor: token.colorBgElevated,
-    border: "1px solid #E5E5E5",
+    border: 0,
     borderRadius: 16,
-    boxShadow: "0 4px 4px 0 rgba(0, 0, 0, 0.25)",
-    width: 304,
-    padding: 16,
+    boxShadow:
+      "0 4px 4px 0 rgba(0, 0, 0, 0.25), inset 0 0 0 1px #E5E5E5",
+    width: 300,
+    padding: 0,
   };
 
-  const dropdownRender = () => (
-    <div
-      className={
-        mapMode
-          ? "map-location-dropdown-content"
-          : "property-location-dropdown-content"
-      }
-      style={mapMode ? undefined : contentStyle}
+  const propertySection = (content: ReactNode) =>
+    mapMode ? content : <div className="property-location-section">{content}</div>;
+
+  const locationField = (
+    <Form.Item
+      name={locationName}
+      className={mapMode ? "map-location-radio-item" : "property-location-radio-item"}
     >
-      <Typography.Text strong>Vị trí</Typography.Text>
-      <Form.Item name={locationName} className={mapMode ? "map-location-radio-item" : undefined}>
-        <Radio.Group
-          className={mapMode ? "map-location-radio-group" : undefined}
-          onChange={mapMode ? handleApply : undefined}
-        >
-          <Radio value={1}>Mặt tiền</Radio>
-          <Radio value={2}>Hẻm</Radio>
-        </Radio.Group>
-      </Form.Item>
-      {multipleFeatures ? (
+      <Radio.Group
+        className={mapMode ? "map-location-radio-group" : "property-location-radio-group"}
+        onChange={mapMode ? handleApply : undefined}
+      >
+        <Radio value={1}>Mặt tiền</Radio>
+        <Radio value={2}>Hẻm</Radio>
+      </Radio.Group>
+    </Form.Item>
+  );
+
+  const featureFields = multipleFeatures ? (
+    <>
+      {propertySection(
         <>
-          <Typography.Text strong className="property-location-feature-heading">
+          <Typography.Text strong className="property-location-section-heading">
             Đặc điểm vị trí
           </Typography.Text>
           <Checkbox.Group
@@ -97,8 +94,12 @@ export const LocationSelectCustom = ({
               ))}
             </Row>
           </Checkbox.Group>
-          <Typography.Text strong className="property-location-feature-heading">
-            Đặc điểm nhà
+        </>
+      )}
+      {propertySection(
+        <>
+          <Typography.Text strong className="property-location-section-heading">
+            Đặc điểm nổi bật
           </Typography.Text>
           <Checkbox.Group
             className="property-location-feature-group"
@@ -114,19 +115,31 @@ export const LocationSelectCustom = ({
             </Row>
           </Checkbox.Group>
         </>
-      ) : (
-        <Form.Item name={locationFeatureName} className={mapMode ? "map-location-radio-item map-location-feature-item" : undefined}>
-          <Radio.Group
-            className={
-              mapMode
-                ? "map-location-feature-group"
-                : "property-location-feature-group"
-            }
-            onChange={mapMode ? handleApply : undefined}
-          >
-            {mapMode ? (
+      )}
+    </>
+  ) : (
+    propertySection(
+      <Form.Item
+        name={locationFeatureName}
+        className={
+          mapMode
+            ? "map-location-radio-item map-location-feature-item"
+            : "property-location-feature-item"
+        }
+      >
+        <Radio.Group
+          className={
+            mapMode
+              ? "map-location-feature-group"
+              : "property-location-feature-group"
+          }
+          onChange={mapMode ? handleApply : undefined}
+        >
+          {mapMode ? (
             enumList.LocationFeature.filter((e) => e.Value <= 4).map((e) => (
-              <Radio key={e.Value} value={e.Value}>{e.Name}</Radio>
+              <Radio key={e.Value} value={e.Value}>
+                {e.Name}
+              </Radio>
             ))
           ) : (
             <Row>
@@ -137,38 +150,61 @@ export const LocationSelectCustom = ({
               ))}
             </Row>
           )}
-          </Radio.Group>
-        </Form.Item>
-      )}
-      {!mapMode && (
-        <Row gutter={[12, 12]}>
-          <Col {...colStyle}>
+        </Radio.Group>
+      </Form.Item>
+    )
+  );
+
+  const popupRender = () => (
+    <div
+      className={
+        mapMode
+          ? "map-location-dropdown-content"
+          : "property-location-dropdown-content"
+      }
+      style={mapMode ? undefined : contentStyle}
+    >
+      {mapMode ? (
+        <>
+          <Typography.Text strong>Vị trí</Typography.Text>
+          {locationField}
+          {featureFields}
+        </>
+      ) : (
+        <>
+          <div className="property-location-body">
+            {propertySection(
+              <>
+                <Typography.Text strong className="property-location-section-heading">
+                  Vị trí
+                </Typography.Text>
+                {locationField}
+              </>
+            )}
+            {featureFields}
+          </div>
+          <div className="property-location-dropdown-actions">
             <Button
-              block
+              className="property-location-reset-btn"
               htmlType="button"
               onClick={() => {
                 form.resetFields([locationFeatureName, locationName]);
                 handleApply();
               }}
             >
+              <RotateCcw size={16} aria-hidden="true" />
               Đặt lại
             </Button>
-          </Col>
-          <Col {...colStyle}>
             <button
               type="button"
               className="property-location-apply-btn"
-              style={{
-                backgroundColor: "#0588f0",
-                borderColor: "#0588f0",
-                color: "#fff",
-              }}
               onClick={handleApply}
             >
+              <Check size={16} aria-hidden="true" />
               Áp dụng
             </button>
-          </Col>
-        </Row>
+          </div>
+        </>
       )}
     </div>
   );
@@ -200,7 +236,8 @@ export const LocationSelectCustom = ({
     <Dropdown
       trigger={["click"]}
       transitionName={mapMode ? "map-filter-popup" : undefined}
-      dropdownRender={dropdownRender}
+      align={mapMode ? undefined : { offset: [-1, 1] }}
+      popupRender={popupRender}
       overlayClassName={
         mapMode ? "map-location-dropdown" : "property-location-dropdown"
       }

@@ -2,7 +2,7 @@ import { Modal as LucideModal } from "@/lib/components/antd-lucide";
 import {Col, Form, Input, Row, type UploadFile} from "antd";
 import { useEffect, useState } from "react";
 import AppUpload from "@/lib/components/shared/components/app-upload";
-import { ProvinceSelect } from "@/lib/components/shared/MySelect";
+import { ProvinceSelect } from "@/lib/components/shared/MySelect/Address/ProvinceSelect";
 import { ETableName } from "@/lib/core/enum";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
 import type {

@@ -39,12 +39,12 @@ export const PropTempTable = ({ opts }: Props) => {
         <Col span={24}>Tìm được {data?.totalRow} kết quả</Col>
       </Row>
       <TableBase
+        mobileCards
         loading={isLoading || isValidating}
         total={data?.totalRow || 0}
         searchOptions={opts}
         data={data?.data || []}
         cols={cols}
-        bordered
       />
 
       {selected && (

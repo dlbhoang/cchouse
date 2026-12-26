@@ -12,6 +12,7 @@ export { DirectionSelect } from './DirectionSelect';
 export { EquipmentSelect } from './EquipmentSelect';
 export { FeedPricingSelect } from './FeedPricingSelect';
 export { FloorSelect } from './FloorSelect';
+export { RoomCountSelect } from './RoomCountSelect';
 export { FurnitureSelect } from './FurnitureSelect';
 export { LocationSelect } from './LocationSelect';
 export { MobileNetworkSelect } from './MobileNetworkSelect';

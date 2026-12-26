@@ -3,7 +3,7 @@ import { SelectType } from "@/lib/types/common";
 
 import SelectBase from "./base/SelectBase";
 
-export const UsageLawSelect = ({ value, mode, onChange }: SelectType) => {
+export const UsageLawSelect = ({ value, mode, onChange, ...props }: SelectType) => {
   const { enumList, loading } = useAdminContext();
 
   return (
@@ -18,6 +18,7 @@ export const UsageLawSelect = ({ value, mode, onChange }: SelectType) => {
       }))}
       onChange={onChange}
       loading={loading}
+      {...props}
     />
   );
 };

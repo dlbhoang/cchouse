@@ -2,6 +2,8 @@ import { ConfigProvider, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { TableRowSelection } from 'antd/es/table/interface';
 import { useState } from 'react';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
+import MobileCards from '../MobileCards';
 
 interface IListData<T> {
   data: T[];
@@ -11,6 +13,8 @@ interface IListData<T> {
   bordered?: boolean | undefined;
   emptyContent?: React.ReactNode;
   onRowClick?: (record: T) => void;
+  /** Điện thoại: hiện mỗi dòng thành thẻ thay vì bảng cuộn ngang. */
+  mobileCards?: boolean;
 }
 
 function TableNoPaging<T>({
@@ -21,7 +25,9 @@ function TableNoPaging<T>({
   bordered,
   onRowClick,
   emptyContent,
+  mobileCards,
 }: IListData<T>) {
+  const isMobile = useIsMobile();
   const [waitingData, setWaitingData] = useState(0);
 
   const timeout = setTimeout(() => {
@@ -40,6 +46,10 @@ function TableNoPaging<T>({
     }
     return {};
   };
+
+  if (mobileCards && isMobile && !(loading && waitingData < 10)) {
+    return <MobileCards data={data} cols={cols} onRowClick={onRowClick} empty={emptyContent} />;
+  }
 
   return (
     <ConfigProvider

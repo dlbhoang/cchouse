@@ -13,6 +13,11 @@ export const useFetchImages = ({
   const [images, setImages] = useState<IFileUploadResponse[]>([]);
 
   useEffect(() => {
+    // Chưa có Id (vd: đang chờ dữ liệu BĐS) thì không gọi API ảnh rỗng.
+    if (!(contentId > 0)) {
+      setImages([]);
+      return;
+    }
     const fetch = async () => {
       const response = await imagesApi.get({
         ContentId: contentId,

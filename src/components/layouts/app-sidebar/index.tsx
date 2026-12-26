@@ -30,6 +30,7 @@ export function AppSidebar({
             className="object-cover"
             width={160}
             height={40}
+            priority
           />
         ) : state === "collapsed" ? (
           <Image
@@ -39,6 +40,7 @@ export function AppSidebar({
             height={isNewsPage ? 50 : 30}
             className={isNewsPage ? "object-cover" : undefined}
             style={isNewsPage ? { width: 44, height: 50, maxWidth: "none", flexShrink: 0 } : undefined}
+            priority
           />
         ) : (
           <Image
@@ -47,6 +49,7 @@ export function AppSidebar({
             className="object-cover"
             width={160}
             height={40}
+            priority
           />
         )}
       </SidebarHeader>

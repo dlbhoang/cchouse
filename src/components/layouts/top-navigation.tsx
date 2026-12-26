@@ -1,6 +1,6 @@
 "use client";
 
-import { FileSearch2, Home, Key, MapPinnedIcon, Search } from "lucide-react";
+import { FileSearch2, Home, Key, MapPinnedIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -27,7 +27,7 @@ import { ETransType } from "@/lib/core/enum";
 import { cn } from "@/lib/utils";
 import { AppRoutes } from "../../lib/core/configs/appRoutes";
 import { Button } from "../ui/button";
-import WardLookupDialog from "./modal/ward-lookup";
+import WardLookupDialog from "./modal/ward-lookup-lazy";
 
 // Filter navigation data for top navigation (only show main sections)
 const topNavigationData = navigationData.filter((item) =>
@@ -111,7 +111,7 @@ const _documentItem: NavigationItem = {
   description: AppRoutes.document.name,
 };
 
-export function TopNavigation({ designTheme = false }: { designTheme?: boolean }) {
+export function TopNavigation() {
   const _router = useRouter();
   const currentPath = useCurrentPath();
   const { data: session } = useSession();
@@ -123,17 +123,17 @@ export function TopNavigation({ designTheme = false }: { designTheme?: boolean }
   );
 
   const menuItems = [...propertyItems, ...filteredNavigationData, ...mapItems];
-  const iconClassName = designTheme ? "size-6 mr-2" : "w-4 h-4 mr-2";
+  const iconClassName = "size-4 mr-2 min-[1400px]:size-6";
 
   return (
-    <NavigationMenu viewport={false} className={designTheme ? "admin-top-navigation hidden min-[1400px]:block" : "hidden lg:block"}>
+    <NavigationMenu viewport={false} className="admin-top-navigation hidden lg:block lg:max-xl:text-[13px] lg:max-xl:[&_a]:px-1.5 lg:max-xl:[&_button]:px-1.5 lg:max-xl:[&_ul]:gap-0 lg:max-xl:[&_svg.mr-2]:hidden">
       <NavigationMenuList>
         {menuItems.map((item) => {
-          const isActive = (designTheme && isPathActive(currentPath, item.url)) || isMenuGroupActive(
+          const isActive = isPathActive(currentPath, item.url) || isMenuGroupActive(
             currentPath,
             item.items?.map((subItem) => ({ url: subItem.url })) ?? []
           );
-          const title = designTheme && item.title === "Tin đăng" ? "Đăng tin" : item.title;
+          const title = item.title === "Tin đăng" ? "Đăng tin" : item.title;
 
           // Filter sub-items based on user role
           const accessibleSubItems =
@@ -230,12 +230,12 @@ export function TopNavigation({ designTheme = false }: { designTheme?: boolean }
 
         <NavigationMenuItem className={`rounded-md hover:bg-accent`}>
           <Button
-            variant={designTheme ? "ghost" : "outline"}
-            className={designTheme ? "admin-ward-lookup" : undefined}
+            variant="ghost"
+            className="admin-ward-lookup"
             onClick={() => setOpenWardLookup(true)}
             // size={'sm'}
           >
-            {designTheme ? <FileSearch2 className="size-6" /> : <Search />}
+            <FileSearch2 className="size-4 min-[1400px]:size-6" />
             Tra cứu hành chính
           </Button>
         </NavigationMenuItem>

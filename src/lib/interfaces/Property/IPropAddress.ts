@@ -26,6 +26,7 @@ export interface IPropAddressRequest extends IPropAddressBase {
 
   OldAddressNumber: string;
   SecondStreetName?: string;
+  SecondStreetId?: number | null;
   SecondAddressNumber?: string;
   OldDistrictId: number | null;
   OldWardId: number | null;
@@ -34,6 +35,8 @@ export interface IPropAddressRequest extends IPropAddressBase {
 }
 
 export interface IPropAddressResponse extends IPropAddressRequest {
+  IsNewAddress: boolean;
+  HasOfficialAddress: boolean;
   ProvinceName?: string;
   DistrictName?: string;
   WardName?: string;

@@ -1,7 +1,7 @@
 import { Col, Row, Typography } from "antd";
 import { ColumnsType } from "antd/lib/table";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMediaQuery } from "react-responsive";
 
 import ImagesPreview from "@/lib/components/shared/ImagesPreview";
@@ -24,7 +24,7 @@ type Props = {
   onPageIndexChange: (pageIndex: number, pageSize: number) => void;
 };
 export const ApartmentUnitTable = ({ opts, onPageIndexChange }: Props) => {
-  const { data, isLoading, isValidating, mutate } =
+  const { data, isLoading, isValidating } =
     apartmentUnitApi.useGet(opts);
 
   const { data: session } = useSession();
@@ -76,13 +76,6 @@ export const ApartmentUnitTable = ({ opts, onPageIndexChange }: Props) => {
     setOpenHistory(false);
   };
 
-  useEffect(() => {
-    if (data !== undefined) {
-      mutate();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opts]);
-
   return (
     <>
       <Row justify="space-between" gutter={[12, 12]}>
@@ -99,7 +92,6 @@ export const ApartmentUnitTable = ({ opts, onPageIndexChange }: Props) => {
         searchOptions={opts}
         data={data?.data || []}
         cols={cols as any}
-        bordered
         onPageIndexChange={onPageIndexChange}
       />
 

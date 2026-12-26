@@ -30,23 +30,43 @@ export const getEnumNames = (
 };
 
 export const formatPropertyAddress = (data: IPropResponse) => {
-  const main =
-    data.PropAddress.DisplayAddress || CombineAddress({ ...data.PropAddress });
+  const address = data.PropAddress;
+  const genericMergedDistrict =
+    (address.DistrictName ?? "")
+      .toLocaleLowerCase("vi-VN")
+      .includes("đơn vị cấp xã 2025");
+  const provinceName = address.ProvinceName?.replace(
+    /^Thành phố\s+/i,
+    "TP. "
+  );
+  const formattedAddress = genericMergedDistrict
+    ? CombineAddress({
+        ...address,
+        AddressNumber:
+          address.LandNumber && address.MapNumber
+            ? `Thửa đất số ${address.LandNumber}, tờ bản đồ ${address.MapNumber}`
+            : address.AddressNumber,
+        DistrictName: undefined,
+        ProvinceName: provinceName,
+      })
+    : address.DisplayAddress && address.ProvinceName
+      ? address.DisplayAddress.replace(address.ProvinceName, provinceName ?? address.ProvinceName)
+      : address.DisplayAddress ||
+        CombineAddress({ ...address, ProvinceName: provinceName });
+  const main = formattedAddress || address.DisplayAddress || "";
 
   const oldParts = [
-    data.PropAddress.OldWardName &&
-    data.PropAddress.WardId !== data.PropAddress.OldWardId
-      ? data.PropAddress.OldWardName
+    address.OldWardName && address.WardId !== address.OldWardId
+      ? address.OldWardName
       : undefined,
-    data.PropAddress.OldDistrictName &&
-    data.PropAddress.DistrictId !== data.PropAddress.OldDistrictId
-      ? `${data.PropAddress.OldDistrictName} (cũ)`
+    address.OldDistrictName && address.DistrictId !== address.OldDistrictId
+      ? `${address.OldDistrictName} (cũ)`
       : undefined,
   ].filter(Boolean);
 
   if (oldParts.length === 0) return main;
 
-  return `${main} (${oldParts.join(", ")})`;
+  return `${main}\n(${oldParts.join(", ")})`;
 };
 
 export const formatStructures = (

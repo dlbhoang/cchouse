@@ -11,12 +11,10 @@ import {
 } from "antd";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
-import { MultiplePhoneNumber } from "@/lib/components/shared/MyFormItem";
-import {
-  CustomerTypeSelect,
-  PaymentMethodSelect,
-  StatusUsageSelect,
-} from "@/lib/components/shared/MySelect";
+import { MultiplePhoneNumber } from "@/lib/components/shared/MyFormItem/MultiplePhoneNumber";
+import { CustomerTypeSelect } from "@/lib/components/shared/MySelect/Customer/CustomerTypeSelect";
+import { PaymentMethodSelect } from "@/lib/components/shared/MySelect/PaymentMethodSelect";
+import { StatusUsageSelect } from "@/lib/components/shared/MySelect/Property/StatusUsageSelect";
 import { ETransType } from "@/lib/core/enum";
 import {
   IApartmentUnitRequest,

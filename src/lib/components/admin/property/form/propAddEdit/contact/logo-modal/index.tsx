@@ -1,7 +1,7 @@
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
 import {Card, Col, Divider, FormInstance, Image, Row, Space, Typography} from "antd";
 import { useEffect, useState } from "react";
-import { UploadItem } from "@/lib/components/shared/MyFormItem";
+import { UploadItem } from "@/lib/components/shared/MyFormItem/UploadItem";
 import { ETableName } from "@/lib/core/enum";
 import propertyApi from "@/services/api/property/propertyApi";
 import { fileServices } from "@/services/api/services/fileServices";

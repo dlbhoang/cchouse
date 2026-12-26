@@ -1,16 +1,14 @@
-import { Col, Row, Typography } from "antd";
 import { ColumnsType } from "antd/lib/table";
 
 import TableBase from "@/lib/components/shared/TableBase";
-import { ISearchOptions } from "@/lib/interfaces/filter/ISearchOptions";
 import branchApi from "@/services/api/branch/branchApi";
-import { IBranchRequest, IBranchResponse } from "@/services/api/branch/IBranch";
+import { IBranchResponse, IBranchSearchOptions } from "@/services/api/branch/IBranch";
 
 import columns from "./columns";
 
 type Props = {
-  searchOptions: ISearchOptions;
-  onEdit: (item: IBranchRequest) => void;
+  searchOptions: IBranchSearchOptions;
+  onEdit: (item: IBranchResponse) => void;
   onPageIndexChange: (pageIndex: number, pageSize: number) => void;
 };
 export const BranchTable = ({
@@ -27,23 +25,20 @@ export const BranchTable = ({
   });
 
   return (
-    <>
-      <Row justify="space-between">
-        <Col>
-          Tìm được{" "}
-          <Typography.Text strong>{data?.totalRow ?? 0}</Typography.Text> kết
-          quả
-        </Col>
-      </Row>
-      <TableBase
-        loading={isLoading || isValidating}
-        total={data?.totalRow ?? 0}
-        searchOptions={searchOptions}
-        data={data?.data ?? []}
-        cols={cols}
-        bordered
-        onPageIndexChange={onPageIndexChange}
-      />
-    </>
+    <TableBase
+      loading={isLoading || isValidating}
+      total={data?.totalRow ?? 0}
+      searchOptions={searchOptions}
+      data={data?.data ?? []}
+      cols={cols}
+      useCustomPagination
+      tableLayout="fixed"
+      scrollY={600}
+      customPaginationLabels={{
+        pageCount: (currentPage, totalPages) =>
+          `${currentPage} của ${totalPages} Trang`,
+      }}
+      onPageIndexChange={onPageIndexChange}
+    />
   );
 };

@@ -33,13 +33,13 @@ export const columns = ({
   },
   {
     title: "Nội dung báo xấu",
-    dataIndex: "Description",
+    dataIndex: "Descriptions",
     width: 400,
     render(value, record) {
       const content = value
         ? [...record.SpamTypeNames, value]
         : record.SpamTypeNames;
-      return <ReadMore>{content}</ReadMore>;
+      return <ReadMore>{content.join(", ")}</ReadMore>;
     },
   },
 

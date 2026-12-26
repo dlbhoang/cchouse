@@ -1,4 +1,4 @@
-import { Button, Form, FormInstance, Input, Space, Tooltip } from 'antd';
+import { Button, Form, FormInstance, Input, Tooltip } from 'antd';
 import { RotateCcwIcon, SearchIcon } from 'lucide-react';
 
 const { Search } = Input;
@@ -12,7 +12,7 @@ type Props = {
 export const SearchInput = ({ form, placeholder, handleRefresh, hideRefresh = false, searchButtonLabel }: Props) => {
   return (
     <Form.Item name="Search">
-      <Space.Compact direction="horizontal" style={{ width: '100%' }}>
+      <div className="flex w-full gap-2">
         <Search
           placeholder={placeholder}
           onSearch={() => {
@@ -32,13 +32,12 @@ export const SearchInput = ({ form, placeholder, handleRefresh, hideRefresh = fa
           <Tooltip title="Đặt lại">
             <Button
               type="default"
-              style={{ color: '#0588f0', borderColor: '#0588f0' }}
               icon={<RotateCcwIcon className="size-4" />}
               onClick={handleRefresh}
             />
           </Tooltip>
         )}
-      </Space.Compact>
+      </div>
     </Form.Item>
   );
 };

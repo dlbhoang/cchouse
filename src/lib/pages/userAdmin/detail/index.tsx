@@ -1,13 +1,16 @@
 "use client";
-import { Col, Radio, Row, Tabs, type TabsProps } from "antd";
-import { Edit } from "lucide-react";
+import { Avatar, Badge, Col, QRCode, Radio, Row, Tabs, type TabsProps } from "antd";
+import dayjs from "dayjs";
+import { ArrowLeft, Edit } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";
-import UserCollapseInfo from "@/components/features/user-admin/collapse-info";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
+import { CustomerTable } from "@/lib/components/admin/customer/table";
+import FeedFilter from "@/lib/components/admin/feed/filter";
+import FeedTable from "@/lib/components/admin/feed/table";
 import { PropertyTable } from "@/lib/components/admin/property/table";
 import PersonalDetail from "@/lib/components/admin/userAdmin/detail/personal";
 import UserAdminEdit from "@/lib/components/admin/userAdmin/modal/userAdminEdit";
@@ -15,9 +18,87 @@ import ActivityTree from "@/lib/components/shared/ActivityTree";
 import { baseFilter } from "@/lib/core/configs/appConst";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { ETransType } from "@/lib/core/enum";
-import type { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
+import { objToQueryString } from "@/lib/core/utils/app-func";
+import type { ICustomerOpts, IFeedFilter, IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import type { IUserAdminResponse } from "@/services/api/userAdmin/IUserAdmin";
+import customerApi from "@/services/api/customer/customerApi";
+import feedApi from "@/services/api/feed/feedApi";
+import propertyApi from "@/services/api/property/propertyApi";
 import userAdminApi from "@/services/api/userAdmin/userAdminApi";
+import "../../feed/feed-management.css";
+import "./user-admin-profile.css";
+
+const UserFeedTab = ({ userId }: { userId: number }) => {
+  const [searchOptions, setSearchOptions] = useState<IFeedFilter>({
+    ...baseFilter,
+    Status: 1,
+    ProvinceId: 1,
+    TransType: ETransType.sell,
+    UserAdminId: userId,
+  });
+  const { data, isLoading } = feedApi.useGet(objToQueryString(searchOptions));
+
+  return (
+    <div className="feed-management-page">
+    <FeedFilter
+      model={searchOptions}
+      showTitle={false}
+      hideUserSelect
+      onSubmit={(values) =>
+        setSearchOptions((current) => ({ ...current, ...values, UserAdminId: userId, pageIndex: 1 }))
+      }
+    />
+    <FeedTable
+      layout="management"
+      loading={isLoading}
+      total={data?.totalRow ?? 0}
+      data={data?.data ?? []}
+      searchOptions={searchOptions}
+      onPageIndexChange={(pageIndex, pageSize) =>
+        setSearchOptions((current) => ({ ...current, pageIndex, pageSize }))
+      }
+    />
+    </div>
+  );
+};
+
+const UserCustomerTab = ({ userId }: { userId: number }) => {
+  const [searchOptions, setSearchOptions] = useState<ICustomerOpts>({
+    ...baseFilter,
+    TransType: ETransType.sell,
+    UserAdminId: userId,
+  });
+
+  return (
+    <Row>
+      <Col span={24} className="employee-result-row">
+        <Radio.Group
+          onChange={(e) =>
+            setSearchOptions((current) => ({ ...current, pageIndex: 1, TransType: e.target.value }))
+          }
+          value={searchOptions.TransType}
+        >
+          <Radio value={ETransType.sell}>Mua bán</Radio>
+          <Radio value={ETransType.rent}>Cho thuê</Radio>
+        </Radio.Group>
+      </Col>
+      <Col span={24}>
+        <CustomerTable
+          searchOptions={searchOptions}
+          onPageIndexChange={(pageIndex, pageSize) =>
+            setSearchOptions((current) => ({ ...current, pageIndex, pageSize }))
+          }
+        />
+      </Col>
+    </Row>
+  );
+};
+
+const ResultSummary = ({ total }: { total: number }) => (
+  <span className="employee-result-summary">
+    Cập nhật ngày {dayjs().format("DD/MM/YYYY")}, kết quả <strong>{total}</strong> BĐS
+  </span>
+);
 
 type Props = {
   id: string;
@@ -40,6 +121,19 @@ const UserAdminDetailPage = ({ id }: Props) => {
     UserAdminId: Number(id),
   });
 
+  // Số trên tab là tổng cả bán và thuê; chỉ cần totalRow nên lấy 1 dòng.
+  const countOpts = { pageIndex: 1, pageSize: 1, UserAdminId: Number(id) };
+  const sellCount = propertyApi.useGet({ ...countOpts, TransType: ETransType.sell }).data?.totalRow;
+  const rentCount = propertyApi.useGet({ ...countOpts, TransType: ETransType.rent }).data?.totalRow;
+  const propCount = sellCount == null || rentCount == null ? undefined : sellCount + rentCount;
+  const customerCount = customerApi.useGet(countOpts).data?.totalRow;
+  // API giỏ hàng luôn trả giỏ của người đăng nhập, nên chỉ hiện tab này trên hồ sơ của chính mình.
+  const isOwnProfile = session?.user.Id === Number(id);
+  const savedProps = userAdminApi.useGetSaveProps(Number(id)).data?.data;
+  const cartCount = Array.isArray(savedProps) ? savedProps.length : undefined;
+  const [propTotal, setPropTotal] = useState(0);
+  const [cartTotal, setCartTotal] = useState(0);
+
   const items: TabsProps["items"] = useMemo(() => {
     const handlePageIndexChange = (pageIndex: number, pageSize: number) => {
       setOptions({
@@ -52,35 +146,15 @@ const UserAdminDetailPage = ({ id }: Props) => {
     return [
       {
         key: "1",
-        label: `BĐS của bạn`,
-        children: (
-          <Row>
-            <Col span={24}>
-              <Radio.Group
-                onChange={(e) =>
-                  setOptions({ ...options, TransType: e.target.value })
-                }
-                value={options.TransType}
-              >
-                <Radio value={ETransType.sell}>Mua bán</Radio>
-                <Radio value={ETransType.rent}>Cho thuê</Radio>
-              </Radio.Group>
-            </Col>
-            <Col span={24}>
-              <PropertyTable
-                searchOptions={options}
-                onPageIndexChange={handlePageIndexChange}
-              />
-            </Col>
-          </Row>
-        ),
+        label: "Thông tin cá nhân",
+        children: data && <PersonalDetail data={data} />,
       },
       {
         key: "2",
-        label: `Giỏ hàng`,
+        label: cartCount == null ? "Giỏ hàng" : `Giỏ hàng (${cartCount})`,
         children: (
           <Row>
-            <Col span={24}>
+            <Col span={24} className="employee-result-row">
               <Radio.Group
                 onChange={(e) =>
                   setCartOpts({ ...cartOpts, TransType: e.target.value })
@@ -90,10 +164,12 @@ const UserAdminDetailPage = ({ id }: Props) => {
                 <Radio value={ETransType.sell}>Mua bán</Radio>
                 <Radio value={ETransType.rent}>Cho thuê</Radio>
               </Radio.Group>
+              <ResultSummary total={cartTotal} />
             </Col>
             <Col span={24}>
               <PropertyTable
                 isPropCart
+                onTotalChange={setCartTotal}
                 searchOptions={cartOpts}
                 onPageIndexChange={() => {}}
               />
@@ -101,29 +177,50 @@ const UserAdminDetailPage = ({ id }: Props) => {
           </Row>
         ),
       },
-
+      {
+        key: "3",
+        label: propCount == null ? "BĐS của bạn" : `BĐS của bạn (${propCount})`,
+        children: (
+          <Row>
+            <Col span={24} className="employee-result-row">
+              <Radio.Group
+                onChange={(e) =>
+                  setOptions({ ...options, TransType: e.target.value })
+                }
+                value={options.TransType}
+              >
+                <Radio value={ETransType.sell}>Mua bán</Radio>
+                <Radio value={ETransType.rent}>Cho thuê</Radio>
+              </Radio.Group>
+              <ResultSummary total={propTotal} />
+            </Col>
+            <Col span={24}>
+              <PropertyTable
+                onTotalChange={setPropTotal}
+                searchOptions={options}
+                onPageIndexChange={handlePageIndexChange}
+              />
+            </Col>
+          </Row>
+        ),
+      },
       {
         key: "4",
-        label: `Khách hàng`,
-        children: `Chưa có dữ liệu`,
+        label: customerCount == null ? "Khách hàng" : `Khách hàng (${customerCount})`,
+        children: <UserCustomerTab userId={Number(id)} />,
       },
-
       {
         key: "5",
-        label: `Thông tin cá nhân`,
-        children: data && <PersonalDetail data={data} />,
+        label: "Hoạt động",
+        children: data && <ActivityTree userId={data.Id ?? 0} />,
       },
       {
         key: "6",
-        label: `Lịch sử hoạt động`,
-        children: data && <ActivityTree userId={data.Id ?? 0} />,
+        label: "Tin đăng",
+        children: <UserFeedTab userId={Number(id)} />,
       },
-    ];
-  }, [options, cartOpts, data]);
-
-  const onChange = (key: string) => {
-    console.log(key);
-  };
+    ].filter((item) => isOwnProfile || item.key !== "2");
+  }, [options, cartOpts, data, id, propCount, cartCount, customerCount, propTotal, cartTotal, isOwnProfile]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -138,18 +235,61 @@ const UserAdminDetailPage = ({ id }: Props) => {
 
   return (
     data && (
-      <div className="space-y-6 p-4">
-        {/* Page Title */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Thông tin cá nhân</h1>
-            <p className="text-muted-foreground">
-              Quản lý thông tin tài khoản và danh sách BDS
-            </p>
+      <main className="employee-detail-page">
+        <header className="employee-detail-heading">
+          <div className="employee-detail-breadcrumb">
+            <button type="button" aria-label="Quay lại danh sách nhân sự" onClick={() => router.push(AppRoutes.userAdmin.url)}>
+              <ArrowLeft size={20} aria-hidden="true" />
+            </button>
+            <h1>Thông tin cá nhân</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="employee-detail-breadcrumb-trail">
+            <span>Quản lý nhân sự</span>
+            <span aria-hidden="true">/</span>
+            <span>Thông tin cá nhân</span>
+          </div>
+        </header>
+
+        <section className="employee-profile-banner" aria-label="Thông tin nhân viên">
+          <QRCode
+            className="employee-profile-qr"
+            size={76}
+            bordered={false}
+            value={`${AppRoutes.userAdmin.url}/${data.Id}`}
+          />
+          <div className="employee-profile-main">
+            <Avatar
+              className="employee-profile-avatar"
+              size={144}
+              src={data.Avatar?.toString()}
+              alt={data.Name}
+            >
+              {data.Name?.slice(0, 1)}
+            </Avatar>
+            <div className="employee-profile-summary">
+              <div className="employee-profile-name-row">
+                <h2>{data.Name}</h2>
+                <span className="employee-profile-code">{data.Code}</span>
+              </div>
+              <Badge
+                status={data.Status === 1 ? "success" : data.Status === 4 ? "error" : "processing"}
+                text={data.StatusName}
+              />
+              <div className="employee-profile-meta">
+                <span>
+                  Mã nhân viên: <strong>{data.Code}</strong>
+                </span>
+                <span>
+                  Chức vụ: <strong>{data.RoleName || "—"}</strong>
+                </span>
+                <span>
+                  Quản lý bởi: <strong>{data.ManagerName || "—"}</strong>
+                </span>
+              </div>
+            </div>
             <Button
               variant="outline"
+              className="employee-profile-edit"
               onClick={() => {
                 session?.user.Id === data.Id && session?.user.RoleId === 3
                   ? setOpenModalEdit(true)
@@ -157,47 +297,25 @@ const UserAdminDetailPage = ({ id }: Props) => {
               }}
             >
               <Edit className="h-4 w-4" />
-              <span className="hidden md:block">Chỉnh sửa</span>
+              Chỉnh sửa
             </Button>
-            {/* <Button variant="outline">
-              <History className="h-4 w-4" />
-              <span className="hidden md:block">Lịch sử hoạt động</span>
-            </Button> */}
           </div>
-        </div>
+        </section>
 
-        <UserCollapseInfo data={data} />
-        <Card>
+        <Card className="employee-detail-tabs">
           <CardContent>
-            <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
+            <Tabs defaultActiveKey="1" items={items} />
           </CardContent>
         </Card>
 
-        {data && (
-          <UserAdminEdit
-            isModalOpen={openModalEdit}
-            handleCancel={() => setOpenModalEdit(false)}
-            model={data}
-          />
-        )}
-      </div>
+        <UserAdminEdit
+          isModalOpen={openModalEdit}
+          handleCancel={() => setOpenModalEdit(false)}
+          model={data}
+        />
+      </main>
     )
   );
-
-  // return (
-  //   data && (
-  //     <Row gutter={12}>
-  //       <Col xs={24} md={24} lg={6}>
-  //         <UserAdminInfo data={data} />
-  //       </Col>
-  //       <Col xs={24} md={24} lg={18}>
-  //         <Card>
-  //           <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
-  //         </Card>
-  //       </Col>
-  //     </Row>
-  //   )
-  // );
 };
 
 export default UserAdminDetailPage;

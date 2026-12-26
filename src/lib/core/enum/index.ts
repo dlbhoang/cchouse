@@ -28,4 +28,6 @@ export enum ETableName {
   Address,
   Document,
   Notification,
+  // Giá trị phải khớp backend (ETableName.UserPaper = 17): giấy tờ nhân viên, lưu ở container private.
+  UserPaper = 17,
 }

@@ -121,6 +121,11 @@ const createColumns = (
           <img
             src={thumb}
             alt=""
+            width={48}
+            height={40}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="news-thumbnail"
             style={{ width: 48, height: 40, objectFit: "cover", borderRadius: 6 }}
           />

@@ -3,14 +3,14 @@ import { SelectType } from "@/lib/types/common";
 
 import SelectBase from "./base/SelectBase";
 
-export const BranchSelect = ({ value, mode, onChange }: SelectType) => {
+export const BranchSelect = ({ value, mode, onChange, placeholder = "Chi nhánh" }: SelectType) => {
   const { branches } = useAdminContext();
 
   return (
     <SelectBase
       value={value}
       mode={mode}
-      placeholder="Chi nhánh"
+      placeholder={placeholder}
       allowClear
       options={branches.map((e) => ({
         label: e.Name,

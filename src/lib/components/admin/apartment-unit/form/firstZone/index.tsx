@@ -1,11 +1,9 @@
 import { Col, Form, FormInstance, Row } from "antd";
 
 import { TransStatusConfirm } from "@/lib/components/shared/MyConfirm";
-import {
-  DirectionSelect,
-  TransStatusSelect,
-} from "@/lib/components/shared/MySelect";
-import { PropTypeSelect } from "@/lib/components/shared/MySelect";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
+import { TransStatusSelect } from "@/lib/components/shared/MySelect/Property/TransStatusSelect";
+import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
 import { ApartmentUnitTypeSelect } from "@/lib/components/shared/MySelect/apartment-unit-type";
 import {
   IApartmentUnitRequest,

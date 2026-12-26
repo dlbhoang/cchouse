@@ -102,6 +102,7 @@ export const GroupedRoutes: GroupedRoutesType = {
     acceptedRoles: managerRoles,
     routes: [
       { key: 'branch', url: `${admin}/chi-nhanh`, name: 'Chi nhánh' },
+      { key: 'department', url: `${admin}/config/department`, name: 'Phòng ban' },
       { key: 'hr', url: `${admin}/nhan-su`, name: 'Nhân sự' },
 
       {

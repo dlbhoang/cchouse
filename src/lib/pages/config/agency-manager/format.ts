@@ -7,7 +7,9 @@ export const withAddressType = (
   if (!name) return type;
   if (
     !type ||
-    name.toLocaleLowerCase("vi").startsWith(type.toLocaleLowerCase("vi"))
+    name
+      .toLocaleLowerCase("vi")
+      .startsWith(type.toLocaleLowerCase("vi").replace(/\s+trung ương$/, ""))
   )
     return name;
   return `${type} ${name}`.trim();

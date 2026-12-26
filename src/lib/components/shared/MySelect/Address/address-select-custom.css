@@ -429,7 +429,7 @@
   .ant-select-selector,
 .property-address-field-select.ant-select-open
   .ant-select-selector {
-  border-color: #1890ff !important;
+  border-color: #0688f0 !important;
   box-shadow: none !important;
 }
 
@@ -464,7 +464,7 @@
 }
 
 .property-address-field-input.ant-input:focus {
-  border-color: #1890ff !important;
+  border-color: #0688f0 !important;
   box-shadow: none !important;
 }
 .property-address-dropdown-panel .ant-row {
@@ -508,14 +508,14 @@
 }
 
 .property-filter-drawer-apply-btn {
-  border: 1px solid #1890ff !important;
-  background: #1890ff !important;
+  border: 1px solid #0688f0 !important;
+  background: #0688f0 !important;
   color: #fff !important;
 }
 
 .property-filter-drawer-apply-btn:hover {
-  border-color: #40a9ff !important;
-  background: #40a9ff !important;
+  border-color: #0d74ce !important;
+  background: #0d74ce !important;
 }
 
 .property-drawer-reset-icon,
@@ -543,11 +543,11 @@
 }
 
 .property-admin-address-dropdown .property-address-dropdown-toggle .ant-switch.ant-switch-checked {
-  background: var(--address-brand, #0588f0) !important;
+  background: var(--address-brand, #0688f0) !important;
 }
 
 .property-admin-address-dropdown .property-address-dropdown-toggle .ant-switch:focus {
-  box-shadow: 0 0 0 2px rgb(5 136 240 / 16%) !important;
+  box-shadow: 0 0 0 2px rgb(6 136 240 / 16%) !important;
 }
 
 .property-admin-address-dropdown .property-address-field-select.ant-select,
@@ -582,8 +582,8 @@
 .property-admin-address-dropdown .property-address-field-select.ant-select-focused .ant-select-selector,
 .property-admin-address-dropdown .property-address-field-select.ant-select-open .ant-select-selector,
 .property-admin-address-dropdown .property-address-field-input.ant-input:focus {
-  border-color: var(--address-brand, #0588f0) !important;
-  box-shadow: 0 0 0 2px rgb(5 136 240 / 12%) !important;
+  border-color: var(--address-brand, #0688f0) !important;
+  box-shadow: 0 0 0 2px rgb(6 136 240 / 12%) !important;
 }
 
 .property-admin-address-dropdown .property-address-field-input.ant-input {
@@ -632,7 +632,7 @@
 .property-admin-address-dropdown .property-address-field:focus-within .property-address-field-label {
   top: 0 !important;
   left: 12px !important;
-  color: var(--address-brand, #0588f0) !important;
+  color: var(--address-brand, #0688f0) !important;
   font-size: 12px !important;
   line-height: 14px !important;
   transform: translateY(0) !important;
@@ -668,10 +668,10 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid var(--address-brand, #0588f0) !important;
+  border: 1px solid var(--address-brand, #0688f0) !important;
   border-radius: 8px;
-  background: var(--address-brand, #0588f0) !important;
-  background-color: var(--address-brand, #0588f0) !important;
+  background: var(--address-brand, #0688f0) !important;
+  background-color: var(--address-brand, #0688f0) !important;
   color: #fff !important;
   font-family: inherit;
   font-size: 14px;
@@ -682,8 +682,8 @@
 }
 
 .property-admin-address-dropdown .property-admin-address-apply-btn:hover {
-  border-color: #40a9ff !important;
-  background: #40a9ff !important;
+  border-color: #0d74ce !important;
+  background: #0d74ce !important;
 }
 
 .property-admin-address-dropdown .property-address-dropdown-footer .property-filter-drawer-clear-btn {
@@ -705,29 +705,29 @@
 }
 
 .property-address-dropdown-footer > button.property-admin-address-apply-btn {
-  border: 1px solid var(--address-brand, #0588f0) !important;
-  background: var(--address-brand, #0588f0) !important;
-  background-color: var(--address-brand, #0588f0) !important;
+  border: 1px solid var(--address-brand, #0688f0) !important;
+  background: var(--address-brand, #0688f0) !important;
+  background-color: var(--address-brand, #0688f0) !important;
   background-image: none !important;
   color: #fff !important;
 }
 
 .property-address-dropdown-footer .property-filter-drawer-apply-btn.ant-btn,
 .property-address-dropdown-footer .property-filter-drawer-apply-btn.ant-btn-primary {
-  border-color: var(--address-brand, #0588f0) !important;
-  background: var(--address-brand, #0588f0) !important;
-  background-color: var(--address-brand, #0588f0) !important;
+  border-color: var(--address-brand, #0688f0) !important;
+  background: var(--address-brand, #0688f0) !important;
+  background-color: var(--address-brand, #0688f0) !important;
   background-image: none !important;
   color: #fff !important;
 }
 
 @media (max-width: 480px) {
   .property-address-dropdown-panel {
-    width: calc(100vw - 24px);
+    width: calc(var(--app-vw100) - 24px);
   }
 
   .property-admin-address-dropdown .property-address-dropdown-panel {
-    width: calc(100vw - 24px) !important;
+    width: calc(var(--app-vw100) - 24px) !important;
     min-height: 0;
   }
 }

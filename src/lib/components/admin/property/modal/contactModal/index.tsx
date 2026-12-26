@@ -1,7 +1,8 @@
 import { Collapse as LucideCollapse } from "@/lib/components/antd-lucide";
+import { mapEmbedUrl } from "@/lib/core/utils/map-coordinates";
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
 
-import {Button, Col, Descriptions, Row, Space, Tag, Typography} from "antd";
+import {Button, Col, Descriptions, Empty, Row, Space, Tag, Typography} from "antd";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -9,16 +10,92 @@ import { mutate } from "swr";
 
 import RenderArea from "@/lib/components/shared/CustomRender/RenderArea";
 import RenderPhone from "@/lib/components/shared/CustomRender/RenderPhone";
+import { getValidVietnameseMobileNumbers } from "@/lib/components/shared/MyFormItem/MultiplePhoneNumber/phone-validation";
 import { TransStatusConfirm } from "@/lib/components/shared/MyConfirm";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
+import { isSoldContactHidden } from "@/lib/core/utils/sold-contact";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
 import propertyApi from "@/services/api/property/propertyApi";
+import { useRevealPhone } from "@/lib/hooks/useRevealPhone";
 import PropertySubTable from "../../table/subTable";
 import { MapIcon } from "lucide-react";
 
 const { Link } = Typography;
 const { Panel } = LucideCollapse;
+
+const fetchContactModalData = async (
+  propertyId: number,
+  transType: IPropResponse["TransType"],
+  phoneSearch: string,
+) => {
+  const relatedPropertiesRequest = phoneSearch
+    ? propertyApi.get({
+        pageIndex: 1,
+        pageSize: 100,
+        search: phoneSearch,
+        TransType: transType,
+      } as IPropAdminOpts)
+    : Promise.resolve(undefined);
+  const [detail, relatedProperties] = await Promise.all([
+    propertyApi.getById(propertyId),
+    relatedPropertiesRequest,
+  ]);
+
+  return {
+    detail: detail.data,
+    relatedProperties: relatedProperties?.data ?? [],
+    totalRow: relatedProperties?.totalRow ?? 0,
+  };
+};
+
+type RelatedPropertiesSectionProps = {
+  phoneSearch: string;
+  propOfCustomer: IPropResponse[];
+  loading: boolean;
+  totalRow: number;
+};
+
+const RelatedPropertiesSection = ({
+  phoneSearch,
+  propOfCustomer,
+  loading,
+  totalRow,
+}: RelatedPropertiesSectionProps) => (
+  <Col span={24}>
+    <LucideCollapse ghost size="small">
+      <Panel
+        header={
+          <Row justify="space-between">
+            <Col>
+              <Space style={{ fontWeight: 700 }}>
+                {phoneSearch
+                  ? `Tìm được ${totalRow} BĐS trong kho dữ liệu`
+                  : "Không có số điện thoại hợp lệ để tìm BĐS liên quan"}
+              </Space>
+            </Col>
+            {phoneSearch && (
+              <Col>
+                <Link
+                  href={`${AppRoutes.property.url}?Search=${encodeURIComponent(phoneSearch)}`}
+                >
+                  Xem tất cả
+                </Link>
+              </Col>
+            )}
+          </Row>
+        }
+        key="related-properties"
+      >
+        {phoneSearch ? (
+          <PropertySubTable data={propOfCustomer} loading={loading} />
+        ) : (
+          <Empty description="Chưa có SĐT hợp lệ để tra cứu" />
+        )}
+      </Panel>
+    </LucideCollapse>
+  </Col>
+);
 
 type Props = {
   isModalOpen: boolean;
@@ -41,33 +118,34 @@ const ContactModal = ({
   const [loading, setLoading] = useState<boolean>(false);
   const [totalRow, setTotalRow] = useState(0);
   const [data, setData] = useState<IPropResponse>();
+  const propertyId = model.Id;
+  const transType = model.TransType;
+  const phone = useRevealPhone(propertyId, model.CustomerPhone);
+  // Số đã che không tìm được tin liên quan: chỉ tìm sau khi "Xem SĐT" (hoặc khi API đã trả số đầy đủ).
+  const phoneSearch = getValidVietnameseMobileNumbers(
+    phone.revealed ?? phone.listed,
+  ).join(",");
+
   useEffect(() => {
     const fetch = async () => {
       setLoading(true);
-      const detail = await propertyApi.getById(model.Id);
-      setData(detail.data);
-
-      const result = await propertyApi.get({
-        pageIndex: 1,
-        pageSize: 100,
-        search: model.CustomerPhone.toString(),
-        TransType: model.TransType,
-      } as IPropAdminOpts);
-
-      setPropOfCustomer(result.data);
-      setTotalRow(result.totalRow ?? 0);
-      setLoading(false);
+      try {
+        const result = await fetchContactModalData(
+          propertyId,
+          transType,
+          phoneSearch,
+        );
+        setData(result.detail);
+        setPropOfCustomer(result.relatedProperties);
+        setTotalRow(result.totalRow);
+      } catch (error) {
+        console.error("Unable to load property contact details.", error);
+      } finally {
+        setLoading(false);
+      }
     };
-    fetch();
-  }, [model]);
-
-  const items = [
-    {
-      key: "1",
-      label: `Tìm được ${totalRow} BĐS trong kho dữ liệu`,
-      children: <PropertySubTable data={propOfCustomer} loading={loading} />,
-    },
-  ];
+    void fetch();
+  }, [phoneSearch, propertyId, transType]);
 
   return (
     data && (
@@ -123,11 +201,14 @@ const ContactModal = ({
                 propId={data.Id}
                 transType={Number(data.TransType)}
                 transStatus={data.Status}
-                handleOkClick={async (val, reason) => {
+                soldPhones={data.CustomerPhone}
+                phoneLocked={data.NeedsNewPhone}
+                handleOkClick={async (val, reason, newPhone) => {
                   await propertyApi.quickUpdate({
                     Id: data.Id,
                     Status: val,
                     Note: reason,
+                    CustomerPhone: newPhone ? [newPhone] : undefined,
                   });
                   mutate(propertyApi.mutateKey);
                   handleCancel();
@@ -146,13 +227,13 @@ const ContactModal = ({
                 }`}
               </Button>
             </Col>
-            {showMap && data.PropAddress.PlaceId && (
+            {showMap && mapEmbedUrl(data.PropAddress.PlaceId, data.PropAddress.Lat, data.PropAddress.Lng) && (
               <Col span={24}>
                 <iframe
                   title="my_embed_goong"
                   height={500}
                   width="100%"
-                  src={`https://maps.goong.io/?pid=${data.PropAddress.PlaceId}`}
+                  src={mapEmbedUrl(data.PropAddress.PlaceId, data.PropAddress.Lat, data.PropAddress.Lng)}
                 />
               </Col>
             )}
@@ -206,43 +287,37 @@ const ContactModal = ({
                 {data?.PropAddress.StatusUsageName ?? "--"}
               </Descriptions.Item>
               <Descriptions.Item label="Điện thoại">
-                {[1, 2].includes(session?.user.RoleId ?? 0) ||
-                session?.user.Id === data?.UserAdminId ||
-                !data?.IsHidePhone ? (
-                  <RenderPhone
-                    phones={data?.CustomerPhone.toString().split(",")}
-                  />
+                {!isSoldContactHidden(data) &&
+                ([1, 2].includes(session?.user.RoleId ?? 0) ||
+                  session?.user.Id === data?.UserAdminId ||
+                  !data?.IsHidePhone) ? (
+                  phone.revealed ? (
+                    <Space>
+                      <RenderPhone phones={phone.revealed} />
+                      {phone.quota && <Typography.Text type="secondary">{phone.quota}</Typography.Text>}
+                    </Space>
+                  ) : (
+                    <Space>
+                      <span>{phone.listed.join(", ") || "--"}</span>
+                      {phone.listed.length > 0 && (
+                        <Button size="small" loading={phone.loading} onClick={phone.reveal}>
+                          Xem SĐT
+                        </Button>
+                      )}
+                    </Space>
+                  )
                 ) : (
                   <span>SĐT đang bị ẩn, vui lòng liên hệ quản lý</span>
                 )}
               </Descriptions.Item>
             </Descriptions>
           </Col>
-          <Col span={24}>
-            <LucideCollapse ghost size="small">
-              {items.map((item) => (
-                <Panel
-                  header={
-                    <Row justify="space-between">
-                      <Col>
-                        <Space style={{ fontWeight: 700 }}>{item.label}</Space>
-                      </Col>
-                      <Col>
-                        <Link
-                          href={`${AppRoutes.property.url}?Search=${data.CustomerPhone}`}
-                        >
-                          Xem tất cả
-                        </Link>
-                      </Col>
-                    </Row>
-                  }
-                  key={item.key}
-                >
-                  {item.children}
-                </Panel>
-              ))}
-            </LucideCollapse>
-          </Col>
+          <RelatedPropertiesSection
+            phoneSearch={phoneSearch}
+            propOfCustomer={propOfCustomer}
+            loading={loading}
+            totalRow={totalRow}
+          />
         </Row>
       </LucideModal>
     )

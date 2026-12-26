@@ -23,7 +23,7 @@ export const AudioInput = ({
         <Mic size={16}
           style={{
             fontSize: 16,
-            color: '#1677ff',
+            color: '#0688f0',
           }}
         />
       }

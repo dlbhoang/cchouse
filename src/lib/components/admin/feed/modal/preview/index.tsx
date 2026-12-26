@@ -1,20 +1,15 @@
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
-import {DatePicker as LucideDatePicker } from "@/lib/components/antd-lucide";
-import {Button, Card, Col, Input, Row, Space, Tag, Typography} from "antd";
+import {DatePicker as LucideDatePicker, TimePicker as LucideTimePicker } from "@/lib/components/antd-lucide";
+import { Avatar, Button, Card, Col, Input, Row, Space, Tag, message } from "antd";
 import { RcFile } from "antd/es/upload";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 
-import BottomFixed from "@/lib/components/shared/BottomFixed";
 import BtnConfirm from "@/lib/components/shared/BtnConfirm";
-import RenderArea from "@/lib/components/shared/CustomRender/RenderArea";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import {
-  CombineStructures,
-  ConvertUsdToVnd,
   DisabledDate,
-  FormatDate,
   FormatDateSubmit,
 } from "@/lib/core/utils/myFormat";
 import { useAdminContext } from "@/lib/stored";
@@ -25,21 +20,36 @@ import ConsultantContact from "../../../property/consultantContact";
 
 import { tagColor } from "../../utils";
 import ImageZone from "./ImageZone";
+import "./feed-detail-page.css";
+import Characteristics from "./Characteristics";
+import FeedDescription from "./Description";
+import FeedSummary from "./Summary";
+import FeedInformation from "./Information";
+import FeedNotice from "./Notice";
+import TransferCosts from "./TransferCosts";
+import FeedLocationMap from "./LocationMap";
+import GalleryActions from "./GalleryActions";
+import FeedApprovedCard from "./ApprovedCard";
+import { hasMapCoordinates } from "@/lib/core/utils/map-coordinates";
+import type { INotiResponse } from "@/services/api/notifications/INoti";
 
-const { Text, Title } = Typography;
 const { TextArea } = Input;
-const emptyVal = "Đang cập nhật";
-const titleStyle = {
-  fontSize: 18,
-  fontWeight: 600,
-  lineHeight: "40px",
-};
+const rejectionReasons = [
+  "Hình ảnh dính logo",
+  "Từ ngữ mang tính xúc phạm",
+  "Hình không có thật",
+  "Thông tin không chính xác",
+  "Dùng ký tự đặc biệt",
+];
+
 
 type Props = {
   isModalOpen: boolean;
   data: IFeedResponse;
   readOnly?: boolean;
   showEdit?: boolean;
+  asPage?: boolean;
+  moderationNotification?: INotiResponse;
   handleCancel: () => void;
   onSubmit: () => void;
 };
@@ -50,10 +60,12 @@ const FeedModalPreview = ({
   data,
   readOnly = false,
   showEdit = false,
+  asPage = false,
+  moderationNotification,
   handleCancel,
   onSubmit,
 }: Props) => {
-  const refDate = useRef<Dayjs>();
+  const refDate = useRef<Dayjs>(undefined);
   const { enumList, managedUsers } = useAdminContext();
   const [reason, setReason] = useState<string>();
   const { data: session } = useSession();
@@ -62,10 +74,15 @@ const FeedModalPreview = ({
     managedUsers.some((x) => x.Id === data.Author?.Id);
 
   const [images, setImages] = useState<string[]>([]);
-
-  // Dữ liệu "sống" dùng để render (mặc định lấy theo prop, sẽ được
-  // thay bằng bản mới nhất lấy từ server ngay khi mở modal).
   const [liveData, setLiveData] = useState<IFeedResponse>(data);
+  const moderationReview = Boolean(moderationNotification);
+  const approved = liveData.Status === 1 || liveData.StatusName === "Đang hiển thị";
+  const rejected = liveData.Status === 3 || /từ chối/i.test(liveData.StatusName ?? "");
+  const moderationTitle = approved
+    ? "✅ Bất động sản đã được duyệt"
+    : rejected
+      ? "📋 Yêu cầu cập nhật đủ thông tin bất động sản"
+      : moderationNotification?.Title ?? "Bất động sản mới chờ duyệt";
 
   useEffect(() => {
     setLiveData(data);
@@ -76,7 +93,7 @@ const FeedModalPreview = ({
   // tin vừa được đổi trạng thái ở nơi khác/tab khác).
   useEffect(() => {
     const refetch = async () => {
-      if (isModalOpen && data?.Id) {
+      if (isModalOpen && data?.Id && !asPage) {
         try {
           const res = await feedApi.getById(data.Id);
           if (res?.data) setLiveData(res.data);
@@ -87,7 +104,7 @@ const FeedModalPreview = ({
     };
     refetch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isModalOpen, data?.Id]);
+  }, [isModalOpen, data?.Id, asPage]);
 
   useEffect(() => {
     const fetch = async () => {
@@ -107,205 +124,131 @@ const FeedModalPreview = ({
     fetch();
   }, [liveData?.Property?.Images]);
 
-  const handleStatus = async (status: number) => {
-    try {
-      await feedApi.changeStatus({
-        Id: liveData.Id,
-        Status: status,
-        ReasonDeny: reason,
-      });
-    } finally {
-      // Luôn đóng modal + mutate lại danh sách, kể cả khi lỗi
-      // (vd: tin đã được đổi trạng thái ở nơi khác trước đó),
-      // để không giữ lại một tin đã "chết" trong cache list.
-      handleCancel();
-    }
+  // "08:00:00" từ API -> dayjs hôm nay 08:00 (không cần plugin customParseFormat).
+  const bumpValue = liveData?.BumpTime
+    ? dayjs().hour(Number(liveData.BumpTime.slice(0, 2))).minute(Number(liveData.BumpTime.slice(3, 5))).second(0)
+    : null;
+  const handleBumpTime = async (val: Dayjs | null) => {
+    const time = val ? val.format("HH:mm") : null;
+    await feedApi.setBumpTime(liveData.Id, time);
+    setLiveData({ ...liveData, BumpTime: time && `${time}:00` });
+    message.success(time ? `Tin sẽ tự up lúc ${time} mỗi ngày` : "Đã tắt hẹn giờ up tin");
   };
-  return (
-    <LucideModal
-      title="Xem tin đăng"
-      maskClosable={false}
-      open={isModalOpen}
-      width={1200}
-      onCancel={() => {
-        handleCancel();
-      }}
-      footer={null}
-    >
-      {liveData.Property && (
-        <Row gutter={[12, 12]}>
-          <Col lg={18}>
-            <Card
-              title={
-                <div>
-                  <ImageZone
-                    images={images}
-                    video={liveData.Property.Video?.toString()}
-                    position={
-                      liveData.Property.Lat && liveData.Property.Lng
-                        ? {
-                            lat: liveData.Property.Lat,
-                            lng: liveData.Property.Lng,
-                          }
-                        : undefined
-                    }
-                  />
-                  <Title level={5} style={{ whiteSpace: "initial" }}>
-                    <Tag> Mã: {liveData?.Id}</Tag>
-                    {liveData?.Title}
-                  </Title>
-                  <Space style={{ alignItems: "end" }}>
-                    <Text strong>Giá: </Text>
-                    <Title
-                      level={4}
-                      style={{
-                        color: "#167EE6",
-                        margin: 0,
-                      }}
-                    >
-                      {liveData.Property.HiddenPrice
-                        ? "Thoả thuận"
-                        : liveData?.Property.DisplayPrice}
-                    </Title>
-                    {!liveData.Property.HiddenPrice && (
-                      <Text type="secondary">
-                        {liveData.Property.PricePerSquareMeter}
-                      </Text>
-                    )}
-                    <Text type="secondary">
-                      {liveData.Property.PaymentMethod === 4
-                        ? `~ ${ConvertUsdToVnd(liveData.Property.FullPrice)}`
-                        : ""}{" "}
-                      (thương lượng)
-                    </Text>
-                  </Space>
-                  <Text type="secondary" style={{ float: "inline-end" }}>
-                    Ngày đăng:{" "}
-                    {liveData?.StartDate
-                      ? FormatDate(liveData.StartDate?.toString())
-                      : undefined}
-                  </Text>
-                </div>
-              }
-            >
-              <Row gutter={[12, 12]}>
-                <Col span={24}>
-                  <Text style={titleStyle}>Thông tin chi tiết</Text>
-                </Col>
-                <Col span={12}>
-                  <Space wrap align="center">
-                    <Text type="secondary">Vị trí: </Text>
-                    <Text>{liveData.Property.LocationName || emptyVal} </Text>
-                  </Space>
-                </Col>
-                <Col span={12}>
-                  <Space wrap align="center">
-                    <Text type="secondary">Diện tích: </Text>
-                    <RenderArea
-                      area={liveData?.Property.Area ?? 0}
-                      length={liveData?.Property.Length}
-                      width={liveData?.Property.Width}
-                    />
-                  </Space>
-                </Col>
-                <Col span={12}>
-                  <Space wrap align="center">
-                    <Text type="secondary">Pháp lý:</Text>
-                    <Text>
-                      {
-                        enumList.Law.find(
-                          (x) => x.Value === Number(liveData?.Property?.Laws)
-                        )?.Name
-                      }
-                    </Text>
-                  </Space>
-                </Col>
-                <Col span={12}>
-                  <Space wrap align="center">
-                    <Text type="secondary">Kêt cấu:</Text>
-                    <Text>
-                      {CombineStructures(enumList.Structures, {
-                        Basement: liveData?.Property.Basement,
-                        Floors: liveData?.Property.Floors,
-                        Structures: liveData?.Property.Structures,
-                      })}
-                    </Text>
-                  </Space>
-                </Col>
-                <Col span={12}>
-                  <Space wrap align="center">
-                    <Text type="secondary">Hướng:</Text>
-                    <Text>{liveData?.Property.DirectionName ?? emptyVal}</Text>
-                  </Space>
-                </Col>
-                <Col span={12}>
-                  <Space wrap align="center">
-                    <Text type="secondary">Nội thất:</Text>
-                    <Text>
-                      {liveData?.Property.Furniture
-                        ? liveData?.Property.Furniture
-                        : emptyVal}
-                    </Text>
-                  </Space>
-                </Col>
-                <Col span={12}>
-                  <Space wrap align="center">
-                    <Text type="secondary">Tiện ích:</Text>
-                    <Text>
-                      {liveData?.Property?.Utils?.map((e) =>
-                        enumList.Utilities.find(
-                          (x) => x.Value === e
-                        )?.Name.toLowerCase()
-                      )?.join(", ") || emptyVal}
-                    </Text>
-                  </Space>
-                </Col>
-                <Col span={12}>
-                  <Space wrap align="center">
-                    <Text type="secondary">Trang thiết bị:</Text>
-                    <Text>
-                      {liveData?.Property?.Equipments?.map((e) =>
-                        enumList.Equipments.find(
-                          (x) => x.Value === e
-                        )?.Name.toLowerCase()
-                      )?.join(", ") || emptyVal}
-                    </Text>
-                  </Space>
-                </Col>
 
-                <Col span={24}>
-                  <Text style={titleStyle}>Mô tả</Text>
-                </Col>
-                <Col span={24}>
-                  <Text style={{ whiteSpace: "pre-wrap" }}>
-                    {liveData?.Content ? liveData?.Content : "Không có nội dung mô tả"}
-                  </Text>
-                </Col>
-              </Row>
-            </Card>
+  const handleStatus = async (status: number) => {
+    await feedApi.changeStatus({
+      Id: liveData.Id,
+      Status: status,
+      ReasonDeny: reason?.trim(),
+    });
+    if (moderationNotification) {
+      const response = await feedApi.getById(liveData.Id);
+      if (!response.data?.Id) {
+        throw new Error("Không thể tải lại trạng thái kiểm duyệt.");
+      }
+      setLiveData(response.data);
+      return;
+    }
+    handleCancel();
+  };
+
+  const mediaCard = (
+    <Card className="feed-detail-media">
+      <ImageZone
+        key={`${liveData.Id}-media`}
+        actions={<GalleryActions key={liveData.Id} data={liveData} />}
+        images={images}
+        video={liveData.Property.Video?.toString()}
+        position={
+          hasMapCoordinates(liveData.Property)
+            ? {
+                lat: liveData.Property.Lat,
+                lng: liveData.Property.Lng,
+              }
+            : undefined
+        }
+      />
+    </Card>
+  );
+
+  const moderationHeader = moderationNotification ? (
+    <div className="border-b border-[#e5e5e5] px-6 pb-6 pt-2">
+      <p className="mb-3 text-base font-semibold leading-6 text-[#dc3e42]">
+        {approved
+          ? "Thông tin bất động sản đã được kiểm duyệt"
+          : rejected
+            ? "Yêu cầu bổ sung thông tin bất động sản"
+            : "Yêu cầu kiểm duyệt thông tin bất động sản trước khi sử dụng"}
+      </p>
+      <div className="flex items-center gap-2">
+        <Avatar size={48} src={liveData.Author?.Avatar || undefined}>
+          {liveData.Author?.FullName?.slice(0, 1)}
+        </Avatar>
+        <div className="flex min-w-0 flex-col">
+          <strong className="text-sm font-semibold leading-5">
+            {liveData.Author?.FullName || "—"}
+          </strong>
+          <span className="text-xs leading-4 text-[#737373]">
+            {liveData.Author?.RoleName || "Nhân viên công ty"}
+          </span>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
+  const content = <>
+      {liveData.Property && (
+        <div className={moderationReview ? "feed-moderation-content" : undefined}>
+        {moderationHeader}
+        {moderationReview && rejected && (
+          <p className="mx-6 mt-4 rounded-lg bg-[#fff1f2] px-4 py-2 font-medium text-[#dc3e42]">
+            {liveData.ReasonDeny || "Yêu cầu cập nhật đủ thông tin bất động sản."}
+          </p>
+        )}
+        <Row gutter={[24, 24]} className={asPage ? "feed-detail-layout" : undefined}>
+          <Col xs={24} lg={18} className="feed-detail-main">
+            <div className="feed-detail-stack">
+              {moderationReview ? (
+                <>
+                  <FeedSummary key={`${liveData.Id}-summary`} data={liveData} enums={enumList} moderationReview />
+                  <Characteristics key={liveData.Id} data={liveData.Property} enums={enumList} />
+                  <FeedDescription key={`${liveData.Id}-description`} content={liveData.Content ?? ""} phone={liveData.Author?.Phone} />
+                  {mediaCard}
+                </>
+              ) : (
+                <>
+                  {mediaCard}
+                  <FeedSummary key={`${liveData.Id}-summary`} data={liveData} enums={enumList} />
+                  <FeedDescription key={`${liveData.Id}-description`} content={liveData.Content ?? ""} phone={liveData.Author?.Phone} />
+                  <Characteristics key={liveData.Id} data={liveData.Property} enums={enumList} />
+                </>
+              )}
+              <FeedLocationMap data={liveData} />
+            </div>
           </Col>
-          <Col xs={24} md={24} lg={6}>
-            <ConsultantContact data={liveData} />
+          <Col xs={24} md={24} lg={6} className="feed-detail-aside">
+            <div className="feed-detail-sidebar"><ConsultantContact data={liveData} /><FeedInformation data={liveData} /><TransferCosts property={liveData.Property} /><FeedNotice /></div>
           </Col>
-          {!readOnly && (
-            <BottomFixed>
+          {!readOnly && (!moderationReview || (!approved && !rejected)) && (
+            <footer className="feed-detail-footer">
               <Space>
-                {liveData.Id > 0 && (
+                {liveData.Id > 0 && !asPage && !moderationReview && (
                   <Tag color={tagColor(liveData?.StatusName)}>
                     {liveData?.StatusName}
                   </Tag>
                 )}
-                {!liveData.Id && (
-                  <Button type="primary" size="large" onClick={onSubmit}>
-                    Đăng tin
-                  </Button>
+                {!Number(liveData.Id) && (
+                  <>
+                    <Button className="feed-footer-edit" icon={<img src="/images/feed-detail/edit.svg" alt="" />} onClick={handleCancel}>Chỉnh sửa</Button>
+                    <Button type="primary" icon={<img src="/images/feed-detail/submit.svg" alt="" />} onClick={onSubmit}>Gửi duyệt</Button>
+                  </>
                 )}
-                {showEdit && (
-                  <Button href={`${AppRoutes.feed.url}/${liveData.Id}`}>
+                {showEdit && !liveData.IsEditLocked && (
+                  <Button className="feed-footer-edit" icon={<img src="/images/feed-detail/edit.svg" alt="" />} href={`${AppRoutes.feed.url}/${liveData.Id}`}>
                     Chỉnh sửa
                   </Button>
                 )}
-                {[2, 3].includes(liveData.Status) && (
+                {[2, 3].includes(liveData.Status) && !liveData.IsEditLocked && (
                   <Button
                     type="primary"
                     size="large"
@@ -356,6 +299,14 @@ const FeedModalPreview = ({
                   liveData.Author?.Id === session?.user.Id &&
                   liveData?.StatusName === "Đang hiển thị" && (
                     <Space>
+                      <LucideTimePicker
+                        format="HH:mm"
+                        minuteStep={5}
+                        value={bumpValue}
+                        onChange={handleBumpTime}
+                        placeholder="Hẹn giờ up tin"
+                        aria-label="Giờ tự up tin mỗi ngày"
+                      />
                       <BtnConfirm
                         type="text"
                         btnType="primary"
@@ -387,17 +338,26 @@ const FeedModalPreview = ({
                       btnType="dashed"
                       danger
                       onOkClick={() => {
-                        if (reason) handleStatus(3);
+                        if (reason?.trim()) return handleStatus(3);
                         else throw new Error("Chưa nhập lý do");
                       }}
                       btnText="Huỷ tin"
                       title="Vui lòng nhập lý do?"
                       description={
-                        <TextArea
-                          placeholder="Lý do"
-                          value={reason}
-                          onChange={(e) => setReason(e.target.value)}
-                        />
+                        <div className="feed-rejection-form">
+                          <div className="feed-rejection-reasons" aria-label="Lý do từ chối gợi ý">
+                            {rejectionReasons.map((item) => (
+                              <button key={item} type="button" onClick={() => setReason(item)}>
+                                {item}
+                              </button>
+                            ))}
+                          </div>
+                          <TextArea
+                            placeholder="Nhập lý do khác"
+                            value={reason}
+                            onChange={(e) => setReason(e.target.value)}
+                          />
+                        </div>
                       }
                     />
                   )}
@@ -409,36 +369,75 @@ const FeedModalPreview = ({
                         type="text"
                         btnType="primary"
                         onOkClick={() => handleStatus(1)}
-                        btnText="Duyệt tin"
-                        title="Xác nhận duyệt tin?"
+                        btnText={moderationReview ? "Xác nhận kiểm duyệt" : "Duyệt tin"}
+                        title={moderationReview ? "Xác nhận kiểm duyệt thông tin bất động sản?" : "Xác nhận duyệt tin?"}
                       />
                       <BtnConfirm
                         type="text"
                         btnType="dashed"
                         danger
                         onOkClick={() => {
-                          if (reason) handleStatus(3);
+                          if (reason?.trim()) return handleStatus(3);
                           else throw new Error("Chưa nhập lý do");
                         }}
                         btnText="Từ chối"
                         title="Vui lòng nhập lý do từ chối?"
                         description={
-                          <TextArea
-                            placeholder="Lý do"
-                            value={reason}
-                            onChange={(e) => setReason(e.target.value)}
-                          />
+                          <div className="feed-rejection-form">
+                            <div className="feed-rejection-reasons" aria-label="Lý do từ chối gợi ý">
+                              {rejectionReasons.map((item) => (
+                                <button key={item} type="button" onClick={() => setReason(item)}>
+                                  {item}
+                                </button>
+                              ))}
+                            </div>
+                            <TextArea
+                              placeholder="Nhập lý do khác"
+                              value={reason}
+                              onChange={(e) => setReason(e.target.value)}
+                            />
+                          </div>
                         }
                       />
                     </Space>
                   )}
               </Space>
-            </BottomFixed>
+            </footer>
           )}
         </Row>
+        </div>
       )}
-    </LucideModal>
-  );
+    </>;
+  if (asPage) return <main className="feed-detail-page">
+    <header className="feed-detail-page-header">
+      <div className="feed-detail-breadcrumb"><span>{liveData.Property.TransType === 2 ? "Cho thuê BĐS" : "Mua bán BĐS"}</span><img src="/images/feed-detail/slash.svg" alt="" /><span>Chi tiết tin đăng</span></div>
+      <div className="feed-detail-page-title"><button type="button" aria-label="Quay lại danh sách tin đăng" onClick={handleCancel}><img src="/images/feed-detail/arrow-left.svg" alt="" /></button><h1>Chi tiết tin đăng</h1></div>
+    </header>
+    <div className="feed-detail-page-body">
+      <div className="feed-detail-status" role="status"><strong>{liveData.StatusName}</strong>{liveData.ReasonDeny && <span>Lý do từ chối: {liveData.ReasonDeny}</span>}</div>
+      {content}
+    </div>
+  </main>;
+  const modalTitle = moderationNotification ? (
+    <div className="py-1">
+      <div className="flex items-center gap-2 text-xs font-normal text-[#a1a1aa]">
+        <span className="rounded-full bg-[#e5e5e5] px-2.5 py-0.5 text-[#0a0a0a]">
+          {moderationNotification.Code || moderationNotification.Id}
+        </span>
+        <time>
+          {dayjs(moderationNotification.CreatedDate).isValid()
+            ? dayjs(moderationNotification.CreatedDate).format("DD/MM/YYYY HH:mm")
+            : "—"}
+        </time>
+      </div>
+      <div className="mt-1 text-lg font-bold leading-7 text-[#0a0a0a]">
+        {moderationTitle}
+      </div>
+    </div>
+  ) : "Xem tin đăng";
+  // An approved notification only needs a short summary of the property.
+  const summaryOnly = moderationReview && approved && Boolean(liveData.Property);
+  return <LucideModal title={modalTitle} className={moderationReview ? "feed-moderation-modal" : undefined} maskClosable={false} open={isModalOpen} width={summaryOnly ? 768 : moderationReview ? 1152 : 1200} onCancel={handleCancel} footer={null}>{summaryOnly ? <FeedApprovedCard data={liveData} onClose={handleCancel} /> : content}</LucideModal>;
 };
 
 export default FeedModalPreview;

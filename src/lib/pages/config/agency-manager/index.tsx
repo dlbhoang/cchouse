@@ -1,7 +1,7 @@
 "use client";
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
 
-import { Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { CircleX, Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfigProvider, Form } from "antd";
@@ -63,6 +63,8 @@ type AgencyWardMerge = {
   OldWardName: string;
   NewWardId: number;
 };
+
+const defaultAgencyType: AgencyType = "Văn phòng đất đai";
 
 const agencyTypes: AgencyType[] = [
   "Ủy ban nhân dân phường",
@@ -296,7 +298,7 @@ export default function AgencyManagerPage() {
   const [selectedWardId, setSelectedWardId] = useState<number>();
   const [agencySearchInput, setAgencySearchInput] = useState("");
   const [agencySearch, setAgencySearch] = useState("");
-  const [agencyTypeFilter, setAgencyTypeFilter] = useState<AgencyTypeFilter>("Văn phòng công chứng");
+  const [agencyTypeFilter, setAgencyTypeFilter] = useState<AgencyTypeFilter>(defaultAgencyType);
   const [agencyStatusFilter, setAgencyStatusFilter] =
     useState<AgencyStatusFilter>("all");
   const [mode, setMode] = useState<"new" | "old">("new");
@@ -341,21 +343,6 @@ export default function AgencyManagerPage() {
       .catch(() => {
         if (!active) return;
         setWards(WARD_AGENCIES);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    mergeWardApi
-      .get()
-      .then((response) => {
-        if (active) setAreaWardMerges(response.data ?? []);
-      })
-      .catch(() => {
-        if (active) setAreaWardMerges([]);
       });
     return () => {
       active = false;
@@ -567,7 +554,7 @@ export default function AgencyManagerPage() {
     setOldDistrictId((current) =>
       oldDistrictOptions.some((district) => district.Id === current)
         ? current
-        : (legacyDistrict?.Id ?? oldDistrictOptions[0]?.Id),
+        : legacyDistrict?.Id,
     );
   }, [dialogOpen, mode, oldDistrictOptions, editorSourceWard]);
 
@@ -887,9 +874,18 @@ export default function AgencyManagerPage() {
     const districtId = asId(values.AreaDistrictId);
     const wardId = asId(values.AreaWardId);
     const addressNumber = String(values.AreaAddressNumber ?? "").trim();
+    // Chỉ lọc địa chỉ cũ mới cần bảng sáp nhập; lấy riêng phần của quận/phường đã chọn thay vì cả ~10.000 dòng.
+    const merges =
+      isNewAddress || (!districtId && !wardId)
+        ? []
+        : await mergeWardApi
+            .get(districtId ? { OldDistrictId: districtId } : { OldWardId: wardId })
+            .then((response) => response.data ?? [])
+            .catch(() => []);
+    setAreaWardMerges(merges);
     const newWardId = isNewAddress
       ? wardId
-      : areaWardMerges.find((merge) => merge.OldWardId === wardId)?.NewWardId;
+      : merges.find((merge) => merge.OldWardId === wardId)?.NewWardId;
     let nextStreetName = "";
     const streetId = asId(values.AreaStreetId);
     if (streetId) {
@@ -907,11 +903,11 @@ export default function AgencyManagerPage() {
     const selectedNewWard = areaWardOptions.find(
       (ward) => ward.Id === newWardId,
     );
-    const mergeForOldWard = areaWardMerges.find(
+    const mergeForOldWard = merges.find(
       (merge) => merge.OldWardId === wardId,
     );
     const selectedDistrictName = districtId
-      ? areaWardMerges.find((merge) => merge.OldDistrictId === districtId)
+      ? merges.find((merge) => merge.OldDistrictId === districtId)
           ?.OldDistrictName
       : undefined;
     const label = [
@@ -1002,7 +998,7 @@ export default function AgencyManagerPage() {
     });
     setAgencyAreaFilter({ isNewAddress: false, label: "Thành phố Hồ Chí Minh" });
     setMode("new");
-    setAgencyTypeFilter("Văn phòng công chứng");
+    setAgencyTypeFilter(defaultAgencyType);
     setAgencyStatusFilter("all");
     setAgencySearchInput("");
     setAgencySearch("");
@@ -1128,7 +1124,6 @@ export default function AgencyManagerPage() {
               searchPlaceholder="Tìm danh mục cơ quan..."
               aria-label="Danh mục cơ quan hành chính"
               options={[
-                { value: "all", label: "Tất cả cơ quan" },
                 ...agencyTypes.map((type) => ({
                   value: type,
                   label: agencyTypeLabel(type),
@@ -1155,7 +1150,8 @@ export default function AgencyManagerPage() {
             </div>
             {!agencies.length ? (
               <div className="flex min-h-64 flex-col items-center justify-center text-center">
-                <p className="font-semibold">Chưa có cơ quan hành chính</p>
+                <CircleX aria-hidden="true" className="mb-3 size-8 text-[#0588F0]" />
+                <p className="font-semibold">Chưa có thông tin hiển thị</p>
                 <p className="mt-1 text-sm text-neutral-500">
                   Thêm cơ quan để hiển thị tại đây.
                 </p>
@@ -1245,7 +1241,7 @@ export default function AgencyManagerPage() {
                       </div>
                       {updatedAt && (
                         <p className="text-xs leading-4 text-neutral-500">
-                          Cập nhật: {updatedAt}
+                          Cập nhật: {updatedAt.replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, "$3/$2/$1")}
                         </p>
                       )}
                     </article>
@@ -1267,7 +1263,7 @@ export default function AgencyManagerPage() {
         styles={{
           mask: { backgroundColor: "rgba(0, 0, 0, 0.3)" },
           content: { padding: 0, borderRadius: 16 },
-          body: { maxHeight: "90vh", overflowY: "auto", padding: 0 },
+          body: { maxHeight: "calc(90*var(--app-vh))", overflowY: "auto", padding: 0 },
         }}
       >
         <div className="px-6 py-4 shadow-[inset_0_-1px_0_#f5f5f5]">
@@ -1284,7 +1280,7 @@ export default function AgencyManagerPage() {
                 tương ứng.
               </p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <AgencyFloatingField
                 id="agency-type"
                 label="Danh mục cơ quan"
@@ -1355,11 +1351,12 @@ export default function AgencyManagerPage() {
                 </button>
               </div>
             </div>
-            <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
               <div className={mode === "old" ? "sm:col-span-2" : undefined}>
                 <AgencyFloatingField
                   id="agency-province"
                   label="Tỉnh/Thành phố"
+                  required
                 >
                   <SearchableSelect
                     value={String(provinceId ?? "")}
@@ -1386,6 +1383,7 @@ export default function AgencyManagerPage() {
                   <AgencyFloatingField
                     id="agency-district"
                     label="Quận/Huyện"
+                    required
                   >
                     <SearchableSelect
                       value={String(oldDistrictId ?? "")}
@@ -1407,6 +1405,7 @@ export default function AgencyManagerPage() {
                   <AgencyFloatingField
                     id="agency-old-ward"
                     label="Phường/Xã"
+                    required
                   >
                     <SearchableSelect
                       value={String(oldWardId ?? "")}
@@ -1429,6 +1428,7 @@ export default function AgencyManagerPage() {
                 <AgencyFloatingField
                   id="agency-ward"
                   label="Phường/Xã"
+                  required
                 >
                   <SearchableSelect
                     value={String(formWardId ?? "")}

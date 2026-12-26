@@ -19,7 +19,6 @@ if (typeof window !== "undefined") {
   require("tinymce/plugins/code");
   require("tinymce/plugins/fullscreen");
   require("tinymce/plugins/insertdatetime");
-  require("tinymce/plugins/media");
   require("tinymce/plugins/table");
   require("tinymce/plugins/code");
   require("tinymce/plugins/help");
@@ -33,11 +32,13 @@ const TinyEditor = ({
   toolbar,
   icons,
   statusbar = true,
+  tableName = ETableName.News,
 }: {
   height?: number;
   toolbar?: string;
   icons?: Record<string, string>;
   statusbar?: boolean;
+  tableName?: ETableName;
   value?: string;
   onChange?: (value: string) => void;
 }) => {
@@ -60,6 +61,8 @@ const TinyEditor = ({
   }, [isEditorReady, value]);
 
   const options = {
+    base_url: "/assets/libs/tinymce",
+    suffix: ".min",
     height,
     statusbar,
     setup: (editor: any) => {
@@ -77,7 +80,7 @@ const TinyEditor = ({
       "visualblocks",
       "fullscreen",
       "insertdatetime",
-      "media",
+      // Không bật "media": XSS GHSA-mf2p-h6hf-fcwm, bản vá 7.9.4 không có trên npm.
       "table",
       "help",
     ],
@@ -91,7 +94,7 @@ const TinyEditor = ({
     content_style:
       "body { font-family:Roboto,Arial,sans-serif; font-size:14px }",
 
-    file_picker_types: "file image media",
+    file_picker_types: "file image",
     file_picker_callback: (cb: any) => {
       const input = document.createElement("input");
       input.setAttribute("type", "file");
@@ -112,7 +115,7 @@ const TinyEditor = ({
             if (isValid) {
               const result = await fileServices.uploadOriginImages(
                 [file],
-                ETableName.News,
+                tableName,
                 false,
                 false
               );

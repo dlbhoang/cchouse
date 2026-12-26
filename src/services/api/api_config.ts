@@ -5,6 +5,13 @@ import { NotiBase } from "@/lib/components/shared/NotiBase";
 
 import { reportClientError } from "@/lib/errors/report";
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    /** Không hiện toast "thành công" (vd: gửi tin trong chat). Lỗi vẫn hiện bình thường. */
+    silent?: boolean;
+  }
+}
+
 const FORCE_CHANGE_PASSWORD_KEY = "cchouse-force-change-password";
 
 export const axiosClient: AxiosInstance = axios.create({
@@ -22,14 +29,27 @@ axiosClient.interceptors.request.use(
   },
 );
 
+// Bumped when a lookup (branch, role, user, address...) is saved, so the cached lookups reload.
+export const LOOKUPS_STALE_KEY = "context-lookups-stale-at";
+const LOOKUP_ROUTE = /^\/?(Branch|Role|PropType|Structure|Province|District|Ward|Street|UserAdmin|Utils)\b/i;
+
 axiosClient.interceptors.response.use(
   (response: AxiosResponse<any>) => {
+    const url = response.config.url ?? "";
+    if (response.config.method !== "get" && LOOKUP_ROUTE.test(url) && !/upload|video/i.test(url)) {
+      try {
+        window.sessionStorage.setItem(LOOKUPS_STALE_KEY, String(Date.now()));
+      } catch {
+        // Storage blocked: lookups then refresh after the TTL.
+      }
+    }
     if (
       response.status === 200 &&
       response?.data?.message &&
       response.config.method !== "get" &&
-      !response.config.url?.includes("upload") &&
-      !response.config.url?.includes("video")
+      !response.config.silent &&
+      // Không báo "thành công" cho upload ảnh/video (URL có thể viết hoa: Images/Upload, Utils/Video).
+      !/upload|video/i.test(response.config.url ?? "")
     ) {
       NotiBase("success", response?.data?.message);
     }
@@ -69,9 +89,10 @@ axiosClient.interceptors.response.use(
     if (error?.request?.status === 401) {
       NotiBase("error", "Hết hạn đăng nhập, vui lòng đăng nhập lại!");
       signOut();
-    } else if (error?.response?.data?.data) {
-      NotiBase("error", message);
-    } else NotiBase("error", message);
+    } else {
+      const connectionError = error?.response?.status === 502 && message === "Không thể kết nối tới máy chủ";
+      NotiBase("error", message, undefined, undefined, connectionError ? "api-connection-error" : undefined);
+    }
     return Promise.reject(error.response ?? error);
   },
 );

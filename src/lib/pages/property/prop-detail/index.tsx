@@ -116,6 +116,9 @@ const PropertyFormModal = ({
   const detailFooter =
     showDetailView && data ? (
       <Row justify="end" gutter={12} className="prop-detail-footer">
+        <Button size="large" onClick={onClose}>
+          Đóng
+        </Button>
         <Button size="large" onClick={() => setIsEditing(true)}>
           Chỉnh sửa
         </Button>
@@ -135,14 +138,14 @@ const PropertyFormModal = ({
     <LucideModal
       title={modalTitle}
       open={open}
-      width="95vw"
+      width="calc(95*var(--app-vw))"
       className="property-detail-modal"
       rootClassName="property-detail-form-root"
       style={{ top: 16, maxWidth: 1400 }}
-      styles={{ body: { maxHeight: "calc(100vh - 180px)", overflowY: "auto" } }}
+      styles={{ body: { maxHeight: "calc(var(--app-vh100) - 180px)", overflowY: "auto" } }}
       onCancel={onClose}
       footer={detailFooter}
-      destroyOnClose
+      destroyOnHidden
       centered={false}
     >
       {loading && (

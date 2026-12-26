@@ -1,4 +1,5 @@
 import SelectBase from "../base/SelectBase";
+import { hcmFirst } from "../property-options";
 import { useAdminContext } from "@/lib/stored";
 import { SelectType } from "@/lib/types/common";
 
@@ -7,7 +8,7 @@ export const ProvinceSelect = ({ value, onChange, ...props }: SelectType) => {
   return (
     <SelectBase
       placeholder="Tỉnh / Thành"
-      options={provinces.map((e) => ({
+      options={hcmFirst(provinces).map((e) => ({
         label: e.Name,
         value: e.Id,
       }))}
