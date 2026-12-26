@@ -5,6 +5,7 @@ import { TransStatusSelect } from "@/lib/components/shared/MySelect/Property/Tra
 import { findAbbreviation } from "@/lib/components/shared/noteModal/abbreviation";
 import { useNoteAbbreviations } from "@/lib/components/shared/noteModal/useNoteAbbreviations";
 import { ETransType } from "@/lib/core/enum";
+import { needsNewPhone, parseNewPhone } from "@/lib/core/utils/sold-contact";
 import "./status-confirm.css";
 
 const { TextArea } = Input;
@@ -12,18 +13,27 @@ type Props = {
   propId: number;
   transType: ETransType;
   transStatus: number;
-  handleOkClick: (status: number, reason?: string) => void;
+  /** SĐT hiện có của BĐS. Có truyền thì "Đã giao dịch" về "Đang bán" bắt buộc nhập SĐT mới. */
+  soldPhones?: string[] | string;
+  /** BĐS từng giao dịch rồi đi qua trạng thái khác, vẫn phải nhập SĐT mới. */
+  phoneLocked?: boolean;
+  handleOkClick: (status: number, reason?: string, newPhone?: string) => void;
 };
 export const TransStatusConfirm = ({
   propId,
   transType,
 
   transStatus,
+  soldPhones,
+  phoneLocked,
   handleOkClick,
 }: Props) => {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<number>();
   const [reason, setReason] = useState<string>();
+  const [phone, setPhone] = useState("");
+  const askPhone = soldPhones !== undefined && needsNewPhone(transStatus, status, phoneLocked);
+  const newPhone = askPhone ? parseNewPhone(phone, soldPhones) : undefined;
   const abbreviations = useNoteAbbreviations();
   const abbreviation = status === 7 ? findAbbreviation(reason ?? "", abbreviations) : null;
 
@@ -33,7 +43,7 @@ export const TransStatusConfirm = ({
 
   const handleStatus = () => {
     const val = Number(status);
-    handleOkClick(val, reason);
+    handleOkClick(val, reason, newPhone);
   };
 
   const title = "Bạn đang thay đổi trạng thái?";
@@ -56,7 +66,7 @@ export const TransStatusConfirm = ({
       />
       <Modal
         className="property-status-confirm"
-        title={status === 7 ? "Vui lòng nhập lý do xoá?" : title}
+        title={status === 7 ? "Vui lòng nhập lý do xoá?" : askPhone ? "Vui lòng nhập số điện thoại mới?" : title}
         open={open}
         width={512}
         style={{ top: "calc(31*var(--app-vh))" }}
@@ -76,7 +86,7 @@ export const TransStatusConfirm = ({
           >
             Huỷ
           </Button>,
-          <Button key="confirm" type="primary" onClick={confirm} disabled={Boolean(abbreviation)}>
+          <Button key="confirm" type="primary" onClick={confirm} disabled={Boolean(abbreviation) || (askPhone && !newPhone)}>
             Xác nhận
           </Button>,
         ]}
@@ -97,6 +107,14 @@ export const TransStatusConfirm = ({
               />
             )}
           </>
+        ) : askPhone ? (
+          <Input
+            aria-label="Số điện thoại mới"
+            placeholder="Nhập số điện thoại mới"
+            value={phone}
+            status={phone && !newPhone ? "error" : undefined}
+            onChange={(e) => setPhone(e.target.value)}
+          />
         ) : (
           "Thao tác này không thể hoàn tác"
         )}

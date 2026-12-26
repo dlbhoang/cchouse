@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import CustomerPhoneButton from "@/lib/components/shared/Button/customer-phone";
+import { isSoldContactHidden } from "@/lib/core/utils/sold-contact";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
 import { IPropCompare } from "@/lib/interfaces/Property/IPropCompare";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
@@ -105,9 +106,10 @@ const MobilePropertyList = ({
                 (item) => item.Id === property.Id,
               );
               const canSeePhone =
-                !property.IsHidePhone ||
-                property.UserAdminId === user?.Id ||
-                user?.RoleName === "Admin";
+                !isSoldContactHidden(property) &&
+                (!property.IsHidePhone ||
+                  property.UserAdminId === user?.Id ||
+                  user?.RoleName === "Admin");
 
               return (
                 <article className="mobile-property-card" key={property.Id}>

@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { useMemo, useState } from "react";
 import RenderPhone from "@/lib/components/shared/CustomRender/RenderPhone";
 import { getValidVietnameseMobileNumbers } from "@/lib/components/shared/MyFormItem/MultiplePhoneNumber/phone-validation";
+import { isSoldContactHidden } from "@/lib/core/utils/sold-contact";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
 
 type Props = {
@@ -23,10 +24,11 @@ const ContactSection = ({ data }: Props) => {
 
   const canViewPhone = useMemo(
     () =>
-      [1, 2].includes(session?.user.RoleId ?? 0) ||
-      session?.user.Id === data.UserAdminId ||
-      !data.IsHidePhone,
-    [data.IsHidePhone, data.UserAdminId, session?.user.Id, session?.user.RoleId]
+      !isSoldContactHidden(data) &&
+      ([1, 2].includes(session?.user.RoleId ?? 0) ||
+        session?.user.Id === data.UserAdminId ||
+        !data.IsHidePhone),
+    [data, session?.user.Id, session?.user.RoleId]
   );
 
   const phones = getValidVietnameseMobileNumbers(

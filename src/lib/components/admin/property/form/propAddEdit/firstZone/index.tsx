@@ -114,8 +114,10 @@ const FirstZone = ({ model, form, isFull, section = "all", isCreatePage }: Props
                 propId={model.Id}
                 transType={Number(model.TransType)}
                 transStatus={model.Status}
-                handleOkClick={(status, reason) => {
+                soldPhones={model.CustomerPhone} phoneLocked={model.NeedsNewPhone}
+                handleOkClick={(status, reason, newPhone) => {
                   form.setFieldValue("Status", status);
+                  if (newPhone) form.setFieldValue("CustomerPhone", [newPhone]);
                   if (reason && reason !== "")
                     form.setFieldValue("Note", reason);
                 }}
@@ -249,8 +251,10 @@ const FirstZone = ({ model, form, isFull, section = "all", isCreatePage }: Props
               propId={model.Id}
               transType={Number(model.TransType)}
               transStatus={model.Status}
-              handleOkClick={(status, reason) => {
+              soldPhones={model.CustomerPhone} phoneLocked={model.NeedsNewPhone}
+              handleOkClick={(status, reason, newPhone) => {
                 form.setFieldValue("Status", status);
+                if (newPhone) form.setFieldValue("CustomerPhone", [newPhone]);
                 if (reason && reason !== "") form.setFieldValue("Note", reason);
               }}
             />

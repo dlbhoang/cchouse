@@ -13,6 +13,7 @@ import RenderPhone from "@/lib/components/shared/CustomRender/RenderPhone";
 import { getValidVietnameseMobileNumbers } from "@/lib/components/shared/MyFormItem/MultiplePhoneNumber/phone-validation";
 import { TransStatusConfirm } from "@/lib/components/shared/MyConfirm";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
+import { isSoldContactHidden } from "@/lib/core/utils/sold-contact";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
 import propertyApi from "@/services/api/property/propertyApi";
@@ -197,11 +198,14 @@ const ContactModal = ({
                 propId={data.Id}
                 transType={Number(data.TransType)}
                 transStatus={data.Status}
-                handleOkClick={async (val, reason) => {
+                soldPhones={data.CustomerPhone}
+                phoneLocked={data.NeedsNewPhone}
+                handleOkClick={async (val, reason, newPhone) => {
                   await propertyApi.quickUpdate({
                     Id: data.Id,
                     Status: val,
                     Note: reason,
+                    CustomerPhone: newPhone ? [newPhone] : undefined,
                   });
                   mutate(propertyApi.mutateKey);
                   handleCancel();
@@ -280,9 +284,10 @@ const ContactModal = ({
                 {data?.PropAddress.StatusUsageName ?? "--"}
               </Descriptions.Item>
               <Descriptions.Item label="Điện thoại">
-                {[1, 2].includes(session?.user.RoleId ?? 0) ||
-                session?.user.Id === data?.UserAdminId ||
-                !data?.IsHidePhone ? (
+                {!isSoldContactHidden(data) &&
+                ([1, 2].includes(session?.user.RoleId ?? 0) ||
+                  session?.user.Id === data?.UserAdminId ||
+                  !data?.IsHidePhone) ? (
                   <RenderPhone
                     phones={getValidVietnameseMobileNumbers(
                       data?.CustomerPhone?.toString().split(","),

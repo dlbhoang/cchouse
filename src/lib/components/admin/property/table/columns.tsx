@@ -21,6 +21,7 @@ import CustomerPhoneButton from "@/lib/components/shared/Button/customer-phone";
 import RenderArea from "@/lib/components/shared/CustomRender/RenderArea";
 import NoteModal from "@/lib/components/shared/noteModal";
 import { appConst } from "@/lib/core/configs/appConst";
+import { isSoldContactHidden } from "@/lib/core/utils/sold-contact";
 import { ETransType } from "@/lib/core/enum";
 import { CopyProp } from "@/lib/core/utils/actionCopy";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
@@ -419,9 +420,10 @@ Props): ColumnsType<IPropResponse> => {
       align: "center",
       width: 60,
       render: (value, record) => {
-        return record.IsHidePhone &&
-          record.UserAdminId !== userSession?.Id &&
-          userSession?.RoleName !== "Admin" ? (
+        return isSoldContactHidden(record) ||
+          (record.IsHidePhone &&
+            record.UserAdminId !== userSession?.Id &&
+            userSession?.RoleName !== "Admin") ? (
           <Tag>Ẩn SĐT</Tag>
         ) : (
           <Space direction="vertical">
