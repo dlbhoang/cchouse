@@ -1,6 +1,7 @@
 import { IListData } from "@/lib/interfaces/base/IResponseBase";
 
 import { axiosClient } from "./api_config";
+import type { EBrandSlot } from "./bannerSlots";
 
 // Mục 16: banner quảng cáo theo vị trí + thời gian chạy + số liệu.
 export enum EBannerSlot {
@@ -22,7 +23,7 @@ export interface IBanner {
   LinkUrl?: string | null;
   DisplayOrder: number;
   IsActive: boolean;
-  Slot: EBannerSlot;
+  Slot: EBannerSlot | EBrandSlot;
   Advertiser?: string | null;
   StartAt?: string | null;
   EndAt?: string | null;
@@ -38,6 +39,7 @@ const bannerApi = {
   create: (form: FormData) => axiosClient.post(url, form, multipart),
   update: (id: number, form: FormData) => axiosClient.put(`${url}/${id}`, form, multipart),
   toggle: (id: number) => axiosClient.put(`${url}/${id}/Toggle`),
+  setHomePopup: (enabled: boolean) => axiosClient.put(`${url}/HomePopup?enabled=${enabled}`),
 };
 
 export default bannerApi;

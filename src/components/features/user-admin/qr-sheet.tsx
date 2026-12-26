@@ -58,7 +58,7 @@ const QrSheet = ({ title, description, value, trigger }: Props) => {
   );
   const qr = (
     <div className="flex justify-center">
-      <QRCode size={150} errorLevel="Q" value={value} icon="/logo.png" iconSize={32} />
+      <QRCode size={150} errorLevel="Q" value={value} icon="/api/brand/logo" iconSize={32} />
     </div>
   );
   const actions = (

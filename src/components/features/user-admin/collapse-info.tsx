@@ -171,7 +171,7 @@ const UserCollapseInfo = ({ data }: { data: IUserAdminResponse }) => {
                   size={100}
                   errorLevel="Q"
                   value="https://cchouse.vn/"
-                  icon="/logo.png"
+                  icon="/api/brand/logo"
                   iconSize={28}
                 />
               </div>

@@ -38,7 +38,7 @@ const UserAdminQRModal = ({ isModalOpen, handleCancel }: Props) => {
               size={300}
               errorLevel="Q"
               value="https://cchouse.vn/"
-              icon="/logo.png"
+              icon="/api/brand/logo"
               iconSize={60}
               style={{ marginBottom: 10 }}
             />

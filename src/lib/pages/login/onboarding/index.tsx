@@ -231,7 +231,7 @@ const OnboardingPage = () => {
     <main className="onboarding-page">
       <section className="onboarding-shell">
         <aside className="onboarding-steps">
-          <img src="/assets/figma-auth/logo.png" alt="C.C.HOUSE" className="onboarding-logo" />
+          <img src="/api/brand/register-logo" alt="C.C.HOUSE" className="onboarding-logo" />
           {titleByStep.map((title, index) => {
             const Icon = index === 0 ? UserRound : index === 1 ? FileImage : KeyRound;
             return (
