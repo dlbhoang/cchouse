@@ -10,9 +10,10 @@ type Props = {
   activeKey?: string;
   defaultActiveKey?: string;
   counts: ICountItem[];
+  hidePricing?: boolean;
   onChange: (key: string) => void;
 };
-const FeedStatusTabs = ({ activeKey, defaultActiveKey, counts, onChange }: Props) => {
+const FeedStatusTabs = ({ activeKey, defaultActiveKey, counts, hidePricing, onChange }: Props) => {
   const { data: session } = useSession();
   const router = useRouter();
   const { enumList } = useAdminContext();
@@ -41,7 +42,7 @@ const FeedStatusTabs = ({ activeKey, defaultActiveKey, counts, onChange }: Props
           </button>
         ))}
       </div>
-      {[1, 2].includes(session?.user.RoleId ?? 0) && (
+      {!hidePricing && [1, 2].includes(session?.user.RoleId ?? 0) && (
         <Button onClick={() => router.push(AppRoutes.feedPricing.url)}>
           Biểu phí
         </Button>

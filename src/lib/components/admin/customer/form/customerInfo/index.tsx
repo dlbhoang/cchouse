@@ -173,7 +173,8 @@ const CustomerInfo = ({ form, model }: Props) => {
           <Switch />
         </Form.Item>
       </Col> */}
-      {(!model || session?.user.Id === model?.CreatedById) && (
+      {/* Figma: hộp thêm mới không có ô này; phân nhân sự sau khi tạo. */}
+      {model && session?.user.Id === model.CreatedById && (
         <Col xs={24} className="customer-access-field">
           <Form.Item
             label="Nhân sự chăm sóc"

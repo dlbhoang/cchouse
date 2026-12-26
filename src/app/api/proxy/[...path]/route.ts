@@ -20,8 +20,8 @@ const FORWARDED_REQUEST_HEADERS = new Set([
 ]);
 
 const MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB
-// Chưa đăng nhập: /AdminAuth và upload ảnh/PDF của trang onboarding. Bằng giới hạn
-// RequestSizeLimit 8 MiB của backend Utils/Upload, để người lạ không đẩy được file lớn vào RAM.
+// Chưa đăng nhập: /AdminAuth và upload ảnh/PDF của trang onboarding. Giới hạn 8 MiB
+// (onboarding nhận tệp tối đa 8MB), thấp hơn backend Utils/Upload, để người lạ không đẩy được file lớn vào RAM.
 const MAX_ANON_BODY_BYTES = 8 * 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 5 * 60 * 1000; // đủ cho upload video
 

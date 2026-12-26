@@ -91,13 +91,13 @@ const UseWebsiteDetail = ({ data }: Props) => {
       ),
     },
     { key: "status", label: "Trạng thái", children: data.StatusName },
-    // shortcut: website members have no certificate field yet; bind it once the API stores one.
-    { key: "certificate", label: "Chứng chỉ hành nghề", children: "Chưa cập nhật" },
     {
       key: "demand",
       label: "Mục đích / Nhu cầu",
       children: demand?.BasicDemandNames?.join(", ") || "Chưa cập nhật",
     },
+    // shortcut: website members have no certificate field yet; bind it once the API stores one.
+    { key: "certificate", label: "Chứng chỉ hành nghề", children: "Chưa cập nhật" },
     ...(hasSearch
       ? [
           {

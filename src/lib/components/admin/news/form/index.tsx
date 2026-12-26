@@ -527,23 +527,21 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                 {errors.NewsTypeId && <div className={styles["field-error"]}>{errors.NewsTypeId}</div>}
               </div>
 
-              {model && (
-                <div className={styles["field-wrapper"]}>
-                  <span className={styles["field-label-plain"]}>Nguồn <span className={styles["required"]}>*</span></span>
-                  <div className={styles["radio-group"]} role="radiogroup" aria-label="Nguồn bài viết">
-                    {[{ value: "write", label: "Viết bài" }, { value: "share", label: "Chia sẻ" }].map((option) => (
-                      <button type="button" role="radio" aria-checked={values.SourceType === option.value}
-                        key={option.value} className={styles["radio-option"]}
-                        onClick={() => handleFieldChange("SourceType", option.value as "write" | "share")}>
-                        <span className={[styles["radio-circle"], values.SourceType === option.value ? styles["radio-circle-active"] : ""].join(" ")}>
-                          <span className={styles["radio-circle-inner"]} />
-                        </span>
-                        <span className={styles["radio-label"]}>{option.label}</span>
-                      </button>
-                    ))}
-                  </div>
+              <div className={styles["field-wrapper"]}>
+                <span className={styles["field-label-plain"]}>Nguồn <span className={styles["required"]}>*</span></span>
+                <div className={styles["radio-group"]} role="radiogroup" aria-label="Nguồn bài viết">
+                  {[{ value: "write", label: "Viết bài" }, { value: "share", label: "Chia sẻ" }].map((option) => (
+                    <button type="button" role="radio" aria-checked={values.SourceType === option.value}
+                      key={option.value} className={styles["radio-option"]}
+                      onClick={() => handleFieldChange("SourceType", option.value as "write" | "share")}>
+                      <span className={[styles["radio-circle"], values.SourceType === option.value ? styles["radio-circle-active"] : ""].join(" ")}>
+                        <span className={styles["radio-circle-inner"]} />
+                      </span>
+                      <span className={styles["radio-label"]}>{option.label}</span>
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Hình minh hoạ */}
@@ -711,7 +709,7 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
           </div>
 
           {/* Nguồn thông tin */}
-          <div className={`${styles["field-wrapper"]} ${styles["form-source-field"]} ${model ? styles["form-source-field-edit"] : ""}`}>
+          <div className={`${styles["field-wrapper"]} ${styles["form-source-field"]}`}>
             <div
               className={[
                 styles["input-box"],
@@ -733,7 +731,7 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                   setValues((prev) => ({
                     ...prev,
                     Source: source,
-                    SourceType: source.trim() ? "share" : "write",
+                    SourceType: source.trim() ? "share" : prev.SourceType,
                   }));
                   setErrors((prev) => ({ ...prev, Source: undefined }));
                 }}
@@ -744,11 +742,11 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                 " "
               )}
             >
-              {model ? "Nguồn thông tin" : "Nguồn"}
+              Nguồn thông tin
             </span>
             <div className={styles["field-footer"]}>
               {errors.Source && <span className={styles["field-error"]}>{errors.Source}</span>}
-              {model && <span className={styles["source-hint"]}>các thông tin chia sẻ từ nơi khác bắt buộc ghi đường link trích dẫn</span>}
+              <span className={styles["source-hint"]}>các thông tin chia sẻ từ nơi khác bắt buộc ghi đường link trích dẫn</span>
             </div>
           </div>
         </div>

@@ -1,10 +1,11 @@
 "use client";
-import { Avatar, Badge, Col, QRCode, Radio, Row, Tabs, type TabsProps } from "antd";
+import { Avatar, Col, QRCode, Radio, Row, Tabs, type TabsProps } from "antd";
 import dayjs from "dayjs";
-import { ArrowLeft, Edit } from "lucide-react";
+import { ArrowLeft, BadgeCheck, SquarePen } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";
+import QrSheet from "@/components/features/user-admin/qr-sheet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -233,6 +234,14 @@ const UserAdminDetailPage = ({ id }: Props) => {
     fetchData();
   }, [id, router]);
 
+  const openEdit = () =>
+    session?.user.Id === data?.Id && session?.user.RoleId === 3
+      ? setOpenModalEdit(true)
+      : router.push(`${AppRoutes.userAdmin.url}/edit/${id}`);
+
+  // Trang chỉ dựng ở trình duyệt (ClientRootLayout ssr: false) nên luôn có window khi đã có data.
+  const profileUrl = data ? `${window.location.origin}${AppRoutes.userAdmin.url}/${data.Id}` : "";
+
   return (
     data && (
       <main className="employee-detail-page">
@@ -251,30 +260,41 @@ const UserAdminDetailPage = ({ id }: Props) => {
         </header>
 
         <section className="employee-profile-banner" aria-label="Thông tin nhân viên">
-          <QRCode
-            className="employee-profile-qr"
-            size={76}
-            bordered={false}
-            value={`${AppRoutes.userAdmin.url}/${data.Id}`}
+          <QrSheet
+            title="QR cá nhân"
+            description="Chia sẻ QR cá nhân để mọi người có thể kết nối với bạn"
+            value={profileUrl}
+            trigger={
+              <button type="button" className="employee-profile-qr" aria-label="Mở QR cá nhân">
+                <QRCode size={76} bordered={false} value={profileUrl} />
+              </button>
+            }
           />
           <div className="employee-profile-main">
-            <Avatar
-              className="employee-profile-avatar"
-              size={144}
-              src={data.Avatar?.toString()}
-              alt={data.Name}
-            >
-              {data.Name?.slice(0, 1)}
-            </Avatar>
+            <div className="employee-profile-avatar-wrap">
+              <Avatar
+                className="employee-profile-avatar"
+                size={144}
+                src={data.Avatar?.toString()}
+                alt={data.Name}
+              >
+                {data.Name?.slice(0, 1)}
+              </Avatar>
+              <button type="button" className="employee-profile-avatar-edit" aria-label="Sửa ảnh đại diện" onClick={openEdit}>
+                <SquarePen size={18} aria-hidden="true" />
+              </button>
+            </div>
             <div className="employee-profile-summary">
               <div className="employee-profile-name-row">
                 <h2>{data.Name}</h2>
-                <span className="employee-profile-code">{data.Code}</span>
+                <span className="employee-profile-code">
+                  <BadgeCheck size={18} aria-hidden="true" />
+                  {data.Code}
+                </span>
               </div>
-              <Badge
-                status={data.Status === 1 ? "success" : data.Status === 4 ? "error" : "processing"}
-                text={data.StatusName}
-              />
+              <span className={`employee-profile-status ${data.Status === 1 ? "is-active" : data.Status === 4 ? "is-error" : ""}`}>
+                {data.StatusName}
+              </span>
               <div className="employee-profile-meta">
                 <span>
                   Mã nhân viên: <strong>{data.Code}</strong>
@@ -290,13 +310,8 @@ const UserAdminDetailPage = ({ id }: Props) => {
             <Button
               variant="outline"
               className="employee-profile-edit"
-              onClick={() => {
-                session?.user.Id === data.Id && session?.user.RoleId === 3
-                  ? setOpenModalEdit(true)
-                  : router.push(`${AppRoutes.userAdmin.url}/edit/${id}`);
-              }}
+              onClick={openEdit}
             >
-              <Edit className="h-4 w-4" />
               Chỉnh sửa
             </Button>
           </div>

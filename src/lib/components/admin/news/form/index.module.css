@@ -887,13 +887,12 @@
   .form-meta-column { flex: 1 1 180px; max-width: 100%; }
   .form-thumbnail-column { flex: 0 0 100px; }
 }
-.form-source-field { width: 336px; max-width: 100%; }
+.form-source-field { width: 100%; }
 
 .preview-button { height: 40px; cursor: pointer; }
 
 .form-article-fields { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .form-source-field .field-footer:empty { display: none; }
-.form-source-field-edit { width: 100%; }
 .radio-option { padding: 0; border: none; background: transparent; font-family: inherit; }
 
 @media (max-width: 576px) {

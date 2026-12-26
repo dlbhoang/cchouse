@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Empty, Input, Modal, Select, Space, Tag, Typography, message } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSWRConfig } from "swr";
 import type { IStreetProposal } from "@/lib/interfaces/ConfigAddress/IConfigAddress";
 import streetApi from "@/services/api/streetApi";
@@ -97,16 +97,23 @@ export default function StreetProposalQueue() {
     }
   };
 
+  // Figma không có nút này: chỉ hiện khi thật sự có đề xuất chờ duyệt.
+  useEffect(() => {
+    streetApi.getProposals().then((response) => setProposals(response.data ?? [])).catch(() => setLoadError(true));
+  }, []);
+
   return (
     <>
-      <Button
-        onClick={() => {
-          setOpen(true);
-          void loadProposals();
-        }}
-      >
-        Đề xuất đường
-      </Button>
+      {(proposals.length > 0 || loadError) && (
+        <Button
+          onClick={() => {
+            setOpen(true);
+            void loadProposals();
+          }}
+        >
+          Đề xuất đường{proposals.length > 0 && ` (${proposals.length})`}
+        </Button>
+      )}
       <Modal
         title="Đề xuất bổ sung tên đường"
         open={open}

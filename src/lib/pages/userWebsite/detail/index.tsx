@@ -71,7 +71,7 @@ const UserWebsiteDetailPage = ({ id }: Props) => {
 
       {data ? (
         <>
-          <Card className="user-website-profile-card" bordered={false}>
+          <Card className="user-website-profile-card" variant="borderless">
             <div className="user-website-profile-banner">
               {/* Figma không nói QR chứa gì: dùng liên kết tới chính hồ sơ này. */}
               <QRCode
@@ -120,13 +120,12 @@ const UserWebsiteDetailPage = ({ id }: Props) => {
 
           {activeTab === "info" && <UseWebsiteDetail data={data} />}
           {activeTab === "cart" && (
-            <Card bordered={false} className="user-website-empty-card">Chưa có dữ liệu giỏ hàng.</Card>
+            <Card variant="borderless" className="user-website-empty-card">Chưa có dữ liệu giỏ hàng.</Card>
           )}
           {activeTab === "feed" && (
-            <Card bordered={false} className="user-website-feed-card">
+            <Card variant="borderless" className="user-website-feed-card">
               <FeedFilter
                 model={requestOptions}
-                isWebsite
                 showTitle={false}
                 showStatusTabs={false}
                 statusCounts={status}
@@ -140,6 +139,7 @@ const UserWebsiteDetailPage = ({ id }: Props) => {
                 }}
               />
               <FeedStatusTabs
+                hidePricing
                 activeKey={String(requestOptions.Status ?? 1)}
                 counts={status}
                 onChange={(key) => {
