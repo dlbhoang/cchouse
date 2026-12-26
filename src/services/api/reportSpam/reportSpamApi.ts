@@ -6,34 +6,32 @@ import { axiosClient } from "../api_config";
 import { IStatusOpts } from "../base";
 import { IReportSpamResponse } from "./IReportSpam";
 
-const url = "ReportSpam";
+const url = "v1.0/FeedReport";
 const reportSpamApi = {
+  add(data: { FeedId: number; Types: number[]; Descriptions?: string }) {
+    return axiosClient.post(url, data);
+  },
   mutateKey: url,
   useGet(params: IStatusOpts) {
-    return useSWR(url, async (route) => {
-      return axiosClient.get<any, IListData<IReportSpamResponse>>(route, {
-        params,
-      });
-    });
+    return useSWR([url, params], () => reportSpamApi.get(params));
   },
-  get(params: IStatusOpts) {
-    return axiosClient.get<any, IListData<IReportSpamResponse>>(url, {
-      params,
-    });
+  async get(params: IStatusOpts) {
+    const [rows, count] = await Promise.all([
+      axiosClient.get<any, IListData<IReportSpamResponse>>(url, { params }),
+      axiosClient.get<any, ISingleData<number>>(`${url}/count`, { params }),
+    ]);
+    return { ...rows, totalRow: count.data };
   },
 
   countStatus(params?: IStatusOpts) {
     return axiosClient.get<any, IListData<ICountItem>>(`${url}/CountStatus`, {
-      params,
+      params: { ...params, Status: undefined },
     });
   },
   getById(id: number) {
     return axiosClient.get<any, ISingleData<IReportSpamResponse>>(
       `${url}/${id}`
     );
-  },
-  delete(id: number) {
-    return axiosClient.delete(`${url}/${id}`);
   },
 };
 export default reportSpamApi;

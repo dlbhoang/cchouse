@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 /** Shared values from the four Admin Figma sections. */
 export const adminDesignTheme = {
-  colorPrimary: "#0588f0",
+  colorPrimary: "#0688f0",
   colorPrimaryHover: "#0d74ce",
   colorPrimaryActive: "#0d74ce",
   colorText: "#0a0a0a",

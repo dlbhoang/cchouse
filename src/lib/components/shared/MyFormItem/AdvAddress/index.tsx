@@ -3,12 +3,10 @@ import {Button, Checkbox, Col, Form, FormInstance, Input, Row, Typography} from 
 import { useState } from "react";
 import { OptionType } from "@/lib/types/common";
 import { CombineAddress } from "../../../../core/utils/myFormat";
-import {
-  DistrictSelect,
-  ProvinceSelect,
-  StreetSelect,
-  WardSelect,
-} from "../../MySelect";
+import { DistrictSelect } from "@/lib/components/shared/MySelect/Address/DistrictSelect";
+import { ProvinceSelect } from "@/lib/components/shared/MySelect/Address/ProvinceSelect";
+import { StreetSelect } from "@/lib/components/shared/MySelect/Address/StreetSelect";
+import { WardSelect } from "@/lib/components/shared/MySelect/Address/WardSelect";
 
 const items = {
   ProvinceItem: ["Property", "ProvinceId"],
@@ -24,13 +22,14 @@ const items = {
 };
 type Props = {
   form: FormInstance;
+  useNewStreetIds?: boolean;
 };
 
 const labelCol = {
   xs: 24,
   md: 6,
 };
-export const AdvAddress = ({ form }: Props) => {
+export const AdvAddress = ({ form, useNewStreetIds = false }: Props) => {
   const showAddressNumberWatch = Form.useWatch(
     items.ShowAddressNumberItem,
     form
@@ -68,15 +67,25 @@ export const AdvAddress = ({ form }: Props) => {
         okText="Xác nhận"
         cancelButtonProps={{ style: { display: "none" } }}
         onOk={async () => {
-          if (
+          try {
             await form.validateFields([
               items.ProvinceItem,
               items.DistrictItem,
               items.WardItem,
               items.StreetItem,
-            ])
-          )
-            setOpen(false);
+            ]);
+          } catch (error) {
+            if (
+              typeof error === "object" &&
+              error !== null &&
+              "errorFields" in error &&
+              Array.isArray(error.errorFields)
+            ) {
+              return;
+            }
+            throw error;
+          }
+          setOpen(false);
         }}
       >
         <Row gutter={12}>
@@ -91,10 +100,17 @@ export const AdvAddress = ({ form }: Props) => {
               <ProvinceSelect
                 allowClear={false}
                 onChange={(val, opts) => {
+                  form.setFieldValue(
+                    ["Property", "ProvinceName"],
+                    (opts as OptionType)?.label
+                  );
                   form.resetFields([
                     items.DistrictItem,
                     items.WardItem,
                     items.StreetItem,
+                    items.DistrictNameItem,
+                    items.WardNameItem,
+                    items.StreetNameItem,
                   ]);
                 }}
               />
@@ -133,12 +149,14 @@ export const AdvAddress = ({ form }: Props) => {
             >
               <WardSelect
                 parentVal={districtWatch}
-                onChange={(val, opts) =>
+                onChange={(val, opts) => {
                   form.setFieldValue(
                     items.WardNameItem,
                     (opts as OptionType)?.label
-                  )
-                }
+                  );
+                  form.setFieldValue(items.StreetItem, undefined);
+                  form.setFieldValue(items.StreetNameItem, undefined);
+                }}
               />
             </Form.Item>
           </Col>
@@ -156,10 +174,11 @@ export const AdvAddress = ({ form }: Props) => {
               label="Đường"
               labelCol={labelCol}
               name={items.StreetItem}
-              // rules={[{ required: true }]}
+              rules={[{ required: true, message: "Vui lòng chọn đường." }]}
             >
               <StreetSelect
-                parentVal={districtWatch}
+                parentVal={useNewStreetIds ? provinceWatch : districtWatch}
+                isNew={useNewStreetIds}
                 onChange={(val, opts) =>
                   form.setFieldValue(
                     items.StreetNameItem,

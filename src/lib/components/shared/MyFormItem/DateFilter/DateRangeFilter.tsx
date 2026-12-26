@@ -2,10 +2,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dayjs, { Dayjs } from "dayjs";
+import { Check, Search, X } from "lucide-react";
+import { appZoom } from "@/lib/core/utils/app-zoom";
 
 export type DateRangeFilterProps = {
   fromDate?: string | null;
   toDate?: string | null;
+  className?: string;
   onChange?: (range: { fromDate?: string; toDate?: string }) => void;
   placeholder?: [string, string];
   placeholderText?: string;
@@ -20,7 +23,7 @@ const presets = [
   { label: "30 ngày trước", days: 30 },
 ];
 
-const POPUP_WIDTH = 360;
+const POPUP_WIDTH = 375;
 const GAP = 8;
 const VIEWPORT_MARGIN = 12;
 
@@ -29,6 +32,7 @@ type Placement = { top: number; left: number; maxHeight: number };
 export const DateRangeFilter = ({
   fromDate,
   toDate,
+  className,
   onChange,
   placeholder = ["Từ ngày", "Đến ngày"],
   placeholderText,
@@ -58,14 +62,17 @@ export const DateRangeFilter = ({
   }, [toDate]);
 
   const computePlacement = (): Placement | null => {
-    const anchorRect = anchorRef.current?.getBoundingClientRect();
-    if (!anchorRect) return null;
+    const rect = anchorRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    // Đổi về px của style (app có thể đang zoom).
+    const zoom = appZoom();
+    const anchorRect = { top: rect.top / zoom, bottom: rect.bottom / zoom, left: rect.left / zoom };
 
     // lần đầu (chưa đo được popup) dùng chiều cao ước lượng để không giật hình
-    const popupHeight = popupRef.current?.offsetHeight ?? 460;
+    const popupHeight = popupRef.current?.scrollHeight ?? 460;
 
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight / zoom;
+    const viewportWidth = window.innerWidth / zoom;
 
     const spaceBelow = viewportHeight - anchorRect.bottom - GAP;
     const spaceAbove = anchorRect.top - GAP;
@@ -145,6 +152,15 @@ export const DateRangeFilter = ({
     });
   };
 
+  const clearRange = (close = true) => {
+    setStart(null);
+    setEnd(null);
+    setHoverDate(null);
+    setViewMonth(dayjs());
+    emitChange(null, null);
+    if (close) setOpen(false);
+  };
+
   const applyPreset = (days: number) => {
     const nextStart = dayjs().subtract(days, "day");
     const nextEnd = dayjs();
@@ -168,7 +184,6 @@ export const DateRangeFilter = ({
     } else {
       setEnd(day);
       emitChange(start, day);
-      setOpen(false);
     }
   };
 
@@ -221,11 +236,13 @@ export const DateRangeFilter = ({
               left: placement.left,
               zIndex: 1060,
               width: POPUP_WIDTH,
-              maxWidth: `calc(100vw - ${VIEWPORT_MARGIN * 2}px)`,
+              maxWidth: `calc(var(--app-vw100) - ${VIEWPORT_MARGIN * 2}px)`,
               maxHeight: placement.maxHeight,
               overflowY: "auto",
               background: "#fff",
-              borderRadius: 16,
+              borderRadius: 10,
+              border: "1px solid #e5e5e5",
+              boxSizing: "border-box",
               boxShadow: "0 18px 40px rgba(15, 23, 42, 0.14)",
               // ẩn tạm khi chưa đo xong lần 2, tránh giật hình do đổi vị trí
               visibility: ready ? "visible" : "hidden",
@@ -234,9 +251,9 @@ export const DateRangeFilter = ({
             <div
               style={{
                 display: "flex",
-                flexWrap: "wrap",
-                gap: 8,
-                padding: "14px 14px 4px",
+                flexWrap: "nowrap",
+                gap: 4,
+                padding: "24px 16px 0",
               }}
             >
               {presets.map((preset) => (
@@ -245,14 +262,16 @@ export const DateRangeFilter = ({
                   type="button"
                   onClick={() => applyPreset(preset.days)}
                   style={{
+                    flex: "1 0 0",
+                    minWidth: 0,
                     border: "none",
-                    background: "#f1f4f8",
-                    padding: "9px 14px",
-                    borderRadius: 10,
-                    color: "#374151",
+                    background: "#f4f4f5",
+                    padding: "6px 8px",
+                    borderRadius: 6,
+                    color: "#0a0a0a",
                     fontSize: 14,
-                    fontWeight: 500,
-                    lineHeight: 1.2,
+                    fontWeight: 400,
+                    lineHeight: "20px",
                     cursor: "pointer",
                     whiteSpace: "nowrap",
                   }}
@@ -261,8 +280,8 @@ export const DateRangeFilter = ({
                     e.currentTarget.style.color = "#0588f0";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "#f1f4f8";
-                    e.currentTarget.style.color = "#374151";
+                    e.currentTarget.style.background = "#f4f4f5";
+                    e.currentTarget.style.color = "#0a0a0a";
                   }}
                 >
                   {preset.label}
@@ -274,7 +293,7 @@ export const DateRangeFilter = ({
               style={{
                 display: "flex",
                 alignItems: "center",
-                padding: "14px 14px 10px",
+                padding: "19px 16px 28px",
               }}
             >
               <div style={{ display: "flex", gap: 4 }}>
@@ -317,7 +336,7 @@ export const DateRangeFilter = ({
               </div>
             </div>
 
-            <div style={{ padding: "0 12px 16px" }}>
+            <div style={{ padding: "0 16px 24px" }}>
               <div
                 style={{
                   display: "grid",
@@ -338,7 +357,7 @@ export const DateRangeFilter = ({
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(7, 1fr)",
-                  rowGap: 6,
+                  rowGap: 8,
                 }}
               >
                 {daysInGrid.map((day) => {
@@ -361,12 +380,12 @@ export const DateRangeFilter = ({
                         onClick={() => handleDayClick(day)}
                         onMouseEnter={() => setHoverDate(day)}
                         style={{
-                          width: 36,
-                          height: 36,
-                          lineHeight: "36px",
+                          width: 32,
+                          height: 32,
+                          lineHeight: "24px",
                           borderRadius: "50%",
                           border: "none",
-                          fontSize: 17,
+                          fontSize: 16,
                           cursor: "pointer",
                           background: edge ? "#0f2b8f" : "transparent",
                           color: edge
@@ -385,13 +404,76 @@ export const DateRangeFilter = ({
                 })}
               </div>
             </div>
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                padding: 10,
+                borderTop: "1px solid #e5e5e5",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => clearRange(false)}
+                style={{
+                  display: "flex",
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  minWidth: 0,
+                  padding: "8px 16px",
+                  border: "1px solid #e5e5e5",
+                  borderRadius: 10,
+                  background: "#fff",
+                  color: "#0a0a0a",
+                  fontSize: 16,
+                  fontWeight: 500,
+                  lineHeight: "24px",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <Search size={16} />
+                Đặt lại
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                style={{
+                  display: "flex",
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  minWidth: 0,
+                  padding: "8px 16px",
+                  border: "1px solid #3c82f6",
+                  borderRadius: 10,
+                  background: "#3c82f6",
+                  color: "#fff",
+                  fontSize: 16,
+                  fontWeight: 500,
+                  lineHeight: "24px",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <Check size={16} />
+                Áp dụng
+              </button>
+            </div>
           </div>,
           document.body
         )
       : null;
 
   return (
-    <div ref={anchorRef} style={{ position: "relative", width: "100%" }}>
+    <div
+      ref={anchorRef}
+      className={className}
+      style={{ position: "relative", width: "100%" }}
+    >
       <div
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
@@ -402,7 +484,10 @@ export const DateRangeFilter = ({
           gap: 8,
           border: `1px solid ${open ? "#7cb342" : "#d9d9d9"}`,
           borderRadius: 10,
-          padding: "10px 12px",
+          // cao 40px như các ô lọc antd bên cạnh (controlHeight trong AntProvider)
+          height: 40,
+          boxSizing: "border-box",
+          padding: "0 12px",
           cursor: "pointer",
           background: "#fff",
         }}
@@ -411,11 +496,34 @@ export const DateRangeFilter = ({
           data-empty={displayText() ? "false" : "true"}
           style={{
             color: displayText() ? "#0f172a" : "#9ca3af",
-            fontSize: 15,
+            fontSize: 14,
           }}
         >
           {displayText() ?? placeholderText ?? `${placeholder[0]} → ${placeholder[1]}`}
         </span>
+        {(start || end) && (
+          <button
+            type="button"
+            aria-label="Xóa khoảng ngày"
+            title="Xóa khoảng ngày"
+            onClick={(event) => {
+              event.stopPropagation();
+              clearRange();
+            }}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              border: 0,
+              padding: 2,
+              background: "transparent",
+              color: "#9ca3af",
+              cursor: "pointer",
+            }}
+          >
+            <X size={16} />
+          </button>
+        )}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
           <rect
             x="3"
@@ -452,9 +560,9 @@ const HeaderButton = ({
     type="button"
     onClick={onClick}
     style={{
-      minWidth: 30,
-      height: 30,
-      lineHeight: "30px",
+      minWidth: 32,
+      height: 32,
+      lineHeight: "32px",
       padding: 0,
       borderRadius: 8,
       border: "none",

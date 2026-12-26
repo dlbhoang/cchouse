@@ -1,4 +1,5 @@
 "use client";
+import { Spin } from "antd";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -17,9 +18,11 @@ const AddFeedPage = ({ id, searchParams }: Props) => {
   const unitId = searchParams?.unitId || params?.get("unitId");
   const feedId = id || searchParams?.id || params?.get("id");
   const [data, setData] = useState<IFeedResponse>();
+  const [loading, setLoading] = useState(Boolean(feedId));
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(Boolean(feedId));
       if (
         feedId ||
         (propId && Number(propId) > 0) ||
@@ -32,12 +35,21 @@ const AddFeedPage = ({ id, searchParams }: Props) => {
 
         setData(result.data);
       }
+      setLoading(false);
     };
 
     fetchData();
   }, [feedId, propId, unitId]);
 
-  return <AddEditForm model={data} />;
+  if (loading) {
+    return (
+      <div className="flex min-h-[320px] items-center justify-center">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  return <AddEditForm model={data} feedId={feedId?.toString()} />;
 };
 
 export default AddFeedPage;

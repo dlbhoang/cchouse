@@ -279,7 +279,7 @@ const SearchCommand = ({ isIconOnly = false }: { isIconOnly?: boolean }) => {
                 transType={opts.TransType.toString()}
               />
             </div>
-            <div className="col-span-full md:col-span-2 space-y-3 overflow-y-auto max-h-[60vh] min-h-[300px]">
+            <div className="col-span-full md:col-span-2 space-y-3 overflow-y-auto max-h-[calc(60*var(--app-vh))] min-h-[300px]">
               <div className="flex md:gap-2">
                 <div className="flex flex-1">
                   <Input

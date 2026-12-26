@@ -5,6 +5,15 @@ export interface IDocumentRequest {
   DocumentTypeId: number;
   Name: string;
   Note: string;
+  Title?: string;
+  Summary?: string;
+  Content?: string;
+  Status?: number;
+  StatusName?: string;
+  ApprovedBy?: string;
+  ApprovedDate?: string;
+  PostedDate?: string;
+  PageCount?: number;
   PdfFile?: string | any[];
   DocFile?: string | any[];
 }

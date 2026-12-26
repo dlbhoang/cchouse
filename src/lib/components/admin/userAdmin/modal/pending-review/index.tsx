@@ -5,9 +5,10 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import PersonalForm from "@/lib/components/admin/userAdmin/form/personal";
 import UserAccessForm from "@/lib/components/admin/userAdmin/form/userAccess";
+import { accessPayload } from "@/lib/components/admin/userAdmin/form/userAccess/broker";
 import ImagesPreview from "@/lib/components/shared/ImagesPreview";
 import MyCard from "@/lib/components/shared/MyCard";
-import { UploadItem } from "@/lib/components/shared/MyFormItem";
+import { UploadItem } from "@/lib/components/shared/MyFormItem/UploadItem";
 import { appConst } from "@/lib/core/configs/appConst";
 import { ETableName } from "@/lib/core/enum";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
@@ -126,7 +127,7 @@ const PendingReviewModal = ({
         ),
         UserAccess: values.UserAccess
           ? {
-              ...values.UserAccess,
+              ...accessPayload(values.Position, activationForm.getFieldValue("UserAccess"), values.UserAccess),
               DateStart: FormatDateSubmit(
                 values.UserAccess.DateStart?.toString() ??
                   reviewData.UserAccess?.DateStart?.toString()
@@ -233,7 +234,7 @@ const PendingReviewModal = ({
         title="Kích hoạt tài khoản"
         width={1000}
         centered
-        destroyOnClose
+        destroyOnHidden
         confirmLoading={loading}
         onCancel={() => setActivationOpen(false)}
         onOk={() => activationForm.submit()}
@@ -277,7 +278,7 @@ const PendingReviewModal = ({
                     form={activationForm}
                     name="Images"
                     multiple
-                    model={{ TableName: ETableName.User }}
+                    model={{ TableName: ETableName.UserPaper }}
                     accept="image/*"
                   />
                 </MyCard>

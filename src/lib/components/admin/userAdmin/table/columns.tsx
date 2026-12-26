@@ -161,11 +161,9 @@ export const columns = ({
   },
   {
     title: 'Phòng ban',
-    dataIndex: 'Id',
+    dataIndex: 'Department',
     width: 110,
-    render(_value, record) {
-      const department = (record as IUserAdminResponse & { Department?: string })
-        .Department;
+    render(department, record) {
       return (
         <UserAdminCellLink record={record} onReview={onReview}>
           <Text type="secondary">{safeDisplayValue(department, 'Chưa cập nhật')}</Text>

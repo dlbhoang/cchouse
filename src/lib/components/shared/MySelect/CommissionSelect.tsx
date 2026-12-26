@@ -10,7 +10,7 @@ type Props = {
   onChange?: (val: number) => void;
 };
 
-const CommissionSelect = ({ value, onChange }: Props) => {
+const CommissionSelect = ({ value, onChange, placeholder = "Chọn" }: Props & { placeholder?: string }) => {
   const [items, setItems] = useState([0, 40, 45, 50, 55, 58, 60, 61, 64, 65]);
   const [name, setName] = useState<number>();
   const inputRef = useRef(null);
@@ -31,9 +31,9 @@ const CommissionSelect = ({ value, onChange }: Props) => {
 
   return (
     <LucideSelect
-      placeholder="Chọn"
+      placeholder={placeholder}
       // eslint-disable-next-line react/no-unstable-nested-components
-      dropdownRender={(menu) => (
+      popupRender={(menu) => (
         <>
           {menu}
           <Divider style={{ margin: '8px 0' }} />

@@ -6,7 +6,7 @@ import {
   Space,
 } from "antd";
 
-import { History, List, MapPin, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SpeechToText } from "@/lib/components/shared/SpeechToText";
 import "./adv-prop-search.css";
@@ -20,6 +20,7 @@ type Props = {
   handleRefresh: () => void;
   onFocus?: () => void;
   showVoice?: boolean;
+  dropdownAlignOffset?: [number, number];
 };
 
 type SuggestItem = {
@@ -28,15 +29,12 @@ type SuggestItem = {
   onClick?: () => void;
 };
 
-const SearchAreaIcon = () => (
-  <span className="adv-prop-search-area-icon" aria-hidden="true"><List size={16} /></span>
-);
-
 export const AdvPropSearch = ({
   form,
   placeholder,
   handleRefresh,
   showVoice = true,
+  dropdownAlignOffset,
 }: Props) => {
   const [openDropdown, setOpenDropdown] = useState(false);
   const [suggestItems, setSuggestItems] = useState<SuggestItem[]>([]);
@@ -115,6 +113,8 @@ export const AdvPropSearch = ({
   const dropdownContent = (
     <div
       className="adv-prop-search-dropdown-panel"
+      // giữ focus ở ô tìm kiếm khi bấm gợi ý, để onBlur không đóng panel trước khi onClick chạy
+      onMouseDown={(e) => e.preventDefault()}
     >
       <div className="adv-prop-search-dropdown-body">
         {/* Cột trái: Gợi ý tìm kiếm */}
@@ -123,7 +123,9 @@ export const AdvPropSearch = ({
             Gợi ý tìm kiếm
           </div>
           {suggestItems.length === 0 ? (
-            <div className="adv-prop-search-empty">
+            <div
+              className={`adv-prop-search-empty${!searchWatch && !isTyping ? " is-empty" : ""}`}
+            >
               {isTyping ? "Đang tìm..." : !searchWatch ? "Trống" : "Không tìm thấy dữ liệu"}
             </div>
           ) : (
@@ -133,7 +135,6 @@ export const AdvPropSearch = ({
                 onClick={item.onClick}
                 className="adv-prop-search-option"
               >
-                <MapPin size={16} aria-hidden="true" />
                 <span className="adv-prop-search-option-label">{item.label}</span>
               </div>
             ))
@@ -146,53 +147,49 @@ export const AdvPropSearch = ({
             Xem gần đây
           </div>
           {recentItems.length === 0 ? (
-            <div className="adv-prop-search-empty">
+            <div className="adv-prop-search-empty is-empty">
               Trống
             </div>
           ) : (
-            recentItems.slice(0, 4).map((item) => (
-              <div
-                key={item.key}
-                onClick={item.onClick}
-                className="adv-prop-search-option"
-              >
-                <History size={16} aria-hidden="true" />
-                <span className="adv-prop-search-option-label">{item.label}</span>
-              </div>
-            ))
+            <div className="adv-prop-search-recent-list">
+              {recentItems.map((item) => (
+                <div
+                  key={item.key}
+                  onClick={item.onClick}
+                  className="adv-prop-search-option"
+                >
+                  <span
+                    className="adv-prop-search-history-icon"
+                    aria-hidden="true"
+                  />
+                  <span className="adv-prop-search-option-label">{item.label}</span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
+        <div className="adv-prop-search-scroll-indicator" aria-hidden="true" />
       </div>
 
-      {/* Dòng chọn khu vực */}
-      <div
-        className="adv-prop-search-dropdown-bottom"
-      >
-        <button
-          type="button"
-          disabled
-          className="adv-prop-search-area-action"
-        >
-          <SearchAreaIcon />
-          <span>Chọn khu vực (thành phố, quận huyện, phường, xã...)</span>
-        </button>
-      </div>
     </div>
   );
 
   return (
     <Dropdown
       open={openDropdown}
-      onOpenChange={(nextOpen) => {
-        setOpenDropdown(nextOpen);
-      }}
-      trigger={["click"]}
+      // Tự điều khiển: trigger "click" của antd đảo trạng thái mỗi lần bấm nên bấm lại vào ô đang mở là bị đóng.
+      trigger={[]}
       overlayClassName="adv-prop-search-dropdown"
-      dropdownRender={() => dropdownContent}
+      popupRender={() => dropdownContent}
       overlayStyle={{
-        width: "min(760px, calc(100vw - 32px))",
+        width: "min(640px, calc(var(--app-vw100) - 24px))", // vừa nội dung 2 cột, không tràn màn hẹp
       }}
+      align={
+        dropdownAlignOffset ? { offset: dropdownAlignOffset } : undefined
+      }
     >
+      {/* Dropdown cần một phần tử DOM thật để neo; bọc thẳng Form.Item noStyle thì popup không được căn và nằm ngoài màn hình. */}
+      <div style={{ width: "100%" }}>
       <Form.Item name="search" noStyle>
         <Space.Compact style={{ width: "100%" }}>
           <Input
@@ -202,6 +199,8 @@ export const AdvPropSearch = ({
             value={searchWatch}
             onPressEnter={() => form.submit()}
             onFocus={() => setOpenDropdown(true)}
+            onClick={() => setOpenDropdown(true)}
+            onBlur={() => setOpenDropdown(false)}
             onChange={(e) => form.setFieldValue("search", e.target.value)}
             prefix={
               showVoice ? (
@@ -233,6 +232,7 @@ export const AdvPropSearch = ({
           `}</style>
         </Space.Compact>
       </Form.Item>
+      </div>
     </Dropdown>
   );
 };

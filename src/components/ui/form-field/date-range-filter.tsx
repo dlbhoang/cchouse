@@ -22,6 +22,7 @@ interface DateRangeFilterProps {
   className?: string;
   showLabel?: boolean;
   hidePresets?: boolean;
+  compact?: boolean;
 }
 
 export function DateRangeFilter({
@@ -33,6 +34,7 @@ export function DateRangeFilter({
   placeholder = ["Từ ngày", "Đến hết ngày"],
   className,
   showLabel = false,
+  compact = false,
 }: DateRangeFilterProps) {
   const form = useFormContext();
 
@@ -49,6 +51,21 @@ export function DateRangeFilter({
               <FormLabel isRequired={isRequired}>{label}</FormLabel>
             )}
             <FormControl>
+              {compact ? (
+                <LucideDatePicker.RangePicker
+                  value={[fromDate ? dayjs(fromDate) : null, toDate ? dayjs(toDate) : null]}
+                  onChange={(dates) => {
+                    form.setValue(fromDateName, dates?.[0]?.format("YYYY-MM-DD") || null);
+                    form.setValue(toDateName, dates?.[1]?.format("YYYY-MM-DD") || null);
+                    field.onChange(dates);
+                  }}
+                  format={appConst.DATE_FORMAT}
+                  placeholder={placeholder}
+                  inputReadOnly
+                  className="h-10 w-full rounded-lg"
+                  getPopupContainer={(trigger) => trigger.parentElement || document.body}
+                />
+              ) : (
               <div
                 style={{
                   display: "grid",
@@ -113,6 +130,7 @@ export function DateRangeFilter({
                   />
                 </div>
               </div>
+              )}
             </FormControl>
             <FormMessage />
           </FormItem>

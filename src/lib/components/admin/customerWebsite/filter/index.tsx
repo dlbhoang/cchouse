@@ -1,7 +1,7 @@
 import { Col, Form, Row } from "antd";
 
 import BlockStatusTabs from "../statusTabs";
-import { SearchInput } from "@/lib/components/shared/MyFormItem";
+import { SearchInput } from "@/lib/components/shared/MyFormItem/SearchInput";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import TitlePage from "@/lib/core/layout/components/TitlePage";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";

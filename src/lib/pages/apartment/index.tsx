@@ -27,11 +27,6 @@ const ApartmentPage = () => {
     }
   }, [data]);
 
-  useEffect(() => {
-    mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchOptions]);
-
   return (
     <Row gutter={[12, 12]}>
       <Col md={6}>

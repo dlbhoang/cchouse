@@ -29,7 +29,7 @@
   stroke-width: 2;
 }
 .dialog[class] [class~="ant-modal-body"] {
-  max-height: var(--history-body-max-height, min(773px, calc(100dvh - 180px)));
+  max-height: var(--history-body-max-height, min(773px, calc(var(--app-vh100) - 180px)));
   overflow: auto;
   padding: 24px;
 }
@@ -39,7 +39,11 @@
   border-top: 1px solid var(--admin-border, #e5e5e5);
 }
 .noteHistory {
-  --history-body-max-height: min(468px, calc(100dvh - 190px));
+  --history-body-max-height: min(468px, calc(var(--app-vh100) - 190px));
+}
+.noteHistoryToggle {
+  margin-top: 12px;
+  text-align: center;
 }
 .noteAction[class] {
   height: 40px;

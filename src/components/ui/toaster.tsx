@@ -25,7 +25,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           fontSize: '15px',
           padding: '18px 20px',
           gap: '14px',
-          minWidth: '380px',
+          minWidth: 'min(380px, calc(100vw - 32px))', // sonner's mobile toaster is 100vw wide with 16px offsets
           maxWidth: '460px',
         },
       }}

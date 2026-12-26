@@ -1,4 +1,5 @@
-import useSWR from "swr";
+import type { AxiosRequestConfig } from "axios";
+import useSWR, { preload } from "swr";
 import type { ICountItem } from "@/lib/interfaces/base/ICountStatus";
 import type {
   IListData,
@@ -21,6 +22,16 @@ import type {
 import { axiosClient } from "../api_config";
 
 const url = "Property";
+type PropertyRequestConfig = AxiosRequestConfig & {
+	suppressErrorNotification?: boolean;
+};
+
+const fetchPropertyList = async (
+	[route, options]: readonly [string, IPropAdminOpts],
+) =>
+	axiosClient.get<any, IListData<IPropResponse>>(route, {
+		params: { ...options, Status: options.Status?.toString() ?? 1 },
+	});
 
 const crud = {
 	countOldProp(transType: number) {
@@ -43,11 +54,10 @@ const crud = {
 		Array.isArray(key) &&
 			(key[0] === url || key[0] === `${url}/GetCoordinates` || key[0] === `${url}/MapResults`),
 	useGet(params: IPropAdminOpts) {
-		return useSWR([url, params] as const, async ([route, options]) => {
-			return axiosClient.get<any, IListData<IPropResponse>>(route, {
-				params: { ...options, Status: options.Status?.toString() ?? 1 },
-			});
-		});
+		return useSWR([url, params] as const, fetchPropertyList);
+	},
+	preloadGet(params: IPropAdminOpts) {
+		return preload([url, params] as const, fetchPropertyList);
 	},
 	useGetMapResults(params: IPropAdminOpts, enabled = true) {
 		return useSWR(enabled ? [`${url}/MapResults`, params] as const : null, async ([, options]) => {
@@ -75,28 +85,14 @@ const crud = {
 			params: { ...params, Status: params.Status?.toString() ?? 1 },
 		});
 	},
-	add(data: IPropRequest) {
-		return axiosClient.post<any, ISingleData<IPropResponse>>(url, data);
+	add(data: IPropRequest, config?: PropertyRequestConfig) {
+		return axiosClient.post<any, ISingleData<IPropResponse>>(url, data, config);
 	},
 	update(data: IPropRequest) {
 		return axiosClient.put(`${url}/${data.Id}`, data);
 	},
 	delete(id: number) {
 		return axiosClient.delete(`${url}/${id}`);
-	},
-	upload(data: FormData) {
-		return axiosClient.post(`${url}/upload`, data, {
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
-		});
-	},
-	video(data: FormData) {
-		return axiosClient.post(`${url}/video`, data, {
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
-		});
 	},
 };
 
@@ -151,6 +147,18 @@ const propertyApi = {
 	// changeNote(data: { Id: number; Note: string }) {
 	//   return axiosClient.put(`${url}/${data.Id}/ChangeNote`, data);
 	// },
+
+	// Số đầy đủ, backend ghi PhoneRevealLog; silent để không hiện toast "thành công".
+	revealPhone(id: number) {
+		return axiosClient.post<
+			any,
+			ISingleData<{ Phones: string[]; Used: number; Limit: number | null }>
+		>(
+			`${url}/${id}/reveal-phone`,
+			undefined,
+			{ silent: true },
+		);
+	},
 
 	checkPropAccess(id: number) {
 		return axiosClient.get<any, ISingleData<IPropAccess>>(

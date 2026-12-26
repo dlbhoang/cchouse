@@ -10,9 +10,9 @@ export const propTransferSchema = z.object({
     .min(10, "Tối thiểu 10 ký tự")
     .regex(APP_REGEX.PHONE_NUMBER, APP_MESSAGE.PHONE_NUMBER_INVALID),
   Price: z.coerce
-    .number({ message: APP_MESSAGE.REQUIRED })
+    .number<number>({ message: APP_MESSAGE.REQUIRED })
     .min(0, "Giá bán không thể là số âm."),
-  PaymentMethod: z.coerce.number({ message: APP_MESSAGE.REQUIRED }),
+  PaymentMethod: z.coerce.number<number>({ message: APP_MESSAGE.REQUIRED }),
   PropId: z.number({ message: APP_MESSAGE.REQUIRED }),
 
   Type: z.number({ message: APP_MESSAGE.REQUIRED }),
@@ -60,11 +60,11 @@ export const PropTransferStatusOptions = [
 ];
 
 export const propTransferOptsSchema = baseOptsSchema.extend({
-  Type: z.coerce.number().int().nonnegative().optional(),
-  Status: z.coerce.number().int().nonnegative().min(0).optional(),
-  PropId: z.coerce.number().int().positive().optional(),
-  NewUserId: z.coerce.number().int().nonnegative().min(0).optional(),
-  OldUserId: z.coerce.number().int().nonnegative().min(0).optional(),
+  Type: z.coerce.number<number>().int().nonnegative().optional(),
+  Status: z.coerce.number<number>().int().nonnegative().min(0).optional(),
+  PropId: z.coerce.number<number>().int().positive().optional(),
+  NewUserId: z.coerce.number<number>().int().nonnegative().min(0).optional(),
+  OldUserId: z.coerce.number<number>().int().nonnegative().min(0).optional(),
 });
 
 export type IPropTransferOpts = z.infer<typeof propTransferOptsSchema>;

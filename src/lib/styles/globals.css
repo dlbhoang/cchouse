@@ -1,6 +1,66 @@
 @import "tailwindcss";
 @source not "../../../docs";
+
+/* Self-hosted variable fonts (were render-blocking CSS from Google Fonts and jsdelivr). */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter-vietnamese.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/geist-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/geist-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* Global Styling here */
+
+/* Laptop/màn nhỏ (1024–1599px): thu nhỏ cả app 90% cho vừa nội dung, như zoom trình duyệt.
+   zoom làm 100vh/100vw nhỏ theo, nên mọi chiều cao/rộng theo màn hình dùng --app-vh/--app-vw (đã chia lại cho zoom). */
+:root {
+  --app-zoom: 1;
+  --app-vh: calc(1dvh / var(--app-zoom));
+  --app-vw: calc(1vw / var(--app-zoom));
+  --app-vh100: calc(100dvh / var(--app-zoom));
+  --app-vw100: calc(100vw / var(--app-zoom));
+}
+@media (min-width: 1024px) and (max-width: 1599.98px) {
+  :root {
+    --app-zoom: 0.9;
+  }
+}
+html {
+  zoom: var(--app-zoom);
+}
 /* Legacy Ant Design icon sizing rule removed after migration to Lucide. */
 
 /* Align pagination in the news table footer to the right */
@@ -586,7 +646,7 @@ button:not(:disabled),
   width: 100%;
   max-width: 100%;
   margin: 0 !important;
-  max-height: 55vh;
+  max-height: calc(55*var(--app-vh));
   overflow-y: auto;
 }
 
@@ -612,7 +672,7 @@ button:not(:disabled),
 @media (max-width: 600px) {
   .terms-modal .ant-modal {
     top: 12px;
-    max-width: calc(100vw - 14px);
+    max-width: calc(var(--app-vw100) - 14px);
     margin: 0 auto;
   }
 
@@ -627,7 +687,7 @@ button:not(:disabled),
   }
 
   .terms-modal .ant-modal-confirm-content {
-    max-height: calc(100vh - 140px);
+    max-height: calc(var(--app-vh100) - 140px);
   }
 
   .terms-modal-content .ant-typography {
@@ -801,7 +861,7 @@ button:not(:disabled),
   --card-foreground: oklch(0.141 0.005 285.823);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.739 0.1906 127.31);
+  --primary: #0688f0;
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
@@ -812,8 +872,8 @@ button:not(:disabled),
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.739 0.1906 127.31);
-  --chart-1: oklch(0.739 0.1906 127.31);
+  --ring: #0688f0;
+  --chart-1: #0688f0;
   --chart-2: oklch(0.5442 0.2104 259.62);
   --chart-3: oklch(0.6056 0.2189 292.7172);
   --chart-4: oklch(0.7686 0.1647 70.0804);
@@ -821,12 +881,12 @@ button:not(:disabled),
   --sidebar: oklch(1 0 0);
   /* oklch(0.985 0 0); */
   --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.739 0.1906 127.31);
+  --sidebar-primary: #0688f0;
   --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.739 0.1906 127.31);
+  --sidebar-ring: #0688f0;
 }
 
 /* The agency review requires these primary actions to use Main Design blue.
@@ -880,7 +940,7 @@ html body button.agency-manager-primary-action:active {
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: Inter, sans-serif;
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -928,7 +988,7 @@ html body button.agency-manager-primary-action:active {
   html,
   body {
     width: 100%;
-    max-width: 100vw;
+    max-width: var(--app-vw100);
     margin: 0;
     padding: 0;
     overflow-x: hidden;
@@ -943,13 +1003,13 @@ html body button.agency-manager-primary-action:active {
 }
 
 .custom-card.selected {
-  border-color: #89bf04; /* This is the default Ant Design primary color */
+  border-color: #0688f0;
   box-shadow: 0 0 10px rgba(116, 245, 41, 0.5);
   cursor: pointer;
 }
 
 .custom-card:hover {
-  border-color: #89bf04; /* This is the default Ant Design primary color */
+  border-color: #0688f0;
   box-shadow: 0 0 10px rgba(116, 245, 41, 0.5);
   cursor: pointer;
 }
@@ -1000,18 +1060,16 @@ html body button.agency-manager-primary-action:active {
 }
 
 .toolbar-wrapper {
-  position: fixed;
-  bottom: 80px;
-  left: 50%;
   padding: 0px 24px;
   color: #fff;
   font-size: 20px;
   background-color: rgba(0, 0, 0, 0.1);
   border-radius: 100px;
-  transform: translateX(-50%);
 }
 
 .toolbar-wrapper .lucide {
+  /* Tailwind đặt border-box: padding sẽ nuốt hết icon 20px. */
+  box-sizing: content-box;
   padding: 12px;
   cursor: pointer;
 }
@@ -1386,7 +1444,7 @@ html body button.agency-manager-primary-action:active {
     display: none;
   }
   .login-form {
-    height: 100vh;
+    height: var(--app-vh100);
   }
 }
 
@@ -1464,7 +1522,7 @@ html body button.agency-manager-primary-action:active {
 }
 
 .markercluster-map {
-  height: 90vh;
+  height: calc(90*var(--app-vh));
 }
 
 
@@ -1474,7 +1532,6 @@ html body button.agency-manager-primary-action:active {
   flex-direction: column;
   gap: 10px;
   width: 100%;
-  max-width: 1340px;
   min-width: 0;
 }
 
@@ -1497,8 +1554,8 @@ html body button.agency-manager-primary-action:active {
 .news-form-modal.ant-modal .ant-modal-content {
   display: flex;
   flex-direction: column;
-  height: min(750px, calc(100dvh - 160px));
-  max-height: calc(100dvh - 96px);
+  height: min(750px, calc(var(--app-vh100) - 160px));
+  max-height: calc(var(--app-vh100) - 96px);
   overflow: hidden;
 }
 
@@ -1509,13 +1566,13 @@ html body button.agency-manager-primary-action:active {
 
 @media (max-width: 767px) {
   .news-form-modal {
-    max-width: calc(100vw - 24px);
+    max-width: calc(var(--app-vw100) - 24px);
     margin: 12px auto;
   }
 
   .news-form-modal.ant-modal .ant-modal-content {
-    height: calc(100dvh - 24px);
-    max-height: calc(100dvh - 24px);
+    height: calc(var(--app-vh100) - 24px);
+    max-height: calc(var(--app-vh100) - 24px);
   }
 }
 
@@ -2207,7 +2264,7 @@ button.news-create-btn.ant-btn:active {
 
 .ant-picker-dropdown .ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
 .ant-picker-dropdown .ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
-  background: #1677ff !important;
+  background: #0688f0 !important;
   color: #ffffff !important;
 }
 
@@ -2232,11 +2289,11 @@ button.news-create-btn.ant-btn:active {
 .ant-picker-dropdown .ant-picker-cell-range-hover-start::after,
 .ant-picker-dropdown .ant-picker-cell-range-hover-end::after,
 .ant-picker-dropdown .ant-picker-cell-range-hover::after {
-  border-color: #1677ff !important;
+  border-color: #0688f0 !important;
 }
 
 .ant-picker-dropdown .ant-picker-cell-today .ant-picker-cell-inner::before {
-  border: 1px solid #1677ff !important;
+  border: 1px solid #0688f0 !important;
   border-radius: 999px !important;
 }
 
@@ -2258,7 +2315,7 @@ button.news-create-btn.ant-btn:active {
 }
 
 .ant-picker-dropdown .ant-picker-presets ul li:hover {
-  background: #1677ff !important;
+  background: #0688f0 !important;
   color: #ffffff !important;
 }
 
@@ -2268,8 +2325,8 @@ button.news-create-btn.ant-btn:active {
 
 .ant-picker-dropdown .ant-picker-ranges .ant-picker-ok button {
   border-radius: 999px !important;
-  background: #1677ff !important;
-  border-color: #1677ff !important;
+  background: #0688f0 !important;
+  border-color: #0688f0 !important;
   height: 32px;
   padding-inline: 16px;
 }
@@ -2281,7 +2338,7 @@ button.news-create-btn.ant-btn:active {
     left: 50% !important;
     top: 50% !important;
     transform: translate(-50%, -50%) !important;
-    width: 94vw;
+    width: calc(94*var(--app-vw));
     max-width: 360px;
   }
 
@@ -2291,7 +2348,7 @@ button.news-create-btn.ant-btn:active {
 
   .ant-picker-dropdown .ant-picker-panels {
     flex-direction: column;
-    max-height: 70vh;
+    max-height: calc(70*var(--app-vh));
     overflow-y: auto;
     padding: 8px 4px;
   }
@@ -2300,7 +2357,8 @@ button.news-create-btn.ant-btn:active {
     width: 100% !important;
   }
 
-  .ant-picker-dropdown .ant-picker-panel:last-child {
+  /* Chỉ ẩn tháng thứ hai của RangePicker; ô chọn ngày/giờ đơn chỉ có một bảng, phải giữ lại. */
+  .ant-picker-dropdown .ant-picker-panel:last-child:not(:only-child) {
     display: none;
   }
 
@@ -2346,7 +2404,7 @@ button.news-create-btn.ant-btn:active {
   }
 
   .ant-picker-dropdown {
-    width: 92vw;
+    width: calc(92*var(--app-vw));
     max-width: 320px;
   }
 
@@ -2385,13 +2443,13 @@ button.news-create-btn.ant-btn:active {
 }
 
 .news-filter-form .ant-picker-range .ant-picker-active-bar {
-  background: #1677ff !important;
+  background: #0688f0 !important;
   height: 2px !important;
 }
 
 /* input đang active (đang chờ chọn ngày) viền xanh đậm hơn để phân biệt rõ start/end */
 .news-filter-form .ant-picker-range.ant-picker-focused {
-  border-color: #1677ff !important;
+  border-color: #0688f0 !important;
   box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.12) !important;
 }
 
@@ -2519,7 +2577,7 @@ button.news-create-btn.ant-btn:active {
 
 /* Verified Figma news dialogs: 2747:162624 and 2790:143532. */
 .news-form-modal.ant-modal .ant-modal-content { padding: 0; border-radius: 10px; }
-.news-form-modal { max-width: calc(100vw - 96px); }
+.news-form-modal { max-width: calc(var(--app-vw100) - 96px); }
 .news-confirm-modal.ant-modal .ant-modal-content {
   padding: 0;
   overflow: hidden;
@@ -2565,7 +2623,7 @@ button.news-create-btn.ant-btn:active {
 }
 .news-date-picker-popup .ant-picker-cell-today .ant-picker-cell-inner::before { border-color: #0588f0 !important; }
 @media (max-width: 767px) {
-  .news-form-modal { max-width: calc(100vw - 24px); }
+  .news-form-modal { max-width: calc(var(--app-vw100) - 24px); }
   .news-listing { gap: 10px; }
   .news-listing > .news-filter-form { margin-bottom: 0; }
   .news-filter-outer, .news-type-tabs-bar, .news-table { padding: 12px; }
@@ -2588,7 +2646,7 @@ button.news-create-btn.ant-btn:active {
 .news-type-modal .news-type-modal-body .ant-table { border: 1px solid #e5e5e5; box-shadow: none; }
 .news-type-modal-body .ant-space-item { display: flex; align-items: center; line-height: 0; }
 .news-type-modal-body .ant-space { display: flex; }
-.news-type-modal-body { max-height: calc(100dvh - 240px); overflow-y: auto; }
+.news-type-modal-body { max-height: calc(var(--app-vh100) - 240px); overflow-y: auto; }
 .news-type-modal.ant-modal .ant-modal-body { padding: 0; }
 .news-type-modal .news-type-action-btn.confirm { background: #0588f0; color: #ffffff; }
 .news-type-modal .news-type-action-btn.confirm:hover:not(:disabled) { background: #0d74ce; color: #ffffff; }
@@ -2619,9 +2677,9 @@ button.news-create-btn.ant-btn:active {
 }
 .news-form-modal .tox:not(.tox-tinymce-inline) .tox-editor-header { padding: 4px 0; box-shadow: none; border-bottom: 1px solid #e5e5e5; }
 
-.news-preview-modal { max-width: calc(100vw - 96px); }
+.news-preview-modal { max-width: calc(var(--app-vw100) - 96px); }
 .news-preview-modal.ant-modal .ant-modal-content {
-  height: min(752px, calc(100dvh - 160px)); padding: 0;
+  height: min(752px, calc(var(--app-vh100) - 160px)); padding: 0;
   display: flex; flex-direction: column; overflow: hidden; border-radius: 10px;
 }
 .news-preview-modal.ant-modal .ant-modal-header { padding: 16px 24px; margin: 0; border-bottom: 1px solid #e5e5e5; }
@@ -2632,8 +2690,8 @@ button.news-create-btn.ant-btn:active {
 .news-preview-content p { margin: 0 0 12px; }
 .news-preview-content img { display: block; max-width: 100%; height: auto; border-radius: 8px; margin-block: 24px; }
 @media (max-width: 767px) {
-  .news-preview-modal { max-width: calc(100vw - 24px); }
-  .news-preview-modal.ant-modal .ant-modal-content { height: calc(100dvh - 24px); }
+  .news-preview-modal { max-width: calc(var(--app-vw100) - 24px); }
+  .news-preview-modal.ant-modal .ant-modal-content { height: calc(var(--app-vh100) - 24px); }
   .news-preview-modal.ant-modal .ant-modal-body { padding: 16px; }
 }
 
@@ -2678,22 +2736,22 @@ button.news-create-btn.ant-btn:active {
   color: #737373;
   white-space: nowrap;
 }
-:is(.news-table, .news-pagination) .table-custom-pagination {
+.table-custom-pagination {
   display: flex;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
 }
-:is(.news-table, .news-pagination) .table-custom-pagination .ant-select {
+.table-custom-pagination .ant-select {
   min-width: 72px;
 }
-:is(.news-table, .news-pagination) .table-custom-pagination .ant-select-selector {
+.table-custom-pagination .ant-select-selector {
   height: 32px !important;
   border: 1px solid #e5e5e5 !important;
   border-radius: 8px !important;
   box-shadow: none !important;
 }
-:is(.news-table, .news-pagination) .table-custom-pagination > button {
+.table-custom-pagination button {
   display: inline-flex;
   width: 28px;
   height: 28px;
@@ -2706,10 +2764,10 @@ button.news-create-btn.ant-btn:active {
   color: #0a0a0a;
   cursor: pointer;
 }
-:is(.news-table, .news-pagination) .table-custom-pagination > button:hover:not(:disabled) {
+.table-custom-pagination button:hover:not(:disabled) {
   border-color: #aeb4bf;
 }
-:is(.news-table, .news-pagination) .table-custom-pagination > button:disabled {
+.table-custom-pagination button:disabled {
   color: #a1a1aa;
   cursor: default;
 }
@@ -2743,10 +2801,10 @@ button.news-create-btn.ant-btn:active {
 .group[data-collapsible="icon"] .news-sidebar [data-sidebar="menu-button"] > span,
 .group[data-collapsible="icon"] .news-sidebar [data-sidebar="menu-button"] > svg:not(:first-child) { display: none; }
 
-.news-form-modal.ant-modal, .news-preview-modal.ant-modal { max-width: calc(100vw - 96px) !important; }
+.news-form-modal.ant-modal, .news-preview-modal.ant-modal { max-width: calc(var(--app-vw100) - 96px) !important; }
 .news-form-modal .tox .tox-tbtn svg.lucide { fill: none !important; stroke: #0a0a0a; }
 @media (max-width: 767px) {
-  .news-form-modal.ant-modal, .news-preview-modal.ant-modal { max-width: calc(100vw - 24px) !important; }
+  .news-form-modal.ant-modal, .news-preview-modal.ant-modal { max-width: calc(var(--app-vw100) - 24px) !important; }
 }
 /* Tailwind's important collapsed-size utility lives in this layer. */
 @layer utilities {
@@ -2784,3 +2842,59 @@ button.news-create-btn.ant-btn:active {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
+
+/* Nút tự viết chưa có hiệu ứng rê chuột; ô chọn đổi viền như ô nhập của antd. */
+.property-custom-dropdown-trigger:hover,
+.ant-dropdown-trigger.news-source-dropdown:hover { border-color: #0688f0 !important; }
+.property-editor__section-toggle:hover { color: #0688f0; }
+.news-thumbnail-button:hover { opacity: 0.85; }
+.table-pagination-controls > button:not(:disabled):hover,
+.table-custom-pagination button:not(:disabled):hover { background: #f5f5f5; }
+
+/* Figma: nút ghi chú trong bảng khách hàng là vòng tròn xanh, biểu tượng trắng. */
+.customer-management-page .ant-table-cell button[aria-label="Lịch sử ghi chú"] {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: #fff;
+  background: #0688f0;
+}
+.customer-management-page .ant-table-cell button[aria-label="Lịch sử ghi chú"]:hover { color: #fff !important; background: #0d74ce !important; }
+
+/* Dải ảnh nhỏ trong trình xem ảnh */
+.preview-thumbnails {
+  display: flex;
+  gap: 8px;
+  max-width: calc(var(--app-vw100) - 32px);
+  margin-top: 12px;
+  overflow-x: auto;
+  pointer-events: auto;
+}
+
+.preview-thumbnails button {
+  flex: 0 0 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.preview-thumbnails button[aria-current="true"] {
+  border-color: #fff;
+  opacity: 1;
+}
+
+.preview-thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.toolbar-wrapper .preview-crop { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; background: none; border: 0; color: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.toolbar-wrapper .preview-crop .lucide { font-size: 16px; }
+
+/* Ô tích ở Phòng ban / Chức vụ đủ đậm để nhìn thấy, kể cả khi chỉ xem. */
+.role-page .ant-checkbox:not(.ant-checkbox-checked) .ant-checkbox-inner { border: 1.5px solid #737373; }
+.role-page .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner { background: #5ab0f5; border-color: #5ab0f5; }
+.role-page .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner::after { border-color: #fff; }

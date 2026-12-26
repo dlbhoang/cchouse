@@ -38,7 +38,7 @@ const NotiDetailPage = ({ id }: Props) => {
   return (
     <Row justify="center">
       <Col span={smallScreen ? 24 : 12}>
-        <Card style={smallScreen ? { height: "80vh" } : undefined}>
+        <Card style={smallScreen ? { height: "calc(80*var(--app-vh))" } : undefined}>
           <Row gutter={[12, 7]}>
             <Col span={24}>
               <Meta

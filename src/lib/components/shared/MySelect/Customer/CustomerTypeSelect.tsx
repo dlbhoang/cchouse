@@ -7,21 +7,15 @@ export const CustomerTypeSelect = ({
   value,
   onChange,
   placeholder = "Nhận diện khách hàng",
-  popupClassName,
-  placement,
-  builtinPlacements,
-  listHeight,
   options,
+  ...props
 }: SelectType) => {
   const { enumList } = useAdminContext();
   return (
     <SelectBase
+      {...props}
       mode={mode}
       placeholder={placeholder}
-      popupClassName={popupClassName}
-      placement={placement}
-      builtinPlacements={builtinPlacements}
-      listHeight={listHeight}
       allowClear
       options={options ?? enumList.CustomerType.map((e) => ({
         label: e.Name,

@@ -50,7 +50,7 @@ export const DistrictTable = ({ data, defaultSelectRow, onSelect }: Props) => {
       selectedRows: IDistrictResponse[]
     ) => {
       console.log(
-        `selectedRowKeys: ${selectedRowKeys}`,
+        `selectedRowKeys: ${String(selectedRowKeys)}`,
         "selectedRows: ",
         selectedRows
       );

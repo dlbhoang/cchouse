@@ -2,7 +2,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import FeedModalPreview from "@/lib/components/admin/feed/modal/preview";
 import TableBase from "@/lib/components/shared/TableBase";
-import { baseFilter } from "@/lib/core/configs/appConst";
 import { objToQueryString } from "@/lib/core/utils/app-func";
 import type { IBaseOpts } from "@/services/api/base";
 import feedApi from "@/services/api/feed/feedApi";
@@ -59,7 +58,7 @@ const ReportSpamTable = ({ data, totalRow, opts }: Props) => {
         data={data}
         total={totalRow}
         loading={false}
-        searchOptions={baseFilter}
+        searchOptions={opts}
         onPageIndexChange={handlePageIndexChange}
       />
     </>

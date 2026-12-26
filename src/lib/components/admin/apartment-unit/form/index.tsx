@@ -15,9 +15,9 @@ import { useEffect, useState } from "react";
 import BottomFixed from "@/lib/components/shared/BottomFixed";
 import VideoUpload from "@/lib/components/shared/components/video-upload";
 import MyCard from "@/lib/components/shared/MyCard";
-import { UploadItem } from "@/lib/components/shared/MyFormItem";
+import { UploadItem } from "@/lib/components/shared/MyFormItem/UploadItem";
 import { DeletedImgModal } from "@/lib/components/shared/MyModal";
-import { ApartmentSelect } from "@/lib/components/shared/MySelect";
+import { ApartmentSelect } from "@/lib/components/shared/MySelect/ApartmentSelect";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { ETableName, ETransType } from "@/lib/core/enum";
 import TitlePage from "@/lib/core/layout/components/TitlePage";
@@ -257,7 +257,7 @@ const ApartmentUnitForm = ({ model }: Props) => {
                   form={form}
                   name={"Images"}
                   listType="picture"
-                  model={{ TableName: ETableName.ApartmentUnit }}
+                  model={{ TableName: ETableName.ApartmentUnit, Watermark: true }}
                   accept="image/*"
                 />
               </MyCard>

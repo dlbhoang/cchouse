@@ -129,7 +129,7 @@ export default function MergeWardTab() {
     <div className="address-conversion-table">
       <Table rowKey="Id" columns={columns} dataSource={filteredRows} loading={loading} pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (total) => `${total} địa chỉ` }} />
     </div>
-    <LucideModal title={editing ? "Sửa ánh xạ địa chỉ" : "Thêm chuyển đổi địa chỉ"} open={open} onCancel={() => setOpen(false)} onOk={() => form.submit()} okText={editing ? "Lưu thay đổi" : "Thêm chuyển đổi địa chỉ"} okButtonProps={{ className: "address-conversion-submit" }} confirmLoading={saving} destroyOnClose>
+    <LucideModal title={editing ? "Sửa ánh xạ địa chỉ" : "Thêm chuyển đổi địa chỉ"} open={open} onCancel={() => setOpen(false)} onOk={() => form.submit()} okText={editing ? "Lưu thay đổi" : "Thêm chuyển đổi địa chỉ"} okButtonProps={{ className: "address-conversion-submit" }} confirmLoading={saving} destroyOnHidden>
       <Form form={form} layout="vertical" onFinish={save}>
         {!editing && <>
           {!customOld ? <Form.Item name="OldWardId" label="Phường/xã cũ" rules={[{ required: !customOld, message: "Vui lòng chọn phường/xã cũ" }]}>

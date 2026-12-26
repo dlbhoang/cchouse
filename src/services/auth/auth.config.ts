@@ -8,9 +8,13 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
 
-      // return dayjs(token?.expiredDate as any).isAfter(dayjs());
-
-      return !!auth?.user;
+      const user = auth?.user as { expiredDate?: string } | undefined;
+      if (!user) return false;
+      if (user.expiredDate) {
+        const expires = new Date(user.expiredDate).getTime();
+        if (!Number.isNaN(expires) && expires <= Date.now()) return false;
+      }
+      return true;
     },
     async jwt({ token, user }) {
       const userData = (user ?? {}) as Record<string, any>;
@@ -67,7 +71,7 @@ export const authConfig = {
         Avatar: token.Avatar,
         DateOfBirth: token.DateOfBirth,
         MustChangePassword: Boolean(mustChangePassword),
-        token: token.token,
+        // No backend token here: the session is readable by browser scripts.
         expiredDate: token.expiredDate,
       };
       return session; // eslint-disable-line no-use-before-define

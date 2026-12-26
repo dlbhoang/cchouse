@@ -83,6 +83,7 @@ export interface IPropResponse extends IPropRequest {
 
   // display
   IsMonopoly: boolean; // độc quyền
+  NeedsNewPhone?: boolean; // về "Đang bán" phải nhập SĐT mới; chỉ API chi tiết trả
   DisplayStructures: string[];
   DisplayUtilities: string[];
   DisplayEquipments: string[];
@@ -96,11 +97,13 @@ export interface IPropQU {
   Id: number;
   Note?: string;
   Status?: number;
+  /** Bắt buộc khi chuyển "Đã giao dịch" về "Đang bán". */
+  CustomerPhone?: string[];
 }
 
 export interface IPropCheckAddress {
   Id: number;
-  CreatedBy: string;
+  UserAdminName: string;
   AddressNumber: string;
   SubAddressName: string;
   StreetName: string;

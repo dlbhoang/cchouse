@@ -3,7 +3,7 @@ import {useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { mutate } from "swr";
 import { Input} from "antd";
-import { ChevronDown, ImageIcon, Pencil, Plus, X } from "lucide-react";
+import { ChevronDown, ImageIcon, Pencil, Plus, X, Trash2 } from "lucide-react";
 import { NotiBase } from "@/lib/components/shared/NotiBase";
 import TinyEditor from "@/lib/components/shared/tiny-editor";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
@@ -168,12 +168,13 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
   // ----------------------------------------------------------------
   const { data: newsTypeData } = newsTypeApi.useGet({ pageIndex: 1, pageSize: 100 });
   const newsTypeOptions = useMemo(
-    () => newsTypeData?.data?.map((e) => ({ value: e.Id ?? 0, label: e.Name ?? "" })) ?? [],
+    () => newsTypeData?.data?.map((e) => ({ value: e.Id ?? 0, label: e.Name ?? "", count: e.NewsCount ?? 0 })) ?? [],
     [newsTypeData]
   );
 
   const [typeOpen, setTypeOpen] = useState(false);
   const [newTypeName, setNewTypeName] = useState("");
+  const [editingTypeId, setEditingTypeId] = useState(0);
   const typeWrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -224,9 +225,25 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
       NotiBase("error", "Vui lòng nhập tên loại");
       return;
     }
-    await newsTypeApi.add({ Name: newTypeName.trim(), NewsCount: 0 });
+    if (editingTypeId) await newsTypeApi.update({ Id: editingTypeId, Name: newTypeName.trim(), NewsCount: 0 });
+    else await newsTypeApi.add({ Name: newTypeName.trim(), NewsCount: 0 });
     mutate(newsTypeApi.mutateKey);
     setNewTypeName("");
+    setEditingTypeId(0);
+  };
+
+  const handleDeleteType = (id: number, name: string) => {
+    LucideModal.confirm({
+      title: `Xoá loại tin "${name}"?`,
+      okText: "Xoá",
+      cancelText: "Đóng",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        await newsTypeApi.delete(id);
+        mutate(newsTypeApi.mutateKey);
+        if (values.NewsTypeId === id) handleFieldChange("NewsTypeId", undefined as any);
+      },
+    });
   };
 
   const handleFilePick = () => fileInputRef.current?.click();
@@ -464,7 +481,25 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                           ].join(" ")}
                           onClick={() => handleSelectType(opt.value as number)}
                         >
-                          {opt.label}
+                          <span className={styles["select-option-label"]}>{opt.label}</span>
+                          <button
+                            type="button"
+                            aria-label={`Sửa loại tin ${opt.label}`}
+                            className={styles["select-option-action"]}
+                            onClick={(e) => { e.stopPropagation(); setEditingTypeId(opt.value); setNewTypeName(opt.label); }}
+                          >
+                            <Pencil size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Xoá loại tin ${opt.label}`}
+                            title={opt.count ? "Loại tin đang có bài viết nên không xoá được" : undefined}
+                            disabled={opt.count > 0}
+                            className={styles["select-option-action"]}
+                            onClick={(e) => { e.stopPropagation(); handleDeleteType(opt.value, opt.label); }}
+                          >
+                            <Trash2 size={14} />
+                          </button>
                         </div>
                       ))}
                       {!newsTypeOptions.length && (
@@ -480,7 +515,7 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                         onChange={(e) => setNewTypeName(e.target.value)}
                       />
                       <button type="button" className={styles["select-add-btn"]} onClick={handleAddNewType}>
-                        <Plus size={16} /> Thêm
+                        {editingTypeId ? "Lưu" : <><Plus size={16} /> Thêm</>}
                       </button>
                     </div>
                   </div>
@@ -492,23 +527,21 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                 {errors.NewsTypeId && <div className={styles["field-error"]}>{errors.NewsTypeId}</div>}
               </div>
 
-              {model && (
-                <div className={styles["field-wrapper"]}>
-                  <span className={styles["field-label-plain"]}>Nguồn <span className={styles["required"]}>*</span></span>
-                  <div className={styles["radio-group"]} role="radiogroup" aria-label="Nguồn bài viết">
-                    {[{ value: "write", label: "Viết bài" }, { value: "share", label: "Chia sẻ" }].map((option) => (
-                      <button type="button" role="radio" aria-checked={values.SourceType === option.value}
-                        key={option.value} className={styles["radio-option"]}
-                        onClick={() => handleFieldChange("SourceType", option.value as "write" | "share")}>
-                        <span className={[styles["radio-circle"], values.SourceType === option.value ? styles["radio-circle-active"] : ""].join(" ")}>
-                          <span className={styles["radio-circle-inner"]} />
-                        </span>
-                        <span className={styles["radio-label"]}>{option.label}</span>
-                      </button>
-                    ))}
-                  </div>
+              <div className={styles["field-wrapper"]}>
+                <span className={styles["field-label-plain"]}>Nguồn <span className={styles["required"]}>*</span></span>
+                <div className={styles["radio-group"]} role="radiogroup" aria-label="Nguồn bài viết">
+                  {[{ value: "write", label: "Viết bài" }, { value: "share", label: "Chia sẻ" }].map((option) => (
+                    <button type="button" role="radio" aria-checked={values.SourceType === option.value}
+                      key={option.value} className={styles["radio-option"]}
+                      onClick={() => handleFieldChange("SourceType", option.value as "write" | "share")}>
+                      <span className={[styles["radio-circle"], values.SourceType === option.value ? styles["radio-circle-active"] : ""].join(" ")}>
+                        <span className={styles["radio-circle-inner"]} />
+                      </span>
+                      <span className={styles["radio-label"]}>{option.label}</span>
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Hình minh hoạ */}
@@ -576,7 +609,7 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                   <img
                     src={thumbnailPreview.url}
                     alt="Ảnh minh họa bài viết"
-                    style={{ display: "block", width: "100%", maxHeight: "70vh", objectFit: "contain" }}
+                    style={{ display: "block", width: "100%", maxHeight: "calc(70*var(--app-vh))", objectFit: "contain" }}
                   />
                 )}
               </LucideModal>
@@ -668,7 +701,7 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
               ].join(" ")}
             >
               {/* NOTE: TinyEditor cần nhận prop value/onChange — chỉnh lại tên prop nếu component thật dùng tên khác (vd initialValue/onEditorChange) */}
-              <TinyEditor statusbar={false} icons={newsEditorIcons} height={168} toolbar="bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | link | bullist numlist blockquote | image media" value={values.Content} onChange={(html: string) => handleFieldChange("Content", html as any)} />
+              <TinyEditor statusbar={false} icons={newsEditorIcons} height={360} toolbar="bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | link | bullist numlist blockquote | image" value={values.Content} onChange={(html: string) => handleFieldChange("Content", html as any)} />
             </div>
             {errors.Content && <div className={styles["field-error"]}>{errors.Content}</div>}
           </div>
@@ -676,7 +709,7 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
           </div>
 
           {/* Nguồn thông tin */}
-          <div className={`${styles["field-wrapper"]} ${styles["form-source-field"]} ${model ? styles["form-source-field-edit"] : ""}`}>
+          <div className={`${styles["field-wrapper"]} ${styles["form-source-field"]}`}>
             <div
               className={[
                 styles["input-box"],
@@ -698,7 +731,7 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                   setValues((prev) => ({
                     ...prev,
                     Source: source,
-                    SourceType: source.trim() ? "share" : "write",
+                    SourceType: source.trim() ? "share" : prev.SourceType,
                   }));
                   setErrors((prev) => ({ ...prev, Source: undefined }));
                 }}
@@ -709,11 +742,11 @@ const NewsForm = ({ model, onClose, hideHeader = false, onReject, onApprove }: P
                 " "
               )}
             >
-              {model ? "Nguồn thông tin" : "Nguồn"}
+              Nguồn thông tin
             </span>
             <div className={styles["field-footer"]}>
               {errors.Source && <span className={styles["field-error"]}>{errors.Source}</span>}
-              {model && <span className={styles["source-hint"]}>các thông tin chia sẻ từ nơi khác bắt buộc ghi đường link trích dẫn</span>}
+              <span className={styles["source-hint"]}>các thông tin chia sẻ từ nơi khác bắt buộc ghi đường link trích dẫn</span>
             </div>
           </div>
         </div>

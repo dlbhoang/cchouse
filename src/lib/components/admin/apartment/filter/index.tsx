@@ -6,8 +6,8 @@ import {
 } from "antd";
 import { useEffect } from "react";
 
-import { SearchInput } from "@/lib/components/shared/MyFormItem";
-import { AddressSelectCustom } from "@/lib/components/shared/MySelect";
+import { SearchInput } from "@/lib/components/shared/MyFormItem/SearchInput";
+import { AddressSelectCustom } from "@/lib/components/shared/MySelect/Address/AddressSelectCustom";
 import { baseFilter } from "@/lib/core/configs/appConst";
 import { IParcelLandAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 

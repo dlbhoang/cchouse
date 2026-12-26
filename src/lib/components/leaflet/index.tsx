@@ -1,5 +1,5 @@
-import MarkerClusterGroup from "@changey/react-leaflet-markercluster";
-import "@changey/react-leaflet-markercluster/dist/styles.min.css";
+import MarkerClusterGroup from "react-leaflet-markercluster";
+import "react-leaflet-markercluster/styles";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";
@@ -90,6 +90,7 @@ function MyComponent({
   const map = useMap();
   const searchParams = useSearchParams();
   const markerClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const focusedMarker = useRef<L.Marker>(null);
   const properties = Array.isArray(data) ? data : [];
 
   useEffect(
@@ -147,7 +148,13 @@ function MyComponent({
       map.project([Lat, Lng], zoom).add(offset),
       zoom,
     );
+    // The selected marker is remounted outside the cluster, so open its card after the flight.
+    const openCard = () => focusedMarker.current?.openPopup();
+    map.once("moveend", openCard);
     map.flyTo(center, zoom, { duration: 0.45 });
+    return () => {
+      map.off("moveend", openCard);
+    };
   }, [focusedProperty, map, resultsOpen]);
 
   const markerProperties =
@@ -164,6 +171,7 @@ function MyComponent({
         icon={propertyPin(e.DisplayPrice, focusedProperty?.Id === e.Id)}
         zIndexOffset={focusedProperty?.Id === e.Id ? 1000 : 0}
         key={e.Id}
+        ref={focusedProperty?.Id === e.Id ? focusedMarker : undefined}
         position={[e.PropAddress.Lat ?? 0, e.PropAddress.Lng ?? 0]}
         eventHandlers={{
           click: () => {

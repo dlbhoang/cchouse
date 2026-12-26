@@ -1,0 +1,86 @@
+.mobile-cards { display: flex; flex-direction: column; gap: 12px; }
+.mobile-cards-empty { padding: 28px 0; text-align: center; color: #8b929b; }
+
+.mobile-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e6eaf0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.045);
+}
+.mobile-card.is-clickable { cursor: pointer; }
+.mobile-card.is-clickable:active { background: #fafbfc; }
+
+.mobile-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid #f0f2f5;
+  background: linear-gradient(180deg, #f8f9ff 0%, #fff 100%);
+}
+.mobile-card-head-label {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #eef0ff;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.mobile-card-head-value {
+  min-width: 0;
+  color: #101828;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+
+.mobile-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 12px 14px;
+  padding: 12px 14px;
+}
+.mobile-card-field { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.mobile-card-field.is-wide { grid-column: 1 / -1; }
+.mobile-card-label {
+  color: #98a2b3;
+  font-size: 11.5px;
+  line-height: 15px;
+}
+.mobile-card-value {
+  min-width: 0;
+  color: #1d2939;
+  font-size: 13.5px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+/* Nội dung render cho cột bảng hay căn giữa/phải: trong thẻ căn trái cho thẳng hàng. */
+.mobile-card-value > * { justify-content: flex-start; text-align: left; }
+.mobile-card-value .ant-typography { margin-bottom: 0; }
+.mobile-card-value .ant-tag { margin-inline-end: 4px; }
+
+.mobile-card-expand { margin: 0 14px 12px; padding: 8px 10px; border-radius: 10px; background: #f8f9fb; font-size: 13px; }
+.mobile-card-expand > summary { cursor: pointer; color: #4f46e5; font-weight: 500; }
+
+.mobile-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid #f0f2f5;
+  background: #fafbfc;
+}
+
+/* antd Space trong ô bảng: thu khoảng cách dọc, cho hàng ngang xuống dòng thay vì bóp chữ. */
+.mobile-card-value .ant-space-vertical { row-gap: 2px !important; }
+.mobile-card-value .ant-space-horizontal { flex-wrap: wrap; column-gap: 6px !important; row-gap: 2px !important; }
+.mobile-card-value .ant-space-item { min-width: 0; }
+.mobile-card-value .ant-typography { font-size: inherit; line-height: inherit; }

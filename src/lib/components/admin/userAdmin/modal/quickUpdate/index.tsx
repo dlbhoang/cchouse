@@ -2,14 +2,13 @@ import { InputNumber as LucideInputNumber } from "@/lib/components/antd-lucide";
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
 import {Button, Col, Form, Input, Radio, Row, Space, Typography} from "antd";
 import { useEffect, useState } from "react";
-import { UserAdminStatusSelect } from "@/lib/components/shared/MySelect";
+import { UserAdminStatusSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminStatusSelect";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
 import {
   IUserAdminQU,
   IUserAdminResponse,
 } from "@/services/api/userAdmin/IUserAdmin";
 import userAdminApi from "@/services/api/userAdmin/userAdminApi";
-import authApi from "@/services/auth/authApi";
 
 const { TextArea } = Input;
 type Props = {
@@ -54,7 +53,7 @@ const QuickUpdateModal = ({
 
   return (
     <LucideModal
-      title="Thông tin khác & Thao tác"
+      title="THÔNG TIN & THAO TÁC"
       maskClosable={false}
       open={isModalOpen}
       confirmLoading={confirmLoading}
@@ -69,14 +68,6 @@ const QuickUpdateModal = ({
       footer={
         model && (
           <Space>
-            <Button
-              danger
-              onClick={async () => {
-                if (model.Id) await authApi.resetPassword(model.Id);
-              }}
-            >
-              Cấp lại mật khẩu
-            </Button>
             <Button onClick={handleCancel}>Đóng</Button>
             <Button type="primary" onClick={() => form.submit()}>
               Lưu
@@ -98,21 +89,15 @@ const QuickUpdateModal = ({
         <Form.Item name="Id" hidden>
           <Input />
         </Form.Item>
+        {/* Không hiện theo Figma nhưng vẫn gửi lại, để lưu không xoá mất ghi chú cũ. */}
+        <Form.Item name="Note" hidden>
+          <Input />
+        </Form.Item>
         <Row gutter={12}>
           <Col span={24}>
             <Typography.Text italic strong>
               *{model?.Code} - {model?.Name}
             </Typography.Text>
-          </Col>
-          <Col span={24}>
-            <Form.Item name="Note" label="Ghi chú">
-              <TextArea />
-            </Form.Item>
-          </Col>
-          <Col xs={24} lg={8}>
-            <Form.Item name="Rank" label="Xếp hạng">
-              <LucideInputNumber style={{ width: "100%" }} />
-            </Form.Item>
           </Col>
           <Col xs={24} lg={8}>
             <Form.Item name="ShowWebsite" label="Hiển thị trang chủ">
@@ -125,6 +110,11 @@ const QuickUpdateModal = ({
           <Col xs={24} lg={8}>
             <Form.Item name="Status" label="Trạng thái">
               <UserAdminStatusSelect />
+            </Form.Item>
+          </Col>
+          <Col xs={24} lg={8}>
+            <Form.Item name="Rank" label="Xếp hạng">
+              <LucideInputNumber style={{ width: "100%" }} />
             </Form.Item>
           </Col>
           <Col span={24}>
@@ -150,7 +140,7 @@ const QuickUpdateModal = ({
                 }),
               ]}
             >
-              <TextArea />
+              <TextArea rows={4} placeholder="Nhập" />
             </Form.Item>
           </Col>
         </Row>

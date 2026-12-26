@@ -1,14 +1,16 @@
-"use client";
+'use client';
 
-import dayjs from "dayjs";
-import JSZip from "jszip";
+import { Popconfirm } from 'antd';
+import dayjs from 'dayjs';
+import DOMPurify from 'dompurify';
+import JSZip from 'jszip';
 import {
-  Calendar,
   Check,
   ChevronDown,
   CircleHelp,
   Clock3,
   Eye,
+  FileImage,
   FileText,
   FileType2,
   Loader2,
@@ -17,24 +19,25 @@ import {
   RotateCcw,
   Search,
   Trash2,
-  UserRound,
   X,
-} from "lucide-react";
-import { useSession } from "next-auth/react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { mutate } from "swr";
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { mutate } from 'swr';
+import { PropertyPagination } from '@/lib/components/admin/property/pagination';
+import { DatePicker } from '@/lib/components/antd-lucide';
+import { baseFilter } from '@/lib/core/configs/appConst';
+import { FormatDate } from '@/lib/core/utils/myFormat';
+import documentApi from '@/services/api/document/documentApi';
+import documentTypeApi from '@/services/api/document/documentTypeApi';
+import type {
+  IDocumentResponse,
+  IDocumentTypeResponse,
+} from '@/services/api/document/IDocument';
 
-import { baseFilter } from "@/lib/core/configs/appConst";
-import TitlePage from "@/lib/core/layout/components/TitlePage";
-import { FormatDate } from "@/lib/core/utils/myFormat";
-import documentApi from "@/services/api/document/documentApi";
-import documentTypeApi from "@/services/api/document/documentTypeApi";
-import type { IDocumentResponse, IDocumentTypeResponse } from "@/services/api/document/IDocument";
-
-import AddEditDocument from "./addEdit";
+import AddEditDocument from './addEdit';
 
 const canManage = (roleId?: number) => [1, 2].includes(roleId ?? 0);
-const PAGE_SIZE_OPTIONS = [10, 20, 50];
 
 type DocumentMetadata = IDocumentResponse & {
   Code?: string;
@@ -50,28 +53,39 @@ type DocumentMetadata = IDocumentResponse & {
 
 const getFileUrl = (value: unknown): string | undefined => {
   const item = Array.isArray(value) ? value[0] : value;
-  if (typeof item === "string") return item.split("|")[0]?.trim() || undefined;
-  if (item && typeof item === "object") {
+  if (typeof item === 'string') return item.split('|')[0]?.trim() || undefined;
+  if (item && typeof item === 'object') {
     const file = item as { url?: string; Path?: string };
     return file.url ?? file.Path;
   }
   return undefined;
 };
 
-const readPageCount = async (document: DocumentMetadata): Promise<number | undefined> => {
-  if (document.PageCount ?? document.Pages) return document.PageCount ?? document.Pages;
+// Ảnh tải lên ở form Văn bản được lưu vào ô DocFile.
+const isImageUrl = (url?: string) =>
+  !!url && /\.(png|jpe?g|gif|webp)(?:$|[?#])/i.test(url);
+
+const readPageCount = async (
+  document: DocumentMetadata
+): Promise<number | undefined> => {
+  if (document.PageCount ?? document.Pages)
+    return document.PageCount ?? document.Pages;
   const url = getFileUrl(document.PdfFile) ?? getFileUrl(document.DocFile);
-  if (!url) return undefined;
+  if (!url || isImageUrl(url)) return undefined;
 
   try {
-    const response = await fetch(url);
+    const response = await fetch(
+      `/api/image-proxy?url=${encodeURIComponent(url)}`
+    );
     if (!response.ok) return undefined;
     const bytes = await response.arrayBuffer();
     if (/\.pdf(?:$|[?#])/i.test(url) || getFileUrl(document.PdfFile) === url) {
-      const pdfText = new TextDecoder("latin1").decode(bytes);
-      const pageTreeCounts = [...pdfText.matchAll(/\/Type\s*\/Pages\b[\s\S]{0,2048}?\/Count\s+(\d+)/g)].map(
-        (match) => Number(match[1])
-      );
+      const pdfText = new TextDecoder('latin1').decode(bytes);
+      const pageTreeCounts = [
+        ...pdfText.matchAll(
+          /\/Type\s*\/Pages\b[\s\S]{0,2048}?\/Count\s+(\d+)/g
+        ),
+      ].map((match) => Number(match[1]));
       if (pageTreeCounts.length) return Math.max(...pageTreeCounts);
       const pageObjects = pdfText.match(/\/Type\s*\/Page\b/g)?.length;
       return pageObjects || undefined;
@@ -79,10 +93,13 @@ const readPageCount = async (document: DocumentMetadata): Promise<number | undef
 
     if (/\.docx(?:$|[?#])/i.test(url)) {
       const zip = await JSZip.loadAsync(bytes);
-      const xml = await zip.file("word/document.xml")?.async("string");
+      const xml = await zip.file('word/document.xml')?.async('string');
       if (!xml) return undefined;
-      const renderedBreaks = xml.match(/<(?:\w+:)?lastRenderedPageBreak\b/g)?.length ?? 0;
-      const explicitBreaks = xml.match(/<(?:\w+:)?br\b[^>]*(?:\w+:)?type=["']page["'][^>]*\/?\s*>/g)?.length ?? 0;
+      const renderedBreaks =
+        xml.match(/<(?:\w+:)?lastRenderedPageBreak\b/g)?.length ?? 0;
+      const explicitBreaks =
+        xml.match(/<(?:\w+:)?br\b[^>]*(?:\w+:)?type=["']page["'][^>]*\/?\s*>/g)
+          ?.length ?? 0;
       const breaks = Math.max(renderedBreaks, explicitBreaks);
       return breaks ? breaks + 1 : undefined;
     }
@@ -93,11 +110,14 @@ const readPageCount = async (document: DocumentMetadata): Promise<number | undef
 };
 
 const statusPresentation = (status?: string) => {
-  const value = status?.toLocaleLowerCase("vi") ?? "";
-  if (value.includes("duyệt") && !value.includes("chờ")) return { className: "approved", Icon: Check };
-  if (value.includes("từ chối") || value.includes("hủy")) return { className: "rejected", Icon: X };
-  if (value.includes("chờ") || value.includes("chưa")) return { className: "pending", Icon: Clock3 };
-  return { className: "unknown", Icon: CircleHelp };
+  const value = status?.toLocaleLowerCase('vi') ?? '';
+  if (value.includes('duyệt') && !value.includes('chờ'))
+    return { className: 'approved', Icon: Check };
+  if (value.includes('từ chối') || value.includes('hủy'))
+    return { className: 'rejected', Icon: X };
+  if (value.includes('chờ') || value.includes('chưa'))
+    return { className: 'pending', Icon: Clock3 };
+  return { className: 'unknown', Icon: CircleHelp };
 };
 
 const DocumentPage = () => {
@@ -106,19 +126,20 @@ const DocumentPage = () => {
   const [selected, setSelected] = useState<IDocumentResponse>();
   const [viewing, setViewing] = useState<DocumentMetadata>();
   const [confirmDeleteId, setConfirmDeleteId] = useState<number>();
-  const [keyword, setKeyword] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState<string>("");
-  const [selectedType, setSelectedType] = useState<string>("");
-  const [searchText, setSearchText] = useState("");
+  const [keyword, setKeyword] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState<string>('');
+  const [selectedType, setSelectedType] = useState<string>('');
+  const [searchText, setSearchText] = useState('');
   const [pageCounts, setPageCounts] = useState<Record<number, number>>({});
   const requestedPageCounts = useRef(new Set<number>());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const isAdmin = canManage(session?.user?.RoleId);
 
-  const { data: types, isLoading: loadingTypes } = documentTypeApi.useGet(baseFilter);
+  const { data: types, isLoading: loadingTypes } =
+    documentTypeApi.useGet(baseFilter);
   const { data: docs, isLoading: loadingDocuments } = documentApi.useGet({
     pageIndex: 1,
     pageSize: 1000,
@@ -127,9 +148,18 @@ const DocumentPage = () => {
   const documents = (docs?.data ?? []) as DocumentMetadata[];
 
   const statusOptions = useMemo(() => {
-    const names = new Set(documents.map((document) => document.StatusName?.trim()).filter(Boolean) as string[]);
-    ["Đã duyệt", "Chờ duyệt", "Từ chối"].forEach((name) => {
-      if (![...names].some((value) => value.toLocaleLowerCase("vi") === name.toLocaleLowerCase("vi"))) {
+    const names = new Set(
+      documents
+        .map((document) => document.StatusName?.trim())
+        .filter(Boolean) as string[]
+    );
+    ['Đã duyệt', 'Chờ duyệt', 'Từ chối'].forEach((name) => {
+      if (
+        ![...names].some(
+          (value) =>
+            value.toLocaleLowerCase('vi') === name.toLocaleLowerCase('vi')
+        )
+      ) {
         names.add(name);
       }
     });
@@ -137,22 +167,44 @@ const DocumentPage = () => {
   }, [documents]);
 
   const filteredDocuments = useMemo(() => {
-    const normalizedSearch = searchText.trim().toLocaleLowerCase("vi");
+    const normalizedSearch = searchText.trim().toLocaleLowerCase('vi');
     const from = dateFrom ? dayjs(dateFrom) : null;
     const to = dateTo ? dayjs(dateTo) : null;
     return documents.filter((document) => {
-      const documentDate = dayjs(document.PostedDate ?? document.PublishedDate ?? document.CreatedDate);
+      const documentDate = dayjs(
+        document.PostedDate ?? document.PublishedDate ?? document.CreatedDate
+      );
       const matchesSearch =
         !normalizedSearch ||
-        [document.Code, document.Id?.toString(), document.Name, document.Note]
+        [
+          document.Code,
+          document.Id?.toString(),
+          document.Name,
+          document.Title,
+          document.Summary,
+          document.Note,
+        ]
           .filter(Boolean)
-          .some((value) => value?.toLocaleLowerCase("vi").includes(normalizedSearch));
-      const matchesType = !selectedType || String(document.DocumentTypeId) === selectedType;
+          .some((value) =>
+            value?.toLocaleLowerCase('vi').includes(normalizedSearch)
+          );
+      const matchesType =
+        !selectedType || String(document.DocumentTypeId) === selectedType;
       const matchesStatus =
-        !selectedStatus || (document.StatusName ?? "").toLocaleLowerCase("vi") === selectedStatus.toLocaleLowerCase("vi");
-      const matchesStart = !from || !documentDate.isValid() || !documentDate.isBefore(from, "day");
-      const matchesEnd = !to || !documentDate.isValid() || !documentDate.isAfter(to, "day");
-      return matchesSearch && matchesType && matchesStatus && matchesStart && matchesEnd;
+        !selectedStatus ||
+        (document.StatusName ?? '').toLocaleLowerCase('vi') ===
+          selectedStatus.toLocaleLowerCase('vi');
+      const matchesStart =
+        !from || !documentDate.isValid() || !documentDate.isBefore(from, 'day');
+      const matchesEnd =
+        !to || !documentDate.isValid() || !documentDate.isAfter(to, 'day');
+      return (
+        matchesSearch &&
+        matchesType &&
+        matchesStatus &&
+        matchesStart &&
+        matchesEnd
+      );
     });
   }, [dateFrom, dateTo, documents, searchText, selectedStatus, selectedType]);
 
@@ -160,8 +212,10 @@ const DocumentPage = () => {
     setPage(1);
   }, [dateFrom, dateTo, searchText, selectedStatus, selectedType]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredDocuments.length / pageSize));
-  const pagedDocuments = filteredDocuments.slice((page - 1) * pageSize, page * pageSize);
+  const pagedDocuments = filteredDocuments.slice(
+    (page - 1) * pageSize,
+    page * pageSize
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -173,7 +227,9 @@ const DocumentPage = () => {
         (document.PdfFile || document.DocFile)
     );
     if (!missingCounts.length) return;
-    missingCounts.forEach((document) => requestedPageCounts.current.add(document.Id as number));
+    missingCounts.forEach((document) =>
+      requestedPageCounts.current.add(document.Id as number)
+    );
     Promise.all(
       missingCounts.map(async (document) => ({
         id: document.Id as number,
@@ -200,12 +256,12 @@ const DocumentPage = () => {
   };
 
   const resetFilters = () => {
-    setDateFrom("");
-    setDateTo("");
-    setSelectedStatus("");
-    setSelectedType("");
-    setKeyword("");
-    setSearchText("");
+    setDateFrom('');
+    setDateTo('');
+    setSelectedStatus('');
+    setSelectedType('');
+    setKeyword('');
+    setSearchText('');
   };
 
   const handleDelete = async (id?: number) => {
@@ -215,43 +271,44 @@ const DocumentPage = () => {
     setConfirmDeleteId(undefined);
   };
 
-  const pdfUrl = viewing?.PdfFile ? String(viewing.PdfFile) : undefined;
-  const docUrl = viewing?.DocFile ? String(viewing.DocFile) : undefined;
+  const [reviewing, setReviewing] = useState(false);
+  const handleReview = async (approve: boolean) => {
+    if (!viewing?.Id) return;
+    setReviewing(true);
+    try {
+      await documentApi.review(viewing.Id, approve);
+      await mutate(documentApi.mutateKey);
+      setViewing(undefined);
+    } finally {
+      setReviewing(false);
+    }
+  };
+  const isPending = viewing?.Status === 0;
+
+  const pdfUrl = getFileUrl(viewing?.PdfFile);
+  const docUrl = getFileUrl(viewing?.DocFile);
+  const imageUrl = isImageUrl(docUrl) ? docUrl : undefined;
 
   return (
     <div className="document-management-page">
-      <div className="document-management-heading">
-        <div className="document-management-breadcrumb">
-          <span className="text-secondary">Danh sách văn bản</span>
-          <span>/</span>
-          <span>Hợp đồng</span>
-        </div>
-        <TitlePage title="Hợp đồng" />
-      </div>
-
       <div className="document-management-card">
         <div className="document-filter-row">
-          <div className="document-filter-item document-filter-date-from document-floating-field">
-            <span className="document-floating-label">
-              <Calendar size={13} /> Từ ngày
-            </span>
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(event) => setDateFrom(event.target.value)}
-              className="document-floating-control document-date-input"
-            />
-          </div>
-
-          <div className="document-filter-item document-filter-date-to document-floating-field">
-            <span className="document-floating-label">
-              <Calendar size={13} /> Đến ngày
-            </span>
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(event) => setDateTo(event.target.value)}
-              className="document-floating-control document-date-input"
+          <div className="document-filter-date document-floating-field">
+            <span className="document-floating-label">Thời gian</span>
+            <DatePicker.RangePicker
+              aria-label="Thời gian đăng văn bản"
+              value={[
+                dateFrom ? dayjs(dateFrom) : null,
+                dateTo ? dayjs(dateTo) : null,
+              ]}
+              onChange={(dates) => {
+                setDateFrom(dates?.[0]?.format('YYYY-MM-DD') ?? '');
+                setDateTo(dates?.[1]?.format('YYYY-MM-DD') ?? '');
+              }}
+              format="DD/MM/YYYY"
+              placeholder={['Từ ngày', 'Đến ngày']}
+              allowEmpty={[true, true]}
+              variant="borderless"
             />
           </div>
 
@@ -261,6 +318,7 @@ const DocumentPage = () => {
               value={selectedStatus}
               onChange={(event) => setSelectedStatus(event.target.value)}
               className="document-floating-control document-select"
+              aria-label="Trạng thái văn bản"
             >
               <option value="">Chọn</option>
               {statusOptions.map((name) => (
@@ -280,6 +338,7 @@ const DocumentPage = () => {
               value={selectedType}
               onChange={(event) => setSelectedType(event.target.value)}
               className="document-floating-control document-select"
+              aria-label="Loại tài liệu"
             >
               <option value="">Chọn</option>
               {categories.map((type: IDocumentTypeResponse) => (
@@ -295,13 +354,17 @@ const DocumentPage = () => {
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") setSearchText(keyword);
+              if (event.key === 'Enter') setSearchText(keyword);
             }}
             placeholder="Tìm kiếm văn bản"
             className="document-filter-search"
           />
 
-          <button type="button" className="document-search-btn" onClick={() => setSearchText(keyword)}>
+          <button
+            type="button"
+            className="document-search-btn"
+            onClick={() => setSearchText(keyword)}
+          >
             <Search size={16} /> Tìm kiếm
           </button>
 
@@ -317,12 +380,13 @@ const DocumentPage = () => {
         </div>
 
         <div className="document-table-toolbar">
+          <h1>QUẢN LÍ HỢP ĐỒNG/ VĂN BẢN</h1>
           <button
             type="button"
             className="document-primary-btn"
             onClick={openAdd}
             disabled={!isAdmin}
-            title={isAdmin ? undefined : "Bạn không có quyền thêm văn bản"}
+            title={isAdmin ? undefined : 'Bạn không có quyền thêm văn bản'}
           >
             <Plus size={16} /> Thêm mới
           </button>
@@ -340,9 +404,14 @@ const DocumentPage = () => {
                   <th className="col-code">Mã</th>
                   <th className="col-name">Tên văn bản</th>
                   <th className="col-optional col-optional-lg">Danh mục</th>
-                  <th className="col-optional col-optional-md text-center">Số trang</th>
+                  <th className="col-optional col-optional-md text-center">
+                    Số trang
+                  </th>
+                  <th scope="col" className="col-optional col-optional-lg">
+                    Người viết
+                  </th>
                   <th className="col-optional col-optional-sm">Ngày đăng</th>
-                  <th className="col-optional col-optional-xl">Người duyệt</th>
+                  <th>Người duyệt</th>
                   <th>Trạng thái</th>
                   <th className="text-center">Chức năng</th>
                 </tr>
@@ -350,28 +419,48 @@ const DocumentPage = () => {
               <tbody>
                 {loadingDocuments ? (
                   <tr>
-                    <td colSpan={8} className="document-table-empty">
+                    <td colSpan={9} className="document-table-empty">
                       Đang tải...
                     </td>
                   </tr>
                 ) : pagedDocuments.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="document-table-empty">
+                    <td colSpan={9} className="document-table-empty">
                       Không có dữ liệu
                     </td>
                   </tr>
                 ) : (
                   pagedDocuments.map((document) => {
-                    const count = document.PageCount ?? document.Pages ?? (document.Id ? pageCounts[document.Id] : undefined);
-                    const { className: statusClass, Icon: StatusIcon } = statusPresentation(document.StatusName);
+                    const count =
+                      document.PageCount ??
+                      document.Pages ??
+                      (document.Id ? pageCounts[document.Id] : undefined);
+                    const { className: statusClass } = statusPresentation(
+                      document.StatusName
+                    );
+                    const displayName = document.Title || document.Name;
+                    const approvalDate =
+                      document.ApprovedDate &&
+                      dayjs(document.ApprovedDate).isValid()
+                        ? dayjs(document.ApprovedDate).format(
+                            'DD/MM/YYYY HH:mm'
+                          )
+                        : undefined;
                     return (
                       <tr key={document.Id}>
-                        <td className="col-code">{document.Code || (document.Id ? String(document.Id) : "—")}</td>
-                        <td className="col-name" title={document.Name}>
-                          <span className="document-table-name">{document.Name || "—"}</span>
+                        <td className="col-code">
+                          {document.Code ||
+                            (document.Id ? String(document.Id) : '—')}
+                        </td>
+                        <td className="col-name" title={displayName}>
+                          <span className="document-table-name">
+                            {displayName || '—'}
+                          </span>
                         </td>
                         <td className="col-optional col-optional-lg">
-                          {categories.find((type) => type.Id === document.DocumentTypeId)?.Name ?? "—"}
+                          {categories.find(
+                            (type) => type.Id === document.DocumentTypeId
+                          )?.Name ?? '—'}
                         </td>
                         <td className="col-optional col-optional-md text-center">
                           {count ? (
@@ -380,21 +469,30 @@ const DocumentPage = () => {
                               {count}
                             </span>
                           ) : (
-                            "—"
+                            '—'
                           )}
                         </td>
-                        <td className="col-optional col-optional-sm">
-                          {FormatDate(document.PostedDate ?? document.PublishedDate ?? document.CreatedDate) || "—"}
+                        <td className="col-optional col-optional-lg">
+                          {document.CreatedBy?.trim() || '—'}
                         </td>
-                        <td className="col-optional col-optional-xl">
-                          {document.ApprovedBy ? (
+                        <td className="col-optional col-optional-sm">
+                          {FormatDate(
+                            document.PostedDate ??
+                              document.PublishedDate ??
+                              document.CreatedDate
+                          ) || '—'}
+                        </td>
+                        <td>
+                          {document.ApprovedBy?.trim() ? (
                             <div className="document-approver">
                               <span className="document-approver-name">
-                                <UserRound size={14} />
-                                {document.ApprovedBy}
+                                <Clock3 size={14} />
+                                {document.ApprovedBy.trim()}
                               </span>
-                              {document.ApprovedDate && (
-                                <span className="document-approver-date">{FormatDate(document.ApprovedDate)}</span>
+                              {approvalDate && (
+                                <span className="document-approver-date">
+                                  {approvalDate}
+                                </span>
                               )}
                             </div>
                           ) : (
@@ -404,7 +502,7 @@ const DocumentPage = () => {
                         <td>
                           {document.StatusName ? (
                             <span className={`document-status ${statusClass}`}>
-                              <StatusIcon size={13} />
+                              <span className="size-1.5 rounded-full bg-current" />
                               {document.StatusName}
                             </span>
                           ) : (
@@ -416,7 +514,7 @@ const DocumentPage = () => {
                             <button
                               type="button"
                               className="document-icon-btn"
-                              aria-label={`Xem ${document.Name}`}
+                              aria-label={`Xem ${displayName}`}
                               title="Xem văn bản"
                               onClick={() => setViewing(document)}
                             >
@@ -426,8 +524,12 @@ const DocumentPage = () => {
                               type="button"
                               className="document-icon-btn"
                               disabled={!isAdmin}
-                              aria-label={`Sửa ${document.Name}`}
-                              title={isAdmin ? "Chỉnh sửa" : "Bạn không có quyền chỉnh sửa"}
+                              aria-label={`Sửa ${displayName}`}
+                              title={
+                                isAdmin
+                                  ? 'Chỉnh sửa'
+                                  : 'Bạn không có quyền chỉnh sửa'
+                              }
                               onClick={() => {
                                 setSelected(document);
                                 setOpenModal(true);
@@ -440,20 +542,36 @@ const DocumentPage = () => {
                                 type="button"
                                 className="document-icon-btn danger"
                                 disabled={!isAdmin}
-                                aria-label={`Xóa ${document.Name}`}
-                                title={isAdmin ? "Xóa văn bản" : "Bạn không có quyền xóa"}
+                                aria-label={`Xóa ${displayName}`}
+                                title={
+                                  isAdmin
+                                    ? 'Xóa văn bản'
+                                    : 'Bạn không có quyền xóa'
+                                }
                                 onClick={() => setConfirmDeleteId(document.Id)}
                               >
                                 <Trash2 size={16} />
                               </button>
                               {confirmDeleteId === document.Id && (
-                                <div className="document-confirm-popover" role="dialog">
+                                <div
+                                  className="document-confirm-popover"
+                                  role="dialog"
+                                >
                                   <p>Xóa văn bản này?</p>
                                   <div className="document-confirm-actions">
-                                    <button type="button" onClick={() => setConfirmDeleteId(undefined)}>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setConfirmDeleteId(undefined)
+                                      }
+                                    >
                                       Hủy
                                     </button>
-                                    <button type="button" className="danger" onClick={() => handleDelete(document.Id)}>
+                                    <button
+                                      type="button"
+                                      className="danger"
+                                      onClick={() => handleDelete(document.Id)}
+                                    >
                                       Xóa
                                     </button>
                                   </div>
@@ -471,40 +589,15 @@ const DocumentPage = () => {
           </div>
         )}
 
-        <div className="document-pagination">
-          <div className="document-pagination-summary">
-            <span>
-              {filteredDocuments.length === 0
-                ? "0 dòng"
-                : `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filteredDocuments.length)} trong ${filteredDocuments.length} dòng`}
-            </span>
-            <select
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(Number(event.target.value));
-                setPage(1);
-              }}
-              className="document-page-size-select"
-            >
-              {PAGE_SIZE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {size} / trang
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="document-pagination-controls">
-            <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>
-              Trước
-            </button>
-            <span>
-              Trang {page} / {totalPages}
-            </span>
-            <button type="button" disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)}>
-              Sau
-            </button>
-          </div>
-        </div>
+        <PropertyPagination
+          total={filteredDocuments.length}
+          pageIndex={page}
+          pageSize={pageSize}
+          onChange={(next, size) => {
+            setPage(next);
+            setPageSize(size);
+          }}
+        />
       </div>
 
       <AddEditDocument
@@ -518,11 +611,25 @@ const DocumentPage = () => {
       />
 
       {viewing && (
-        <div className="document-view-overlay" role="presentation" onClick={() => setViewing(undefined)}>
-          <div className="document-view-modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+        <div
+          className="document-view-overlay"
+          role="presentation"
+          onClick={() => setViewing(undefined)}
+        >
+          <div
+            className="document-view-modal"
+            role="dialog"
+            aria-modal="true"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="document-view-header">
-              <h3>{viewing.Name || "Thông tin văn bản"}</h3>
-              <button type="button" className="document-icon-btn" aria-label="Đóng" onClick={() => setViewing(undefined)}>
+              <h3>{viewing.Title || viewing.Name || 'Thông tin văn bản'}</h3>
+              <button
+                type="button"
+                className="document-icon-btn"
+                aria-label="Đóng"
+                onClick={() => setViewing(undefined)}
+              >
                 <X size={18} />
               </button>
             </div>
@@ -530,22 +637,50 @@ const DocumentPage = () => {
             <div className="document-view-body">
               <div className="document-view-main">
                 <div className="document-view-meta">
+                  {(viewing.Summary || viewing.Content) && (
+                    <div className="document-view-description">
+                      {viewing.Summary && (
+                        <p>
+                          <strong>Tóm tắt: </strong>
+                          {viewing.Summary}
+                        </p>
+                      )}
+                      {viewing.Content && (
+                        <div>
+                          <strong>Nội dung: </strong>
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: DOMPurify.sanitize(viewing.Content),
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="document-view-meta-row">
                     <div>
                       <span className="label">Tài liệu: </span>
-                      {categories.find((type) => type.Id === viewing.DocumentTypeId)?.Name ?? "—"}
+                      {categories.find(
+                        (type) => type.Id === viewing.DocumentTypeId
+                      )?.Name ?? '—'}
                     </div>
                     <div>
                       <span className="label">Trạng thái: </span>
-                      <span className={`document-status-inline ${statusPresentation(viewing.StatusName).className}`}>
-                        {viewing.StatusName || "—"}
+                      <span
+                        className={`document-status-inline ${statusPresentation(viewing.StatusName).className}`}
+                      >
+                        {viewing.StatusName || '—'}
                       </span>
                     </div>
                   </div>
                   <div className="document-view-meta-row">
                     <div>
                       <span className="label">Ngày đăng: </span>
-                      {FormatDate(viewing.PostedDate ?? viewing.PublishedDate ?? viewing.CreatedDate) || "—"}
+                      {FormatDate(
+                        viewing.PostedDate ??
+                          viewing.PublishedDate ??
+                          viewing.CreatedDate
+                      ) || '—'}
                     </div>
                     {viewing.ApprovedDate && (
                       <div>
@@ -558,16 +693,29 @@ const DocumentPage = () => {
 
                 <div className="document-view-preview">
                   {pdfUrl ? (
-                    <iframe src={pdfUrl} title="Xem trước văn bản" />
+                    // Trình xem PDF của trình duyệt đã có sẵn ảnh thu nhỏ trang và ô "Trang x / y".
+                    <iframe
+                      src={`${pdfUrl.split('#')[0]}#navpanes=1&pagemode=thumbs`}
+                      title="Xem trước văn bản"
+                    />
+                  ) : imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt={viewing.Title || viewing.Name || 'Ảnh văn bản'}
+                    />
                   ) : (
-                    <div className="document-view-empty">Chưa có bản xem trước cho văn bản này</div>
+                    <div className="document-view-empty">
+                      Chưa có bản xem trước cho văn bản này
+                    </div>
                   )}
                 </div>
               </div>
 
               <div className="document-view-side">
                 <div className="document-view-history">
-                  <div className="document-view-history-title">Lịch sử trạng thái</div>
+                  <div className="document-view-history-title">
+                    Lịch sử trạng thái
+                  </div>
                   {viewing.ApprovedDate ? (
                     <div className="document-view-history-item">
                       <span className="dot" />
@@ -582,7 +730,11 @@ const DocumentPage = () => {
                             {viewing.ApprovedBy}
                           </div>
                         )}
-                        <div className="strong">đã duyệt văn bản</div>
+                        <div className="strong">
+                          {viewing.Status === 2
+                            ? 'Đã từ chối văn bản'
+                            : 'Đã duyệt văn bản'}
+                        </div>
                       </div>
                     </div>
                   ) : (
@@ -594,21 +746,99 @@ const DocumentPage = () => {
                   <div className="label">Tải về</div>
                   <div className="document-view-download-row">
                     {pdfUrl && (
-                      <a href={pdfUrl} target="_blank" rel="noreferrer" title="Tải file PDF" className="pdf">
+                      <a
+                        href={pdfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Tải file PDF"
+                        className="pdf"
+                      >
                         <FileText size={28} />
                         <span>PDF</span>
                       </a>
                     )}
-                    {docUrl && (
-                      <a href={docUrl} target="_blank" rel="noreferrer" title="Tải file Word" className="docx">
+                    {imageUrl && (
+                      <a
+                        href={imageUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Tải ảnh"
+                        className="docx"
+                      >
+                        <FileImage size={28} />
+                        <span>Ảnh</span>
+                      </a>
+                    )}
+                    {docUrl && !imageUrl && (
+                      <a
+                        href={docUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Tải file Word"
+                        className="docx"
+                      >
                         <FileType2 size={28} />
                         <span>DOCX</span>
                       </a>
                     )}
-                    {!pdfUrl && !docUrl && <span className="text-secondary">Không có tệp đính kèm</span>}
+                    {!pdfUrl && !docUrl && (
+                      <span className="text-secondary">
+                        Không có tệp đính kèm
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div className="document-view-footer">
+              <button
+                type="button"
+                className="document-secondary-btn"
+                onClick={() => setViewing(undefined)}
+              >
+                Hủy
+              </button>
+              {isPending && isAdmin ? (
+                <>
+                  <Popconfirm
+                    title="Từ chối văn bản này?"
+                    okText="Từ chối"
+                    cancelText="Hủy"
+                    onConfirm={() => handleReview(false)}
+                  >
+                    <button
+                      type="button"
+                      className="document-danger-btn"
+                      disabled={reviewing}
+                    >
+                      Từ chối
+                    </button>
+                  </Popconfirm>
+                  <button
+                    type="button"
+                    className="document-primary-btn"
+                    disabled={reviewing}
+                    onClick={() => handleReview(true)}
+                  >
+                    Duyệt tài liệu
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="document-primary-btn"
+                  disabled={!isAdmin}
+                  title={isAdmin ? undefined : 'Bạn không có quyền chỉnh sửa'}
+                  onClick={() => {
+                    setViewing(undefined);
+                    setSelected(viewing);
+                    setOpenModal(true);
+                  }}
+                >
+                  Chỉnh sửa
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -618,7 +848,7 @@ const DocumentPage = () => {
         .document-management-page {
           min-height: 100%;
           padding: 20px;
-          background: #fbfbfd;
+          background: #f5f5f5;
           font-family: Inter, sans-serif;
         }
 
@@ -641,17 +871,20 @@ const DocumentPage = () => {
         .document-management-card {
           padding: 16px;
           background: #fff;
-          border: 1px solid #edf0f3;
-          border-radius: 8px;
-          box-shadow: 0 2px 8px rgb(20 31 55 / 4%);
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
         }
 
         .document-filter-row {
           display: flex;
           align-items: center;
-          flex-wrap: wrap;
-          gap: 16px 24px;
-          margin-bottom: 18px;
+          flex-wrap: nowrap;
+          gap: 8px;
+          margin-bottom: 0;
+          padding: 24px 16px;
+          border: 1px solid #e5e5e5;
+          border-radius: 8px;
         }
 
         .document-floating-field {
@@ -685,14 +918,29 @@ const DocumentPage = () => {
           font-size: 10px;
         }
 
-        .document-filter-date-from,
-        .document-filter-date-to {
-          flex: 0 0 190px;
+        .document-filter-date {
+          flex: 0 1 249px;
+          max-width: 249px;
+          min-width: 0;
+        }
+        .document-filter-date :global(.ant-picker) {
+          width: 100%;
+          padding: 0;
+          font-size: 14px;
+        }
+        .document-filter-item { flex-direction: row; }
+
+
+        .document-filter-status {
+          flex: 0 1 241px;
+          max-width: 241px;
+          min-width: 0;
         }
 
-        .document-filter-status,
         .document-filter-type {
-          flex: 0 0 220px;
+          flex: 0 1 230px;
+          max-width: 230px;
+          min-width: 0;
         }
 
         .document-date-input {
@@ -725,7 +973,8 @@ const DocumentPage = () => {
         }
 
         .document-filter-search {
-          flex: 1 1 220px;
+          flex: 0 1 326px;
+          max-width: 326px;
           min-width: 0;
           height: 40px;
           padding: 0 12px;
@@ -743,28 +992,29 @@ const DocumentPage = () => {
 
         .document-search-btn {
           display: inline-flex;
-          flex: 0 0 auto;
+          flex: 0 0 126px;
           align-items: center;
           gap: 8px;
           height: 40px;
           padding: 0 16px;
           color: #fff;
-          font-size: 14px;
+          font-size: 16px;
           font-weight: 500;
           white-space: nowrap;
-          background: #0588f0;
+          background: #0688f0;
           border: none;
           border-radius: 10px;
           cursor: pointer;
+          margin-left: 16px;
         }
 
         .document-search-btn:hover {
-          background: #0473cc;
+          background: #0478d4;
         }
 
         .document-reset-btn {
           display: inline-flex;
-          flex: 0 0 auto;
+          flex: 0 0 40px;
           align-items: center;
           justify-content: center;
           width: 40px;
@@ -782,10 +1032,20 @@ const DocumentPage = () => {
 
         .document-table-toolbar {
           display: flex;
-          justify-content: flex-end;
-          margin-bottom: 12px;
+          justify-content: space-between;
+          align-items: center;
+          gap: 16px;
+          min-height: 80px;
+          margin-bottom: 0;
         }
 
+        .document-table-toolbar h1 {
+          margin: 0;
+          color: #0a0a0a;
+          font-size: 24px;
+          line-height: 32px;
+          font-weight: 700;
+        }
         .document-primary-btn {
           display: inline-flex;
           align-items: center;
@@ -793,16 +1053,26 @@ const DocumentPage = () => {
           height: 40px;
           padding: 0 16px;
           color: #fff;
-          font-size: 14px;
+          font-size: 16px;
           font-weight: 500;
-          background: #0588f0;
+          background: #0688f0;
           border: none;
           border-radius: 10px;
           cursor: pointer;
         }
 
+        .document-danger-btn {
+          height: 36px;
+          padding: 0 16px;
+          border: 0;
+          border-radius: 8px;
+          background: #ef4444;
+          color: #fff;
+          cursor: pointer;
+        }
+
         .document-primary-btn:hover {
-          background: #0473cc;
+          background: #0478d4;
         }
 
         .document-primary-btn:disabled {
@@ -811,6 +1081,8 @@ const DocumentPage = () => {
         }
 
         .document-table-scroll {
+          border: 1px solid #e5e5e5;
+          border-radius: 8px;
           overflow-x: auto;
         }
 
@@ -823,17 +1095,18 @@ const DocumentPage = () => {
         .document-table thead th {
           padding: 10px 12px;
           color: #343a46;
-          font-size: 12px;
-          font-weight: 600;
+          font-size: 14px;
+          font-weight: 500;
           text-align: left;
           white-space: nowrap;
-          background: #f4f5f7;
+          background: #f5f5f5;
         }
 
         .document-table tbody td {
           padding: 10px 12px;
           border-bottom: 1px solid #f0f1f3;
-          font-size: 12px;
+          font-size: 14px;
+          height: 64px;
           white-space: nowrap;
         }
 
@@ -965,6 +1238,14 @@ const DocumentPage = () => {
           cursor: not-allowed;
         }
 
+        .document-icon-btn.danger {
+          color: #dc3e42;
+        }
+
+        .document-icon-btn.danger:disabled {
+          opacity: 0.4;
+        }
+
         .document-icon-btn.danger:not(:disabled):hover {
           color: #c63d43;
           background: #fff0f0;
@@ -1016,56 +1297,11 @@ const DocumentPage = () => {
           border-color: #ef4444;
         }
 
-        .document-pagination {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          margin-top: 12px;
-        }
-
-        .document-pagination-summary {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: #555b66;
-          font-size: 12px;
-        }
-
-        .document-page-size-select {
-          height: 28px;
-          padding: 0 8px;
-          font-size: 12px;
-          border: 1px solid #e5e5e5;
-          border-radius: 6px;
-        }
-
-        .document-pagination-controls {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-size: 12px;
-        }
-
-        .document-pagination-controls button {
-          padding: 5px 12px;
-          background: #fff;
-          border: 1px solid #e5e5e5;
-          border-radius: 6px;
-          cursor: pointer;
-        }
-
-        .document-pagination-controls button:disabled {
-          color: #c9ced6;
-          cursor: not-allowed;
-        }
-
         .document-table-loading {
           display: grid;
           min-height: 260px;
           place-items: center;
-          color: #0588f0;
+          color: #0688f0;
         }
 
         .document-spinner {
@@ -1097,7 +1333,7 @@ const DocumentPage = () => {
           flex-direction: column;
           width: 100%;
           max-width: 1152px;
-          max-height: 90vh;
+          max-height: calc(90*var(--app-vh));
           overflow: hidden;
           background: #fff;
           border-radius: 12px;
@@ -1143,17 +1379,62 @@ const DocumentPage = () => {
           font-size: 14px;
         }
 
+        .document-view-description {
+          margin-bottom: 12px;
+          padding: 12px;
+          color: #0a0a0a;
+          background: #f5f5f5;
+          border-radius: 8px;
+          font-size: 13px;
+          line-height: 20px;
+        }
+
+        .document-view-description p {
+          margin: 0;
+          white-space: pre-wrap;
+        }
+
+        .document-view-description p + p {
+          margin-top: 8px;
+        }
+
         .document-view-meta .label {
           color: #737373;
           font-weight: 600;
         }
 
+        .document-view-footer {
+          display: flex;
+          justify-content: flex-end;
+          gap: 8px;
+          padding: 16px 24px;
+          border-top: 1px solid #e5e5e5;
+        }
+
+        .document-secondary-btn {
+          height: 40px;
+          padding: 0 16px;
+          font-size: 14px;
+          font-weight: 500;
+          background: #fff;
+          border: 1px solid #e5e5e5;
+          border-radius: 10px;
+          cursor: pointer;
+        }
+
         .document-view-preview {
           position: relative;
-          height: 480px;
+          flex-shrink: 0;
+          height: calc(60*var(--app-vh));
           overflow: auto;
           background: #f5f5f5;
           box-shadow: 0 0 10px rgb(136 136 136 / 10%);
+        }
+
+        .document-view-preview img {
+          display: block;
+          max-width: 100%;
+          margin: 0 auto;
         }
 
         .document-view-preview iframe {
@@ -1182,7 +1463,7 @@ const DocumentPage = () => {
         .document-view-history {
           padding: 16px;
           background: #fff;
-          border: 1px solid #edf0f3;
+          border: 1px solid #e5e5e5;
           border-radius: 8px;
         }
 
@@ -1203,7 +1484,7 @@ const DocumentPage = () => {
           width: 10px;
           height: 10px;
           margin-top: 4px;
-          background: #0588f0;
+          background: #0688f0;
           border-radius: 50%;
         }
 
@@ -1252,15 +1533,8 @@ const DocumentPage = () => {
 
         .col-optional-lg,
         .col-optional-md,
-        .col-optional-sm,
-        .col-optional-xl {
+        .col-optional-sm {
           display: table-cell;
-        }
-
-        @media (max-width: 1279px) {
-          .col-optional-xl {
-            display: none;
-          }
         }
 
         @media (max-width: 1023px) {
@@ -1285,13 +1559,15 @@ const DocumentPage = () => {
             padding: 12px;
           }
 
+          .document-table-toolbar { flex-wrap: wrap; padding-block: 16px; }
+          .document-table-toolbar h1 { font-size: 20px; line-height: 28px; }
           .document-filter-row {
             flex-direction: column;
             align-items: stretch;
+            flex-wrap: wrap;
           }
 
-          .document-filter-date-from,
-          .document-filter-date-to,
+          .document-filter-date,
           .document-filter-status,
           .document-filter-type,
           .document-filter-search,
@@ -1301,12 +1577,26 @@ const DocumentPage = () => {
             width: 100%;
           }
 
+          .document-search-btn {
+            margin-left: 0;
+          }
+
           .document-view-body {
             flex-direction: column;
           }
 
           .document-view-side {
             flex: 1 1 auto;
+          }
+        }
+
+        @media (min-width: 769px) and (max-width: 1199px) {
+          .document-filter-row {
+            flex-wrap: wrap;
+          }
+
+          .document-search-btn {
+            margin-left: 0;
           }
         }
       `}</style>

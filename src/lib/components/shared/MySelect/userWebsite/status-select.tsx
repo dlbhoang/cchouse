@@ -9,7 +9,7 @@ export const UserWebsiteStatusSelect = ({ ...props }: SelectProps) => {
   return (
     <SelectBase
       {...props}
-      placeholder="Chọn trạng thái"
+      placeholder={props.placeholder ?? "Chọn trạng thái"}
       options={UserWebsiteStatus.map((e) => ({
         label: `${e.Name}`,
         value: e.Value,

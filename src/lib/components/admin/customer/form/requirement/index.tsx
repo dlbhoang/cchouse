@@ -1,18 +1,16 @@
 import { InputNumber as LucideInputNumber } from "@/lib/components/antd-lucide";
 import { Select as LucideSelect } from "@/lib/components/antd-lucide";
-import {Col, Form, FormInstance, Input, Row, Space} from "antd";
+import {Col, Form, FormInstance, Input, Row} from "antd";
 import { Rule } from "antd/es/form";
 
 import MyCard from "@/lib/components/shared/MyCard";
-import {
-  DirectionSelect,
-  DistrictSelect,
-  FloorSelect,
-  LocationFeatureSelect,
-  LocationSelect,
-  PropTypeSelect,
-  WardSelect,
-} from "@/lib/components/shared/MySelect";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
+import { DistrictSelect } from "@/lib/components/shared/MySelect/Address/DistrictSelect";
+import { FloorSelect } from "@/lib/components/shared/MySelect/FloorSelect";
+import { LocationFeatureSelect } from "@/lib/components/shared/MySelect/Property/LocationFeatureSelect";
+import { LocationSelect } from "@/lib/components/shared/MySelect/LocationSelect";
+import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
+import { WardSelect } from "@/lib/components/shared/MySelect/Address/WardSelect";
 import { ICustomerRequest } from "@/services/api/customer/ICustomer";
 
 type Props = {
@@ -85,9 +83,9 @@ const RequirementCard = ({ title, form, itemName }: Props) => {
       //   )
       // }
     >
-      <Row gutter={12}>
+      <Row gutter={[12, 12]}>
         {id > 0 && (
-          <Col xs={24} md={12} xl={8}>
+          <Col xs={24} md={12}>
             {/* <Form.Item
               label="Cần tìm"
               name={[itemName, 'Status']}
@@ -115,7 +113,7 @@ const RequirementCard = ({ title, form, itemName }: Props) => {
             </Form.Item>
           </Col>
         )}
-        <Col xs={24} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item
             label="Phường / Xã"
             name={[itemName, "Wards"]}
@@ -124,7 +122,7 @@ const RequirementCard = ({ title, form, itemName }: Props) => {
             <WardSelect parentVal={provinceIdWatch} isNew mode="multiple" />
           </Form.Item>
         </Col>
-        <Col xs={24} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item
             label="Quận / Huyện (dữ liệu cũ)"
             name={[itemName, "Districts"]}
@@ -150,7 +148,7 @@ const RequirementCard = ({ title, form, itemName }: Props) => {
             <DistrictSelect parentVal={provinceIdWatch} mode="multiple" />
           </Form.Item>
         </Col>
-        <Col xs={24} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item
             label="Loại BĐS"
             name={[itemName, "PropTypes"]}
@@ -174,14 +172,15 @@ const RequirementCard = ({ title, form, itemName }: Props) => {
             <PropTypeSelect mode="multiple" />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item
             label="Khoảng giá"
             style={{ marginBottom: 0 }}
             required={hasArea}
           >
-            <Space>
+            <div className="flex gap-2">
               <Form.Item
+                className="min-w-0 flex-1"
                 name={[itemName, "PriceFrm"]}
                 rules={
                   hasArea
@@ -189,9 +188,10 @@ const RequirementCard = ({ title, form, itemName }: Props) => {
                     : undefined
                 }
               >
-                <LucideInputNumber placeholder="Từ" />
+                <LucideInputNumber className="!w-full" placeholder="Từ" />
               </Form.Item>
               <Form.Item
+                className="min-w-0 flex-1"
                 name={[itemName, "PriceTo"]}
                 rules={
                   hasArea
@@ -199,24 +199,28 @@ const RequirementCard = ({ title, form, itemName }: Props) => {
                     : undefined
                 }
               >
-                <LucideInputNumber placeholder="Đến" />
+                <LucideInputNumber
+                  className="!w-full"
+                  placeholder="Đến"
+                  suffix={itemName === "BuyingRequirement" ? "Tỷ" : "Triệu"}
+                />
               </Form.Item>
-            </Space>
+            </div>
           </Form.Item>
         </Col>
 
-        {/* <Col xs={24} md={12} xl={8}>
+        {/* <Col xs={24} md={12}>
           <Form.Item label="Tình trạng khách hàng" name={[itemName, 'Status']}>
             <RequirementStatusSelect />
           </Form.Item>
         </Col> */}
 
-        <Col xs={12} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item label="Mặt tiền/Hẻm" name={[itemName, "Location"]}>
             <LocationSelect />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item
             label="Đặc điểm vị trí"
             name={[itemName, "LocationFeature"]}
@@ -224,29 +228,29 @@ const RequirementCard = ({ title, form, itemName }: Props) => {
             <LocationFeatureSelect />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item label="Chọn hướng" name={[itemName, "Direction"]}>
             <DirectionSelect mode="multiple" />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item label="Số lầu" name={[itemName, "Floors"]}>
             <FloorSelect />
           </Form.Item>
         </Col>
-        <Col xs={12} lg={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item label="Chiều rộng (m)" name={[itemName, "Width"]}>
-            <LucideInputNumber />
+            <LucideInputNumber className="!w-full" />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item label="Chiều dài (m)" name={[itemName, "Length"]}>
-            <LucideInputNumber />
+            <LucideInputNumber className="!w-full" />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12} xl={8}>
+        <Col xs={24} md={12}>
           <Form.Item label="Tổng diện tích (m2)" name={[itemName, "Area"]}>
-            <LucideInputNumber />
+            <LucideInputNumber className="!w-full" />
           </Form.Item>
         </Col>
         <Col xs={24}>

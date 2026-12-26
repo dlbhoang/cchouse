@@ -61,6 +61,7 @@ test("authenticated ingestion, validation, manager-only listing, pagination and 
   const api = load("src/app/api/client-errors/route.ts", {
     "@/services/auth/auth": { auth: async () => session },
     "@/lib/core/configs/appConst": { appConst: { MANAGER_ROLES: [1, 2, 6] } },
+    "@/lib/core/utils/requestOrigin": load("src/lib/core/utils/requestOrigin.ts"),
     "@/lib/errors/types": types,
     "@/lib/errors/store": store,
   });

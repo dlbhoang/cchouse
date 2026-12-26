@@ -6,6 +6,7 @@ export const LocationFeatureSelect = ({
   value,
   mode,
   onChange,
+  ...props
 }: SelectType) => {
   const { enumList } = useAdminContext();
   return (
@@ -19,6 +20,7 @@ export const LocationFeatureSelect = ({
       }))}
       onChange={onChange}
       value={value}
+      {...props}
     />
   );
 };

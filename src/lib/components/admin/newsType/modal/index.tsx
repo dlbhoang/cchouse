@@ -95,8 +95,8 @@ const AddEditModal = ({ isModalOpen, model, handleCancel }: Props) => {
         <Row gutter={12} align="bottom">
           <Col span={24}>
             <Form.Item name="Name" rules={[{ required: true, message: "Vui lòng nhập chủ đề" }] }>
-              <FloatLabel label="Chủ đề" value={nameValue}>
-                <Input placeholder="" />
+              <FloatLabel label="Chủ đề" value={nameValue} alwaysFloat>
+                <Input placeholder="Nhập" />
               </FloatLabel>
             </Form.Item>
           </Col>

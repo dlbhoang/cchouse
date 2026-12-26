@@ -39,14 +39,17 @@ export interface IConfigAddressFilter extends ISearchOptions {
   DistrictId?: number | string | string[];
   ProvinceId?: number | string | string[];
   WardId?: number | string | string[];
+  OldWardId?: number | string | string[];
   IsNew?: boolean;
 }
 
 export interface IFeedFilter extends AddressOpts {
+  Search?: string;
   Status?: number;
   TransType?: ETransType;
   UserAdminId?: number;
   UserId?: number; //user website id
+  UserWebsiteType?: number;
 
   PriceFrm?: number;
   PriceTo?: number;
@@ -92,6 +95,8 @@ export interface IPropAdminOpts extends AddressOpts {
   LastUpdateDate?: string;
   IsSaved?: boolean;
   IsMonopoly?: boolean;
+  // "soon": có ảnh hết hạn trong 7 ngày; "expired": có ảnh đã quá 3 tháng.
+  ImageExpiry?: "soon" | "expired";
   CustomerType?: number;
   // mới thêm cho Bộ lọc mobile
   FloorFrm?: number;
@@ -118,6 +123,8 @@ export interface IParcelLandAdminOpts extends AddressOpts {
 }
 
 export interface ICustomerOpts extends ISearchOptions {
+  UserAdminId?: number;
+  Stage?: number;
   Type?: number;
   TransType?: number;
   WardIds?: string;

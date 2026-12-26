@@ -1,5 +1,5 @@
-import { Drawer as LucideDrawer } from "@/lib/components/antd-lucide";
-import {Button, Col, Form, Row, Typography} from 'antd';
+import { Modal as LucideModal } from "@/lib/components/antd-lucide";
+import {Button, Col, Form, Row} from 'antd';
 import { forwardRef, useImperativeHandle, useMemo, useState } from 'react';
 import FloatBtn from '@/lib/components/shared/FloatBtn';
 import TableBase from '@/lib/components/shared/TableBase';
@@ -12,6 +12,7 @@ import {
   ICustomerRequest,
   ICustomerResponse,
 } from '@/services/api/customer/ICustomer';
+import CareDrawer from '../careDrawer';
 import RecProps from '../recProps';
 
 import columns from './columns';
@@ -28,7 +29,7 @@ export type CustomerTableHandle = {
 export const CustomerTable = forwardRef<CustomerTableHandle, Props>(
   ({ searchOptions, onPageIndexChange }, ref) => {
   const { smallScreen } = useAdminContext();
-  const { data, isValidating } = customerApi.useGet(searchOptions);
+  const { data, isValidating, mutate } = customerApi.useGet(searchOptions);
   const [form] = Form.useForm<ICustomerRequest>();
 
   const [open, setOpen] = useState(false);
@@ -39,6 +40,10 @@ export const CustomerTable = forwardRef<CustomerTableHandle, Props>(
     ETransType.sell
   );
   const [selectedData, setSeletedData] = useState<ICustomerResponse>();
+  const [careCustomer, setCareCustomer] = useState<ICustomerResponse>();
+
+  // Người chỉ được xem thì không lưu được; backend cũng chặn.
+  const canEdit = select === 0 || !!data?.data?.find((c) => c.Id === select)?.CanCare;
 
   const handleCancel = () => {
     setOpen(false);
@@ -63,6 +68,7 @@ export const CustomerTable = forwardRef<CustomerTableHandle, Props>(
         setSelect(id);
         setOpen(true);
       },
+      openCare: setCareCustomer,
       openRecommend: (item: ICustomerResponse, transType: ETransType) => {
         setOpenModal(true);
         setSeletedData(item);
@@ -75,46 +81,50 @@ export const CustomerTable = forwardRef<CustomerTableHandle, Props>(
     <Row gutter={12}>
       <Col xs={24}>
         <TableBase
+          mobileCards
           loading={isValidating}
           cols={cols}
           data={data?.data ?? []}
           total={data?.totalRow ?? 0}
           searchOptions={searchOptions}
-          bordered
           onPageIndexChange={onPageIndexChange}
         />
       </Col>
 
-      <LucideDrawer
+      <LucideModal
+        className="customer-create-modal"
         title={
-          <Typography.Text strong>
-            {select > 0
-              ? 'Chỉnh sửa'.toUpperCase()
-              : 'Thêm khách hàng'.toUpperCase()}
-          </Typography.Text>
+          select > 0
+            ? canEdit ? 'CHỈNH SỬA' : 'CHI TIẾT (CHỈ XEM)'
+            : 'THÊM KHÁCH HÀNG'
         }
-        onClose={handleCancel}
         open={open}
-        placement={smallScreen ? 'bottom' : 'right'}
-        height="100%"
-        width={600}
-        extra={
+        onCancel={handleCancel}
+        width={smallScreen ? 'calc(var(--app-vw100) - 24px)' : 768}
+        style={{ top: smallScreen ? 24 : 178 }}
+        footer={[
+          <Button key="close" onClick={handleCancel}>
+            Đóng
+          </Button>,
           <Button
+            key="submit"
             type="primary"
+            disabled={!canEdit}
             onClick={() => {
               form.submit();
             }}
           >
-            {select > 0 ? 'Lưu' : 'Thêm'}
-          </Button>
-        }
+            {select > 0 ? 'Cập nhật' : 'Thêm'}
+          </Button>,
+        ]}
       >
         <AddEditCustomer
           form={form}
           id={select}
           handleClose={() => setOpen(false)}
+          onSaved={mutate}
         />
-      </LucideDrawer>
+      </LucideModal>
       <FloatBtn
         showAddButton={smallScreen}
         onClick={() => {
@@ -123,6 +133,14 @@ export const CustomerTable = forwardRef<CustomerTableHandle, Props>(
           setOpen(true);
         }}
       />
+      {careCustomer && (
+        <CareDrawer
+          key={careCustomer.Id}
+          customer={careCustomer}
+          onClose={() => setCareCustomer(undefined)}
+          onStageChanged={mutate}
+        />
+      )}
       {selectedData && (
         <RecProps
           isModalOpen={openModal}

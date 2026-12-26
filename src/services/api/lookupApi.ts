@@ -1,14 +1,18 @@
 import { axiosClient } from "./api_config";
 import { IApiResponse } from "@/lib/interfaces/base/IResponseBase";
-import { IUserAdminPublic } from "./userAdmin/IUserAdmin";
+import { IUserAdminLookup } from "./userAdmin/IUserAdmin";
 import type { WardAgencyData } from "@/data/ward-agencies";
+import type { AbbreviationList } from "@/lib/components/shared/noteModal/abbreviation";
 
 const url = "Lookup";
 const lookupApi = {
   getUserAdmin() {
-    return axiosClient.get<any, IApiResponse<IUserAdminPublic[]>>(
+    return axiosClient.get<any, IApiResponse<IUserAdminLookup[]>>(
       `${url}/user-admin`
     );
+  },
+  getNoteAbbreviations() {
+    return axiosClient.get<any, IApiResponse<AbbreviationList>>(`${url}/note-abbreviations`);
   },
   getWardAgencies() {
     return axiosClient.get<any, IApiResponse<WardAgencyData[]>>(

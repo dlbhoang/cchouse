@@ -44,6 +44,7 @@ export interface IUserWebsiteRequest {
 }
 
 export interface IUserWebsiteResponse extends IUserWebsiteRequest {
+  CreatedDate?: string;
   VerifyEmail: boolean;
   IsActive: boolean;
   IsVerifiedPhone: boolean;

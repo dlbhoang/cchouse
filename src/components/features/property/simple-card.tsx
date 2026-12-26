@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Home, Key, SquareDashed, Trash2 } from "lucide-react";
+import { ExternalLink, Home, Key, LoaderCircle, SquareDashed, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
@@ -11,9 +11,11 @@ import { cn } from "@/lib/utils";
 const PropSimpleCard = ({
   data,
   onRemove,
+  removing = false,
 }: {
   data: IPropResponse;
   onRemove: () => void;
+  removing?: boolean;
 }) => {
   return (
     <div className="bg-gray-50 border-none shadow-none hover:bg-gray-100 transition-colors px-4 py-2 rounded-lg flex flex-col gap-3">
@@ -70,7 +72,7 @@ const PropSimpleCard = ({
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="flex gap-2 items-center">
-          <span className={cn("font-semibold", "text-blue-600")}>
+          <span className={cn("font-semibold", "text-[#0688f0]")}>
             {data.DisplayPrice}
           </span>
           {data.TransType === ETransType.sell && data.PricePerSquareMeter && (
@@ -79,8 +81,19 @@ const PropSimpleCard = ({
             </div>
           )}
         </div>
-        <Button variant="outline" size="icon" onClick={onRemove}>
-          <Trash2 className="h-4 w-4" />
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Bỏ khỏi giỏ hàng"
+          aria-busy={removing}
+          disabled={removing}
+          onClick={onRemove}
+        >
+          {removing ? (
+            <LoaderCircle className="h-4 w-4 animate-spin" />
+          ) : (
+            <Trash2 className="h-4 w-4" />
+          )}
         </Button>
       </div>
     </div>

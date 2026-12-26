@@ -11,7 +11,6 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { mutate } from "swr";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -47,18 +46,11 @@ interface BasicInfoCardProps {
 }
 
 function BasicInfoCard({ item }: BasicInfoCardProps) {
-  const getStatusBadgeVariant = (statusName: string) => {
-    switch (statusName?.toLowerCase()) {
-      case "đã duyệt":
-        return "default";
-      case "từ chối":
-        return "destructive";
-      case "chờ duyệt":
-        return "secondary";
-      default:
-        return "outline";
-    }
-  };
+  const users = useAdminContext((state) => state.listUserAdmin);
+  const requester = users.find((user) => user.Id === item.UserRequestId);
+
+  const status = item.StatusName?.toLowerCase() ?? "";
+  const statusClass = status === "chờ duyệt" ? "pending" : status === "đã duyệt" ? "approved" : "rejected";
 
   return (
     <Card className="shadow-none">
@@ -74,9 +66,7 @@ function BasicInfoCard({ item }: BasicInfoCardProps) {
           <span className="text-sm font-medium text-muted-foreground">
             Trạng thái:
           </span>
-          <Badge variant={getStatusBadgeVariant(item.StatusName || "")}>
-            {item.StatusName || "Không xác định"}
-          </Badge>
+          <span className={`leave-status ${statusClass}`}>{item.StatusName || "Không xác định"}</span>
         </div>
 
         {/* Employee Information */}
@@ -85,13 +75,24 @@ function BasicInfoCard({ item }: BasicInfoCardProps) {
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium text-muted-foreground">
-                Nhân viên:
+                Họ và tên:
               </span>
             </div>
             <span className="font-medium">
               {item.UserRequestName || "Không xác định"}
             </span>
           </div>
+          {requester?.RoleName && (
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FileText className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium text-muted-foreground">
+                  Chức vụ:
+                </span>
+              </div>
+              <span className="font-medium">{requester.RoleName}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Calendar1 className="h-4 w-4 text-muted-foreground" />
@@ -147,7 +148,7 @@ function BasicInfoCard({ item }: BasicInfoCardProps) {
             </div>
             <div className="flex justify-between border-t pt-2">
               <span className="text-sm font-medium">Số ngày nghỉ:</span>
-              <span className="font-medium text-blue-600">
+              <span className="font-medium text-[#0688f0]">
                 {item.StartDate && item.EndDate
                   ? `${calculateDuration(item.StartDate, item.EndDate)} ngày`
                   : "Không xác định"}
@@ -264,7 +265,7 @@ function DetailModal({ isOpen, onClose, item }: DetailModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-md max-h-[calc(90*var(--app-vh))] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex uppercase">
             Đơn xin nghỉ phép
@@ -272,13 +273,13 @@ function DetailModal({ isOpen, onClose, item }: DetailModalProps) {
           <DialogDescription>Kiểm duyệt lại thông tin</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4">
-          <BasicInfoCard item={item} />
-        </div>
         <StatusAlert
           statusName={item.StatusName?.toLowerCase() ?? ""}
           item={item}
         />
+        <div className="flex flex-col gap-4">
+          <BasicInfoCard item={item} />
+        </div>
         {isAdminOrMod && item.StatusName?.toLowerCase() === "chờ duyệt" && (
           <>
             <DialogFooter className="flex gap-2">
@@ -299,6 +300,13 @@ function DetailModal({ isOpen, onClose, item }: DetailModalProps) {
               </Button>
             </DialogFooter>
           </>
+        )}
+        {!(isAdminOrMod && item.StatusName?.toLowerCase() === "chờ duyệt") && (
+          <DialogFooter>
+            <Button className="h-8" variant="outline" onClick={onClose}>
+              Đóng
+            </Button>
+          </DialogFooter>
         )}
       </DialogContent>
     </Dialog>

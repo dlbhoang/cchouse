@@ -59,8 +59,10 @@ const MenuTabs = () => {
             <TabsTrigger
               key={tab.value}
               value={tab.value}
+              aria-label={tab.label}
               className={cn(
-                'h-8 min-w-0 flex-1 gap-1 px-1',
+                'h-8 min-w-0 gap-1 px-1',
+                isActive ? 'flex-[2_1_0%] px-3' : 'flex-1',
                 'data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground',
                 'transition-all duration-200 ease-in-out rounded-full',
                 'data-[state=active]:shadow-sm',
@@ -68,9 +70,11 @@ const MenuTabs = () => {
               )}
             >
               <Icon className="w-4 h-4 shrink-0" />
-              <span className="truncate font-medium whitespace-nowrap text-xs sm:text-sm">
-                {tab.label}
-              </span>
+              {isActive && (
+                <span className="truncate font-medium whitespace-nowrap text-xs sm:text-sm">
+                  {tab.label}
+                </span>
+              )}
             </TabsTrigger>
           );
         })}

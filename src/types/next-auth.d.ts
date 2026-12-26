@@ -1,9 +1,10 @@
 import type { DefaultSession } from "next-auth";
 
 declare module 'next-auth' {
-  interface User extends IUserLogged {}
+  interface User extends IUserLogged {
+    token?: string; // backend token, stays in the server-side JWT
+  }
   interface Session {
-    token: string;
     user: IUserLogged & DefaultSession["user"];
   }
 }
@@ -24,6 +25,5 @@ interface IUserLogged {
   Avatar?: string;
   DateOfBirth?: string;
   MustChangePassword?: boolean;
-  token: string;
   expiredDate: string;
 }

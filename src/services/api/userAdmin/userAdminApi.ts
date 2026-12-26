@@ -219,7 +219,7 @@ const userAdminApi = {
   },
 
   toggleSaveProp(id: number) {
-    return axiosClient.put(`${url}/ToggleSaveProp/${id}`);
+    return axiosClient.put(`${meUrl}/ToggleSaveProp/${id}`);
   },
 
   mutateSavePropsKey: `${meUrl}/SaveProps`,

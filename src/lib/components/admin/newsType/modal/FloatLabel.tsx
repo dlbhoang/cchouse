@@ -7,13 +7,14 @@ type FloatLabelProps = {
   label: string;
   value?: string;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  alwaysFloat?: boolean;
 };
 
-const FloatLabel = ({ children, label, value, onChange }: FloatLabelProps) => {
+const FloatLabel = ({ children, label, value, onChange, alwaysFloat }: FloatLabelProps) => {
   const [focus, setFocus] = useState(false);
 
   const hasValue = value !== undefined && value !== null && String(value).length > 0;
-  const isFloating = focus || hasValue;
+  const isFloating = alwaysFloat || focus || hasValue;
 
   return (
     <div

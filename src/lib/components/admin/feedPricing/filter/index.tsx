@@ -1,6 +1,6 @@
 import { Col, Form, Row } from "antd";
 
-import { SearchInput } from "@/lib/components/shared/MyFormItem";
+import { SearchInput } from "@/lib/components/shared/MyFormItem/SearchInput";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
 import { IFeedFilter } from "@/lib/interfaces/filter/ISearchOptions";
 

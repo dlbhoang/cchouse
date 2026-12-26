@@ -1,6 +1,6 @@
 "use client";
 import { Collapse as LucideCollapse } from "@/lib/components/antd-lucide";
-import { Table } from "antd";
+import { Empty, Table } from "antd";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -8,6 +8,7 @@ import PropertySubTable from "@/lib/components/admin/property/table/subTable";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
+import { getValidVietnameseMobileNumbers } from "@/lib/components/shared/MyFormItem/MultiplePhoneNumber/phone-validation";
 import propertyApi from "@/services/api/property/propertyApi";
 
 type Props = {
@@ -20,9 +21,12 @@ const WarehouseSection = ({ data, defaultExpanded = false, compact = false }: Pr
   const [propOfCustomer, setPropOfCustomer] = useState<IPropResponse[]>([]);
   const [loading, setLoading] = useState(false);
   const [totalRow, setTotalRow] = useState(0);
+  const phoneSearch = getValidVietnameseMobileNumbers(
+    data.CustomerPhone?.toString().split(","),
+  ).join(",");
 
   useEffect(() => {
-    if (!data.CustomerPhone) {
+    if (!phoneSearch) {
       setPropOfCustomer([]);
       setTotalRow(0);
       return;
@@ -33,7 +37,7 @@ const WarehouseSection = ({ data, defaultExpanded = false, compact = false }: Pr
         const result = await propertyApi.get({
           pageIndex: 1,
           pageSize: 100,
-          search: data.CustomerPhone.toString(),
+          search: phoneSearch,
           TransType: data.TransType,
         } as IPropAdminOpts);
 
@@ -48,7 +52,7 @@ const WarehouseSection = ({ data, defaultExpanded = false, compact = false }: Pr
     };
 
     fetch();
-  }, [data.CustomerPhone, data.TransType]);
+  }, [phoneSearch, data.TransType]);
 
   return (
     <LucideCollapse
@@ -59,18 +63,22 @@ const WarehouseSection = ({ data, defaultExpanded = false, compact = false }: Pr
       items={[
         {
           key: "warehouse",
-          label: `Tìm được ${totalRow} BĐS trong kho dữ liệu`,
-          extra: (
+          label: phoneSearch
+            ? `Tìm được ${totalRow} BĐS trong kho dữ liệu`
+            : "Không có số điện thoại hợp lệ để tìm BĐS liên quan",
+          extra: phoneSearch ? (
             <Link
-              href={`${AppRoutes.property.url}?Search=${data.CustomerPhone}`}
+              href={`${AppRoutes.property.url}?Search=${encodeURIComponent(phoneSearch)}`}
               className="pd-warehouse-link"
               onClick={(e) => e.stopPropagation()}
             >
               Xem tất cả
             </Link>
-          ),
+          ) : null,
           children: (
-            compact ? <Table
+            !phoneSearch ? (
+              <Empty description="Chưa có SĐT hợp lệ để tra cứu" />
+            ) : compact ? <Table
               rowKey="Id"
               dataSource={propOfCustomer}
               loading={loading}

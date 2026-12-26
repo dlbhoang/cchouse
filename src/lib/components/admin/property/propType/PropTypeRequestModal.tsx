@@ -7,6 +7,7 @@ import {
   IPropTypeRequest,
   IPropTypeResponse,
 } from "@/lib/interfaces/Property/IPropType";
+import { requiredMarkAfter } from "@/lib/pages/config/role/requiredMark";
 import propTypeApi from "@/services/api/property/propTypeApi";
 
 const { TextArea } = Input;
@@ -14,6 +15,7 @@ const { TextArea } = Input;
 type Props = {
   isModalOpen: boolean;
   model?: IPropTypeResponse;
+  readOnly?: boolean;
   handleCancel: () => void;
   handleMutate: () => void;
 };
@@ -21,6 +23,7 @@ type Props = {
 const PropTypeRequestModal = ({
   isModalOpen,
   model,
+  readOnly,
   handleCancel,
   handleMutate,
 }: Props) => {
@@ -48,6 +51,8 @@ const PropTypeRequestModal = ({
   };
 
   useEffect(() => {
+    if (!isModalOpen) return;
+    form.resetFields();
     if (model) {
       form.setFieldsValue({
         ...model,
@@ -56,21 +61,28 @@ const PropTypeRequestModal = ({
           : [],
       });
     }
-  }, [form, model]);
+  }, [form, model, isModalOpen]);
 
   return (
     <LucideModal
-      title={(model?.Id ?? 0) > 0 ? "Chỉnh sửa" : "Thêm mới"}
+      title={
+        readOnly
+          ? "CHI TIẾT LOẠI BẤT ĐỘNG SẢN"
+          : (model?.Id ?? 0) > 0
+            ? "CHỈNH SỬA LOẠI BẤT ĐỘNG SẢN"
+            : "THÊM MỚI LOẠI BẤT ĐỘNG SẢN"
+      }
       maskClosable={false}
       open={isModalOpen}
       confirmLoading={confirmLoading}
-      width={800}
+      width={640}
       onCancel={() => {
         form.resetFields();
         handleCancel();
       }}
       onOk={() => form.submit()}
       okText="Lưu"
+      okButtonProps={{ hidden: readOnly }}
       cancelText="Đóng"
     >
       <Form
@@ -80,7 +92,8 @@ const PropTypeRequestModal = ({
         autoComplete="off"
         form={form}
         layout="vertical"
-        style={{ padding: 10 }}
+        disabled={readOnly}
+        requiredMark={requiredMarkAfter}
       >
         <Form.Item name="Id" hidden>
           <Input />
@@ -112,7 +125,11 @@ const PropTypeRequestModal = ({
 
           <Col span={24}>
             <Form.Item label="Ghi chú" name="Note">
-              <TextArea />
+              <TextArea
+                rows={3}
+                maxLength={150}
+                showCount={{ formatter: ({ count }) => `${count}/150 kí tự` }}
+              />
             </Form.Item>
           </Col>
         </Row>

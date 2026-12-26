@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { signIn, useSession } from "next-auth/react";
+import { signIn, signOut, useSession } from "next-auth/react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -23,6 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import meApi from "@/services/api/meApi";
 import authApi from "@/services/auth/authApi";
 import {
   changePasswordSchema,
@@ -60,27 +61,39 @@ export function ChangePasswordModal({
   async function onSubmit(values: IChangePassword) {
     try {
       const sessionUser = session?.user as any;
-      await authApi.changePassword(values);
-
       const username = sessionUser?.Email || sessionUser?.email || "";
-      if (username) {
-        const loginResult = await signIn("credentials", {
-          username,
-          password: values.newPassword,
-          redirect: false,
+      if (!username) {
+        form.setError("root", {
+          type: "server",
+          message: "Không xác định được tài khoản. Vui lòng đăng nhập lại.",
         });
-
-        if (loginResult?.error) {
-          console.error("Re-login after password change failed:", loginResult.error);
-        } else {
-          await update?.();
-        }
+        return;
       }
 
+      await meApi.changePassword(values);
+      await authApi.logout();
+      await signOut({ redirect: false });
+
+      const loginResult = await signIn("credentials", {
+        username,
+        password: values.newPassword,
+        redirect: false,
+      });
+
+      if (loginResult?.error) {
+        window.location.assign("/login");
+        return;
+      }
+
+      await update?.();
       form.reset();
       onClose();
     } catch (error) {
       console.error("Error changing password:", error);
+      form.setError("root", {
+        type: "server",
+        message: "Không thể hoàn tất đổi mật khẩu. Vui lòng thử lại.",
+      });
     }
   }
 
@@ -101,6 +114,11 @@ export function ChangePasswordModal({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {form.formState.errors.root?.message && (
+              <p role="alert" className="text-sm text-destructive">
+                {form.formState.errors.root.message}
+              </p>
+            )}
             <FormField
               control={form.control}
               name="oldPassword"

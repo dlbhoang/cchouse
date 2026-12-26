@@ -60,6 +60,7 @@ const BtnConfirm = ({
       title={title ?? 'Xác nhận xoá dữ liệu?'}
       description={description ?? 'Thao tác này không thể hoàn tác'}
       open={open}
+      destroyOnHidden
       icon={
         <CircleAlert size={18}
           className={danger ? 'app-popconfirm-icon-danger' : 'app-popconfirm-icon-primary'}
@@ -75,6 +76,7 @@ const BtnConfirm = ({
         className: 'app-popconfirm-cancel-btn',
       }}
       onCancel={() => setOpen(false)}
+      onOpenChange={(nextOpen) => setOpen(nextOpen)}
       okText="Xác nhận"
       cancelText="Huỷ"
     >

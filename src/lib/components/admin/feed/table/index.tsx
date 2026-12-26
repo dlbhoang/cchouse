@@ -1,24 +1,25 @@
 import { ColumnsType } from "antd/lib/table";
 import { useState } from "react";
 import { useMediaQuery } from "react-responsive";
-import { mutate } from "swr";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import ImagesPreview from "@/lib/components/shared/ImagesPreview";
 import { openVideoModal } from "@/lib/components/shared/MyModal/Video";
 import TableBase from "@/lib/components/shared/TableBase";
 import { IMyUploadFile } from "@/lib/interfaces/custom/IMyUploadFile";
 import { IFeedFilter } from "@/lib/interfaces/filter/ISearchOptions";
-import feedApi from "@/services/api/feed/feedApi";
 import { IFeedResponse } from "@/services/api/feed/IFeed";
 import { fileServices } from "@/services/api/services/fileServices";
-import FeedModalPreview from "../modal/preview";
 import columns from "./columns";
+import { AppRoutes } from "@/lib/core/configs/appRoutes";
 
 type Props = {
   data: IFeedResponse[];
   total: number;
   loading: boolean;
   searchOptions: IFeedFilter;
+  layout?: "default" | "management" | "member";
+  showReason?: boolean;
   onPageIndexChange?: (pageIndex: number, pageSize: number) => void;
 };
 
@@ -27,39 +28,62 @@ const FeedTable = ({
   total,
   loading,
   searchOptions,
+  layout = "default",
+  showReason,
   onPageIndexChange,
 }: Props) => {
   const [images, setImages] = useState<IMyUploadFile[]>([]);
 
   const [openImages, setOpenImages] = useState<boolean>(false);
-  const [openPreview, setOpenPreview] = useState<boolean>(false);
-  const [previewData, setPreviewData] = useState<IFeedResponse>();
+  const router = useRouter();
+  const query = useSearchParams()?.toString();
+  const detailHref = (id: number) => `${AppRoutes.feed.url}/${id}/detail?returnTo=${encodeURIComponent(`${AppRoutes.feed.url}${query ? `?${query}` : ""}`)}`;
   const isMobile = useMediaQuery({ query: `(max-width: 760px)` });
 
   const cols: ColumnsType<IFeedResponse> = columns({
-    handleOpenPreview: (item: IFeedResponse) => {
-      setOpenPreview(true);
-      setPreviewData(item);
-    },
-    handleOpenImages: (values: string[]) => {
+    detailHref,
+    handleOpenPreview: (item: IFeedResponse) => router.push(detailHref(item.Id)),
+    handleOpenImages: (values: IFeedResponse["Property"]["Images"]) => {
       setOpenImages(true);
       console.log(values);
 
-      setImages(fileServices.mapFromString(values) ?? []);
+      const imageValues = values ?? [];
+      const imageFiles = imageValues.every(
+        (value): value is string => typeof value === "string"
+      )
+        ? fileServices.mapFromString(imageValues) ?? []
+        : imageValues;
+      setImages(imageFiles);
     },
 
     handleOpenVideo(val) {
       openVideoModal(isMobile, val);
     },
+    layout,
+    showReason,
+    status: searchOptions.Status,
   });
 
   return (
     <>
       <TableBase
+        mobileCards
         loading={loading}
         total={total}
         searchOptions={searchOptions}
         data={data}
+        useCustomPagination={layout === "management"}
+        customPaginationLabels={
+          layout === "management"
+            ? {
+                selectedCount: (selectedCount, rowCount) =>
+                  `${selectedCount} of ${rowCount} dòng đã chọn.`,
+                pageSize: "Dòng trên trang",
+                pageCount: (currentPage, totalPages) =>
+                  `${currentPage} của ${totalPages} Trang`,
+              }
+            : undefined
+        }
         cols={
           searchOptions.Status?.toString() === "0"
             ? cols.filter((x) => x.key !== "AcceptDate")
@@ -78,23 +102,7 @@ const FeedTable = ({
         images={images}
       />
 
-      {previewData && (
-        <FeedModalPreview
-          showEdit={true}
-          data={previewData}
-          handleCancel={() => {
-            setOpenPreview(false);
-            setPreviewData(undefined);
-            mutate((key) => {
-              if (typeof key === "string" && key.startsWith(feedApi.mutateKey))
-                return true;
-              return false;
-            });
-          }}
-          isModalOpen={openPreview}
-          onSubmit={() => {}}
-        />
-      )}
+
     </>
   );
 };

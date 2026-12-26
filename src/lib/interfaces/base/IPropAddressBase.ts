@@ -14,8 +14,10 @@ export interface IAddressBase {
   ProvinceId: number;
   DistrictId: number;
   WardId: number;
-  StreetId: number;
-  AddressNumber: string;
+  StreetId: number | null;
+  AddressNumber?: string | null;
+  IsNewAddress?: boolean;
+  HasOfficialAddress?: boolean;
 
   Lng?: number;
   Lat?: number;

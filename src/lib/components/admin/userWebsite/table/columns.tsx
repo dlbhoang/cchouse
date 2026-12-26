@@ -29,7 +29,7 @@ export const columns = ({
   onBlock,
 }: Props): ColumnsType<IUserWebsiteResponse> => [
   {
-    title: "STT",
+    title: "Mã",
     dataIndex: "Id",
     render(value, record) {
       return (
@@ -48,10 +48,20 @@ export const columns = ({
           <Link href={`${url}/${record.Id}`}>
             <Text strong>{value}</Text>
           </Link>
-          <Tag color={tagColorMap[record.TypeName]}>{record.TypeName}</Tag>
         </Space>
       );
     },
+  },
+  {
+    title: (
+      <span>
+        Nhận diện KH <Text type="danger">*</Text>
+      </span>
+    ),
+    dataIndex: "TypeName",
+    render: (value: string) => (
+      <Tag color={tagColorMap[value]}>{value}</Tag>
+    ),
   },
   {
     title: "Thông tin",
@@ -80,7 +90,11 @@ export const columns = ({
     },
   },
   {
-    title: "Mục đích",
+    title: (
+      <span>
+        Mục đích <Text type="danger">*</Text>
+      </span>
+    ),
     dataIndex: ["UserWebsiteDemand", "BasicDemandNames"],
     render: (value, record) => {
       return (

@@ -20,7 +20,10 @@ export default async function Page({ searchParams }: Props) {
   return (
     <>
       <FeedPage searchParams={sParams} />
-      <FloatBtn href={`${AppRoutes.feed.url}/add`} />
+      <FloatBtn
+        href={`${AppRoutes.feed.url}/add`}
+        addButtonClassName="feed-management-add-button"
+      />
     </>
   );
 }

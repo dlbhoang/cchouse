@@ -67,10 +67,10 @@ interface WardConversionResult extends ISearchWardDto {
 // Constants
 // ─────────────────────────────────────────────
 const AGENCY_TAGS = [
+  "Ủy ban nhân dân phường",
   "Văn phòng công chứng",
   "Văn phòng đất đai",
   "Chi cục thuế",
-  "Ủy ban nhân dân phường",
   "Tòa án",
   "Sở tư pháp",
   "Thừa phát lại",
@@ -87,9 +87,9 @@ const AGENCY_DROPDOWN_FIELDS = [
 // Schema
 // ─────────────────────────────────────────────
 const schema = z.object({
-  ProvinceId: z.coerce.number().min(1, { message: "Vui lòng chọn Tỉnh / Thành phố" }),
-  DistrictId: z.coerce.number(),
-  WardId: z.coerce.number().min(1, { message: "Vui lòng chọn Phường / Xã" }),
+  ProvinceId: z.coerce.number<number>().min(1, { message: "Vui lòng chọn Tỉnh / Thành phố" }),
+  DistrictId: z.coerce.number<number>(),
+  WardId: z.coerce.number<number>().min(1, { message: "Vui lòng chọn Phường / Xã" }),
 });
 type AddressFormValues = z.infer<typeof schema>;
 
@@ -176,21 +176,24 @@ function buildAllAgencyGroups(
   }).filter((group) => group.items.length > 0);
 }
 
+// Dữ liệu cơ quan đánh mã phường riêng, không trùng mã trong database, nên phải khớp theo tên.
+function normalize(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/^(phuong|xa|dac khu)\s+/i, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 function findAgencyWardsFromLegacyAddress(
   wards: WardAgencyData[],
   wardName: string,
   districtName: string
 ) {
-  const normalize = (value: string) =>
-    value
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d")
-      .toLowerCase()
-      .replace(/^(phuong|xa|dac khu)\s+/i, "")
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-
   const ward = normalize(wardName);
   const numericWard = ward.match(/(?:^|\s)p\s*0*(\d+)(?:\s|$)/)?.[1]
     ?? (/^\d+$/.test(ward) ? ward : undefined);
@@ -476,7 +479,7 @@ const WardLookupDialog = ({
   open: boolean;
   onClose: () => void;
 }) => {
-  const [activeTab, setActiveTab] = useState<WardLookupTab>("agency");
+  const [activeTab, setActiveTab] = useState<WardLookupTab>("conversion");
   const [searchByNewAddress, setSearchByNewAddress] = useState(false);
   const [agencyWards, setAgencyWards] = useState<WardAgencyData[]>([]);
   const [agencyGroups, setAgencyGroups] = useState<AgencyGroup[]>([]);
@@ -517,9 +520,28 @@ const WardLookupDialog = ({
   });
   const selectedWardId = conversionForm.watch("WardId");
   const selectedDistrictId = conversionForm.watch("DistrictId");
+  const [showResult, setShowResult] = useState(false);
+  const [showAgencies, setShowAgencies] = useState(false);
+
+  // Đã chọn phường thì chỉ tra cơ quan của phường đó; chưa chọn thì tra trên toàn bộ danh sách.
+  const visibleGroups = conversionWards.length
+    ? buildAllAgencyGroups(
+        // Danh sách cơ quan chỉ có TP. Hồ Chí Minh (mã tỉnh 1).
+        Number(conversionForm.getValues("ProvinceId")) === 1
+          ? agencyWards.filter((ward) => conversionWards.some((item) => normalize(item.WardName) === normalize(ward.WardName)))
+          : []
+      )
+    : agencyGroups;
+
+  // Lựa chọn lưu theo vị trí trong danh sách nên phải bỏ khi danh sách đổi.
+  useEffect(() => {
+    setSelectedAgencyItems({});
+    setShowAgencies(false);
+  }, [conversionWards]);
 
   useEffect(() => {
     let active = true;
+    setShowResult(false);
     setConversionWards([]);
     setConversionAddress("");
 
@@ -555,8 +577,7 @@ const WardLookupDialog = ({
         }
         let mappedWards: WardConversionResult[] = [];
         if (searchByNewAddress) {
-          const currentWard = agencyWards.find((ward) => ward.WardId === Number(selectedWardId))
-            ?? agencyWards.find((ward) => ward.WardName.toLocaleLowerCase() === selectedWardName.toLocaleLowerCase());
+          const currentWard = agencyWards.find((ward) => normalize(ward.WardName) === normalize(selectedWardName));
           const oldAddresses = mergeRecords
             .filter((record) => record.NewWardId === Number(selectedWardId))
             .map((record) => `${record.OldWardName}, ${record.OldDistrictName} cũ`);
@@ -668,6 +689,7 @@ const WardLookupDialog = ({
 
   const handleResetAgency = () => {
     setSelectedAgencyItems({});
+    setShowAgencies(false);
   };
 
   const handleClose = () => {
@@ -743,7 +765,7 @@ const WardLookupDialog = ({
   const renderAgencyDropdowns = () => (
     <>
       {AGENCY_DROPDOWN_FIELDS.map((agencyType) => {
-        const group = agencyGroups.find((item) => item.label === agencyType);
+        const group = visibleGroups.find((item) => item.label === agencyType);
         const items = group?.items ?? [];
 
         return (
@@ -788,12 +810,20 @@ const WardLookupDialog = ({
     </>
   );
 
-  const selectedAgencyResults = agencyGroups.flatMap((group) => {
+  const modeToggle = (
+    <div className="mb-4 flex h-10 items-center justify-between self-stretch rounded-[6px] border border-[#E5E5E5] bg-[linear-gradient(90deg,_var(--Neutral-Gray-3,_#E5E5E5)_0%,_var(--Neutral-White,_#FFF)_100%)] px-2">
+      <span className="text-sm text-neutral-950 font-[family-name:var(--font-inter,Inter,sans-serif)]">Tìm theo địa chỉ mới sau sáp nhập</span>
+      <ToggleSwitch checked={searchByNewAddress} onChange={handleConversionModeChange} />
+    </div>
+  );
+
+  const selectedAgencyResults = visibleGroups.flatMap((group) => {
     const selectedIndices = selectedAgencyItems[group.label] ?? [];
     const items = selectedIndices
       .map((index) => group.items[Number(index)])
       .filter(Boolean);
-    return items.length > 0 ? [{ ...group, items }] : [];
+    if (items.length > 0) return [{ ...group, items }];
+    return showAgencies ? [group] : [];
   });
   const hasSelectedAgencies = selectedAgencyResults.length > 0;
 
@@ -802,7 +832,7 @@ const WardLookupDialog = ({
       <DialogContent
         ref={dialogBodyRef}
         overlayClassName="bg-black/30"
-        className="p-0 gap-0 w-[1152px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-32px)] flex flex-col overflow-visible rounded-xl"
+        className="p-0 gap-0 w-[1152px] max-w-[calc(var(--app-vw100)-32px)] max-h-[calc(var(--app-vh100)-32px)] flex flex-col overflow-visible rounded-xl"
       >
         <div className="flex flex-1 min-h-0 flex-col bg-white overflow-visible">
 
@@ -831,19 +861,26 @@ const WardLookupDialog = ({
                         <span className="mb-4 text-sm font-bold text-neutral-950 font-[family-name:var(--font-inter,Inter,sans-serif)]">
                           Chọn địa chỉ cần chuyển đổi
                         </span>
-                        <div className="mb-4 flex h-10 items-center justify-between self-stretch rounded-[6px] border border-[#E5E5E5] bg-[linear-gradient(90deg,_var(--Neutral-Gray-3,_#E5E5E5)_0%,_var(--Neutral-White,_#FFF)_100%)] px-2">
-                          <span className="text-sm text-neutral-950 font-[family-name:var(--font-inter,Inter,sans-serif)]">Tìm theo địa chỉ mới sau sáp nhập</span>
-                          <ToggleSwitch checked={searchByNewAddress} onChange={handleConversionModeChange} />
-                        </div>
+                        {modeToggle}
                         {renderAddressFields(searchByNewAddress)}
-                        <button
-                          type="button"
-                          className="mt-1 flex items-center justify-center gap-2 rounded-[10px] border border-neutral-200 bg-white px-6 py-2 transition-colors hover:bg-neutral-50 font-[family-name:var(--font-inter,Inter,sans-serif)]"
-                          onClick={handleResetConversion}
-                        >
-                          <RefreshCw className="h-4 w-4 text-neutral-950" />
-                          <span className="text-base font-medium text-neutral-950">Đặt lại</span>
-                        </button>
+                        <div className="mt-1 flex gap-2">
+                          <button
+                            type="button"
+                            className="flex flex-1 items-center justify-center gap-2 rounded-[10px] border border-neutral-200 bg-white whitespace-nowrap px-3 py-2 sm:px-6 transition-colors hover:bg-neutral-50 font-[family-name:var(--font-inter,Inter,sans-serif)]"
+                            onClick={handleResetConversion}
+                          >
+                            <RefreshCw className="h-4 w-4 text-neutral-950" />
+                            <span className="text-base font-medium text-neutral-950">Đặt lại</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="flex-[1.75] rounded-[10px] bg-[#0588F0] whitespace-nowrap px-3 py-2 sm:px-6 text-base font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            disabled={conversionWards.length === 0}
+                            onClick={() => setShowResult(true)}
+                          >
+                            Chuyển đổi ngay
+                          </button>
+                        </div>
                       </div>
                     </Form>
                   ) : (
@@ -851,15 +888,34 @@ const WardLookupDialog = ({
                       <span className="mb-4 text-sm font-bold text-neutral-950 font-[family-name:var(--font-inter,Inter,sans-serif)]">
                         Chọn cơ quan cần tra cứu
                       </span>
+                      <Form {...conversionForm}>
+                        <div className="flex flex-col">
+                          {modeToggle}
+                          {renderAddressFields(searchByNewAddress)}
+                        </div>
+                      </Form>
                       {renderAgencyDropdowns()}
+                      <div className="mt-1 flex gap-2">
                       <button
                         type="button"
-                        className="mt-1 flex items-center justify-center gap-2 rounded-[10px] border border-neutral-200 bg-white px-6 py-2 transition-colors hover:bg-neutral-50 font-[family-name:var(--font-inter,Inter,sans-serif)]"
-                        onClick={handleResetAgency}
+                        className="flex flex-1 items-center justify-center gap-2 rounded-[10px] border border-neutral-200 bg-white px-6 py-2 transition-colors hover:bg-neutral-50 font-[family-name:var(--font-inter,Inter,sans-serif)]"
+                        onClick={() => {
+                          handleResetConversion();
+                          handleResetAgency();
+                        }}
                       >
                         <RefreshCw className="h-4 w-4 text-neutral-950" />
                         <span className="text-base font-medium text-neutral-950">Đặt lại</span>
                       </button>
+                      <button
+                        type="button"
+                        className="flex-[1.75] rounded-[10px] bg-[#0588F0] whitespace-nowrap px-3 py-2 sm:px-6 text-base font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={conversionWards.length === 0}
+                        onClick={() => setShowAgencies(true)}
+                      >
+                        Chuyển đổi ngay
+                      </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -868,11 +924,11 @@ const WardLookupDialog = ({
               {/* ── RIGHT ── */}
               <div className="flex flex-1 min-w-0 min-h-0 flex-col">
                 <span className="mb-4 text-sm font-bold text-neutral-950 font-[family-name:var(--font-inter,Inter,sans-serif)]">
-                  Kết quả
+                  {activeTab === "conversion" ? "Kết quả chuyển đổi" : "Kết quả"}
                 </span>
 
                 <div className="flex-1 min-h-0 w-full overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-transparent hover:scrollbar-thumb-neutral-400">
-                  {(activeTab === "conversion" ? conversionWards.length === 0 : !hasSelectedAgencies) && (
+                  {(activeTab === "conversion" ? !showResult : !hasSelectedAgencies && !showAgencies) && (
                     <div className="flex min-h-[280px] flex-col items-center justify-center self-stretch rounded-xl border border-solid border-neutral-200 bg-white py-11">
                       <Image
                         src="/icon.png"
@@ -885,9 +941,8 @@ const WardLookupDialog = ({
                     </div>
                   )}
 
-                  {activeTab === "conversion" && conversionWards.length > 0 && (
+                  {activeTab === "conversion" && showResult && (
                     <div className="flex w-full flex-col gap-4">
-                      <h3 className="m-0 text-sm font-bold text-neutral-950">Kết quả chuyển đổi</h3>
                       {conversionWards.map((ward) => (
                         <div key={ward.WardId} className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-4">
                           <div className="text-sm text-neutral-950">
@@ -904,9 +959,16 @@ const WardLookupDialog = ({
                                 ? `${ward.WardName} (chưa xác định duy nhất)`
                                 : ward.ConvertedAddress ?? ward.WardName}
                           </div>
+                          {!searchByNewAddress && (ward.MergedFrom?.length ?? 0) > 0 && (
+                            <div className="text-sm text-neutral-500">Sáp nhập từ: {ward.MergedFrom?.join(", ")}</div>
+                          )}
                         </div>
                       ))}
                     </div>
+                  )}
+
+                  {activeTab === "agency" && showAgencies && !hasSelectedAgencies && (
+                    <p className="text-sm text-neutral-500">Chưa có dữ liệu cơ quan cho phường này.</p>
                   )}
 
                   {activeTab === "agency" && hasSelectedAgencies && (

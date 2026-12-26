@@ -49,6 +49,7 @@ export interface IPropFeedResponse extends IPropFeedRequest {
   CustomDisplayStructures?: string;
 
   ProvinceId: number;
+  ProvinceName?: string;
   DistrictName: string;
   WardName: string;
   StreetName: string;

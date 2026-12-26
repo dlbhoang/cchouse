@@ -13,7 +13,7 @@ const MyCard = ({ title, extra, children, size, ...props }: CardProps) => {
         header: cardHeadStyle,
       }}
       style={{ boxShadow: 'none' }}
-      bordered={false}
+      variant="borderless"
       extra={extra}
       {...props}
     >

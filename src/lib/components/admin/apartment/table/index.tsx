@@ -40,7 +40,7 @@ export const ApartmentTable = ({
       selectedRows: IApartmentResponse[]
     ) => {
       console.log(
-        `selectedRowKeys: ${selectedRowKeys}`,
+        `selectedRowKeys: ${String(selectedRowKeys)}`,
         "selectedRows: ",
         selectedRows
       );
@@ -63,7 +63,6 @@ export const ApartmentTable = ({
       loading={loading}
       data={data}
       cols={columns}
-      bordered
       onRowClick={(row) => onSelect(row.Id ?? 0)}
     />
   );

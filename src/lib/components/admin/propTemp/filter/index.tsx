@@ -1,18 +1,17 @@
 import { Col, Form, Input, Row } from "antd";
+// Khu vực / Vị trí are styled here; without it they render bare on a direct load.
+import "@/lib/components/admin/property/filter/property-filter.css";
+import "@/lib/components/shared/MySelect/compact-filter-triggers.css";
 import { useEffect } from "react";
 
-import {
-  AdvPropSearch,
-  AreaFilter,
-  DateFilter,
-  PriceFilter,
-} from "@/lib/components/shared/MyFormItem";
-import {
-  AddressSelectCustom,
-  LocationSelectCustom,
-  PropTypeSelect,
-  TransTypeSelect,
-} from "@/lib/components/shared/MySelect";
+import { AdvPropSearch } from "@/lib/components/shared/MyFormItem/AdvPropSearch";
+import { AreaFilter } from "@/lib/components/shared/MyFormItem/AreaFilter";
+import { DateFilter } from "@/lib/components/shared/MyFormItem/DateFilter";
+import { PriceFilter } from "@/lib/components/shared/MyFormItem/PriceFilter";
+import { AddressSelectCustom } from "@/lib/components/shared/MySelect/Address/AddressSelectCustom";
+import { LocationSelectCustom } from "@/lib/components/shared/MySelect/Property/LocationSelectCustom";
+import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
+import { TransTypeSelect } from "@/lib/components/shared/MySelect/Property/TransTypeSelect";
 import SelectBase from "@/lib/components/shared/MySelect/base/SelectBase";
 import { ETransType } from "@/lib/core/enum";
 import { convertToNumber } from "@/lib/core/utils/myFormat";
@@ -179,6 +178,7 @@ const PropTempFilter = ({ model, onSubmit }: Props) => {
 
   return (
     <Form
+      className="compact-filter-triggers"
       name="basic"
       onFinish={onSubmit}
       autoComplete="off"

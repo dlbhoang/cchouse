@@ -4,8 +4,8 @@ import {Col, Form, Input, Row} from "antd";
 import { useEffect, useState } from "react";
 import { mutate } from "swr";
 
-import { UploadItem } from "@/lib/components/shared/MyFormItem";
-import { UserAdminSelect } from "@/lib/components/shared/MySelect";
+import { UploadItem } from "@/lib/components/shared/MyFormItem/UploadItem";
+import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
 import { ETableName } from "@/lib/core/enum";
 import type { INotiRequest } from "@/services/api/notifications/INoti";
 import notiApi from "@/services/api/notifications/notiApi";

@@ -2,11 +2,12 @@ import { Dropdown, Form, Input } from "antd";
 import { ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { NewsStatusSelect, UserAdminSelect } from "@/lib/components/shared/MySelect";
+import { NewsStatusSelect } from "@/lib/components/shared/MySelect/NewsStatusSelect";
+import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
 import { INewsOpts } from "@/lib/interfaces/filter/ISearchOptions";
 
-import FloatingFieldStyle from "./FloatingFieldStyle";
+import "./news-filter.css";
 import FloatingField from "./FloatingField";
 import NewsDateFilter from "./NewsDateFilter";
 
@@ -119,8 +120,8 @@ const NewsFilter = ({ model, onSubmit, extra }: Props) => {
         placement="bottomLeft"
         overlayClassName="news-source-menu"
         onOpenChange={handleSourceOpenChange}
-        dropdownRender={(menu) => (
-          <div style={{ width: 240, maxWidth: "calc(100vw - 32px)" }}>{menu}</div>
+        popupRender={(menu) => (
+          <div style={{ width: 240, maxWidth: "calc(var(--app-vw100) - 32px)" }}>{menu}</div>
         )}
       >
         <div
@@ -219,7 +220,6 @@ const NewsFilter = ({ model, onSubmit, extra }: Props) => {
       form={form}
       layout="vertical"
     >
-      <FloatingFieldStyle />
       {hiddenFormItems}
       <div className="news-filter-outer">
         <div className="news-filter-toolbar">

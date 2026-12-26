@@ -17,8 +17,8 @@ import ProvinceAutocomplete from "@/lib/components/shared/Autocomplete/province"
 import BottomFixed from "@/lib/components/shared/BottomFixed";
 import DateRange from "@/lib/components/shared/components/date-range";
 import MyCard from "@/lib/components/shared/MyCard";
-import { PhoneNumber } from "@/lib/components/shared/MyFormItem";
-import { LiteracySelect } from "@/lib/components/shared/MySelect";
+import { PhoneNumber } from "@/lib/components/shared/MyFormItem/PhoneNumber";
+import { LiteracySelect } from "@/lib/components/shared/MySelect/UserAdmin/LiteracySelect";
 import { GenderSelect } from "@/lib/components/shared/MySelect/GenderSelect";
 import PriceAutoComplete from "@/lib/components/shared/PriceAutoComplete";
 import { appConst } from "@/lib/core/configs/appConst";
@@ -215,9 +215,9 @@ const RecruitmentForm = ({ model }: Props) => {
       name="basic"
       initialValues={{
         IsHidden: true,
-        ContactPhone: userBranch?.ContactPhone,
-        ContactAddress: CombineAddress({ ...userBranch }),
-        ContactEmail: userBranch?.ContactEmail,
+        ContactPhone: userBranch?.Contact.Phone,
+        ContactAddress: CombineAddress(userBranch?.Address),
+        ContactEmail: userBranch?.Contact.Email,
       }}
       onFinish={onFinish}
       onFinishFailed={globalHandleFailed(form)}

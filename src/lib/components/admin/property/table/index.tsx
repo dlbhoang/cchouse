@@ -1,7 +1,6 @@
 import { ColumnsType } from "antd/lib/table";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { useMediaQuery } from "react-responsive";
 import { mutate } from "swr";
 import ImagesPreview from "@/lib/components/shared/ImagesPreview";
 import { DeletedImgModal } from "@/lib/components/shared/MyModal";
@@ -56,7 +55,7 @@ export const PropertyTable = ({
 
   const { data: session } = useSession();
   const { listCompare, toggleCompare } = usePropStore();
-  const isMobile = useMediaQuery({ query: "(max-width: 760px)" });
+  const [isMobile, setIsMobile] = useState(false);
   const [images, setImages] = useState<IMyUploadFile[]>([]);
   const [openImages, setOpenImages] = useState<boolean>(false);
   const [selectedData, setSeletedData] = useState<IPropResponse>();
@@ -105,6 +104,15 @@ export const PropertyTable = ({
   const handleHistoryCancel = () => {
     setOpenHistory(false);
   };
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 760px)");
+    const updateMobileState = () => setIsMobile(mediaQuery.matches);
+
+    updateMobileState();
+    mediaQuery.addEventListener("change", updateMobileState);
+    return () => mediaQuery.removeEventListener("change", updateMobileState);
+  }, []);
 
   useEffect(() => {
     const props = Array.isArray(data?.data) ? data.data : [];
@@ -159,8 +167,10 @@ export const PropertyTable = ({
             onOpenVideo={(video) => openVideoModal(true, video)}
             onToggleSaved={async (id) => {
               await userAdminApi.toggleSaveProp(id);
-              mutate(propertyApi.mutateKey);
-              mutate(userAdminApi.mutateSavePropsKey);
+              await Promise.all([
+                mutate(propertyApi.mutateKey),
+                mutate(userAdminApi.mutateSavePropsKey),
+              ]);
             }}
             onCompare={toggleCompare}
           />
@@ -175,8 +185,10 @@ export const PropertyTable = ({
               (x) => x.TransType === searchOptions.TransType
             )}
             cols={cols}
+            // sum of column widths (fits inside the 1px border); without it header and body size separately
+            scrollX={1298}
             useCustomPagination
-            scrollY={!isPropCart ? "max(240px, calc(100dvh - 500px))" : undefined}
+            scrollY={!isPropCart ? "max(240px, calc(var(--app-vh100) - 502px))" : undefined}
             onPageIndexChange={onPageIndexChange}
           />
         ) : (
@@ -188,8 +200,10 @@ export const PropertyTable = ({
             searchOptions={searchOptions}
             data={data?.data || []}
             cols={cols}
+            // sum of column widths (fits inside the 1px border); without it header and body size separately
+            scrollX={1298}
             useCustomPagination
-            scrollY={!isPropCart ? "max(240px, calc(100dvh - 500px))" : undefined}
+            scrollY={!isPropCart ? "max(240px, calc(var(--app-vh100) - 502px))" : undefined}
             onPageIndexChange={onPageIndexChange}
           />
         )}

@@ -5,25 +5,21 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
-import {
-  AdvPropSearch,
-  AreaFilter,
-  AuctionCheckbox,
-  CountRangeFilter,
-  DateFilter,
-  FloatingField,
-  PriceFilter,
-} from "@/lib/components/shared/MyFormItem";
-import {
-  AddressSelectCustom,
-  CustomerTypeSelect,
-  DirectionSelect,
-  FurnitureSelect,
-  LawSelect,
-  LocationSelectCustom,
-  PropTypeSelect,
-  UserAdminSelect,
-} from "@/lib/components/shared/MySelect";
+import { AdvPropSearch } from "@/lib/components/shared/MyFormItem/AdvPropSearch";
+import { AreaFilter } from "@/lib/components/shared/MyFormItem/AreaFilter";
+import { AuctionCheckbox } from "@/lib/components/shared/MyFormItem/AuctionCheckbox";
+import { CountRangeFilter } from "@/lib/components/shared/MyFormItem/CountRangeFilter";
+import { DateFilter } from "@/lib/components/shared/MyFormItem/DateFilter";
+import { FloatingField } from "@/lib/components/shared/MyFormItem/FloatingField";
+import { PriceFilter } from "@/lib/components/shared/MyFormItem/PriceFilter";
+import { AddressSelectCustom } from "@/lib/components/shared/MySelect/Address/AddressSelectCustom";
+import { CustomerTypeSelect } from "@/lib/components/shared/MySelect/Customer/CustomerTypeSelect";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
+import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
+import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
+import { LocationSelectCustom } from "@/lib/components/shared/MySelect/Property/LocationSelectCustom";
+import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
+import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
 import { ETransType } from "@/lib/core/enum";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { additionalFilterSummary, hasAdvancedFilters } from "./activeFilters";
@@ -97,11 +93,10 @@ export const MobileView = ({
 
       <LucideDrawer
         title="Bộ lọc"
-        forceRender={mapMode}
         placement="bottom"
         onClose={handleDrawerClose}
         open={isDrawerOpen}
-        height="90vh"
+        height="calc(90*var(--app-vh))"
         className={`property-filter-mobile-drawer ${mapMode ? "property-filter-map-mobile-drawer" : ""}`}
         footer={
           <Flex gap={12}>

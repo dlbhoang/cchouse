@@ -8,32 +8,26 @@ import {
   RefreshCw,
   RotateCcw,
   X,
-  SlidersHorizontal,
-  RotateCw,
   Search,
 } from "lucide-react";
 import { useState } from "react";
 import { useAdminContext } from "@/lib/stored";
-import {
-  AdvPropSearch,
-  AreaFilter,
-  AuctionCheckbox,
-  CountRangeFilter,
-  DateFilter,
-  FloatingField,
-  PriceFilter,
-} from "@/lib/components/shared/MyFormItem";
-import {
-  AddressSelectCustom,
-  CustomerTypeSelect,
-  DirectionSelect,
-  FurnitureSelect,
-  LawSelect,
-  LocationSelectCustom,
-  PropTypeSelect,
-  TransStatusSelect,
-  UserAdminSelect,
-} from "@/lib/components/shared/MySelect";
+import { AdvPropSearch } from "@/lib/components/shared/MyFormItem/AdvPropSearch";
+import { AreaFilter } from "@/lib/components/shared/MyFormItem/AreaFilter";
+import { AuctionCheckbox } from "@/lib/components/shared/MyFormItem/AuctionCheckbox";
+import { CountRangeFilter } from "@/lib/components/shared/MyFormItem/CountRangeFilter";
+import { DateFilter } from "@/lib/components/shared/MyFormItem/DateFilter";
+import { FloatingField } from "@/lib/components/shared/MyFormItem/FloatingField";
+import { PriceFilter } from "@/lib/components/shared/MyFormItem/PriceFilter";
+import { AddressSelectCustom } from "@/lib/components/shared/MySelect/Address/AddressSelectCustom";
+import { CustomerTypeSelect } from "@/lib/components/shared/MySelect/Customer/CustomerTypeSelect";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
+import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
+import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
+import { LocationSelectCustom } from "@/lib/components/shared/MySelect/Property/LocationSelectCustom";
+import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
+import { TransStatusSelect } from "@/lib/components/shared/MySelect/Property/TransStatusSelect";
+import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
 import { ETransType } from "@/lib/core/enum";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { additionalFilterSummary, hasAdvancedFilters } from "./activeFilters";
@@ -140,7 +134,7 @@ export const DesktopView = ({
           ) : (
             <LucideSelect
               className="property-trans-type-select"
-              popupClassName="property-trans-type-dropdown"
+              classNames={{ popup: { root: "property-trans-type-dropdown" } }}
               options={[
                 { label: "Mua bán", value: ETransType.sell },
                 { label: "Cho thuê", value: ETransType.rent },
@@ -159,6 +153,7 @@ export const DesktopView = ({
               }
               handleRefresh={handleRefresh}
               showVoice={!mapMode}
+              dropdownAlignOffset={!mapMode ? [-13, 1] : undefined}
             />
           </div>
         </div>
@@ -181,6 +176,7 @@ export const DesktopView = ({
               mode="multiple"
               transType={model?.TransType || ETransType.sell}
               placeholder="Trạng thái"
+              classNames={{ popup: { root: "property-admin-status-dropdown" } }}
               allowClear
             />
           </Form.Item>
@@ -197,7 +193,7 @@ export const DesktopView = ({
 
         <Button
           htmlType="button"
-          icon={mapMode ? <RotateCcw size={16} /> : <RotateCw size={16} />}
+          icon={<RotateCcw size={16} />}
           className="property-filter-reset-btn"
           onClick={handleRefresh}
           aria-label="Làm mới bộ lọc"
@@ -242,7 +238,7 @@ export const DesktopView = ({
                     mode="multiple"
                     placeholder="Loại BĐS"
                     showSearch={false}
-                    popupClassName="property-admin-proptype-dropdown"
+                    classNames={{ popup: { root: "property-admin-proptype-dropdown" } }}
                   />
                 </Form.Item>
               </FloatingField>
@@ -253,7 +249,7 @@ export const DesktopView = ({
         <Tooltip trigger={["hover", "focus"]} title={additionalFilters.length ? <ul className="property-filter-summary">{additionalFilters.map((item) => <li key={item}>{item}</li>)}</ul> : undefined}>
         <Button
           htmlType="button"
-          icon={mapMode ? <ListFilterPlus size={16} /> : <SlidersHorizontal size={16} />}
+          icon={<ListFilterPlus size={16} />}
           className={`property-filter-more-btn ${mapMode && hasAdvancedFilters(model) ? "is-active" : ""} ${moreOpen ? "is-open" : ""}`}
           aria-expanded={moreOpen}
           aria-haspopup="dialog"
@@ -268,7 +264,6 @@ export const DesktopView = ({
 
       <LucideModal
         title="Bộ lọc"
-        forceRender={mapMode}
         open={moreOpen}
         onCancel={() => setMoreOpen(false)}
         centered
@@ -398,7 +393,7 @@ export const DesktopView = ({
                     showAllOption={mapMode}
                     placement={mapMode ? "bottomLeft" : undefined}
                     listHeight={mapMode ? 384 : undefined}
-                    popupClassName={mapMode ? "map-filter-legal-dropdown" : undefined}
+                    classNames={mapMode ? { popup: { root: "map-filter-legal-dropdown" } } : undefined}
                     builtinPlacements={mapMode ? customerDropdownPlacements : undefined}
                   />
                 </Form.Item>
@@ -425,11 +420,14 @@ export const DesktopView = ({
                     placeholder="Chọn"
                     placement="bottomLeft"
                     listHeight={mapMode ? 240 : 360}
-                    popupClassName={
+                    classNames={{
+                      popup: {
+                        root:
                       mapMode
                         ? "map-filter-customer-dropdown"
-                        : "property-filter-customer-dropdown"
-                    }
+                        : "property-filter-customer-dropdown",
+                      },
+                    }}
                     builtinPlacements={
                       mapMode
                         ? customerDropdownPlacements

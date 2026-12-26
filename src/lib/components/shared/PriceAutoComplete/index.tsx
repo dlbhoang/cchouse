@@ -1,6 +1,6 @@
 import { InputNumber as LucideInputNumber } from "@/lib/components/antd-lucide";
 import type { MenuProps } from "antd";
-import { Dropdown } from "antd";
+import { Dropdown, Space } from "antd";
 import { ReactNode, useState } from "react";
 
 import { FormatNumber } from "@/lib/core/utils/myFormat";
@@ -10,6 +10,7 @@ const mockVal = (val: number, up = 1000) => val * up;
 
 type Props = {
   addonAfter?: ReactNode;
+  placeholder?: string;
 };
 
 const PriceAutoComplete = ({
@@ -17,6 +18,7 @@ const PriceAutoComplete = ({
   value,
   onChange,
   addonAfter,
+  placeholder,
 }: SelectType & Props) => {
   const [openDropdown, setOpenDropdown] = useState<boolean>(false);
   const [items, setItems] = useState<MenuProps["items"]>([]);
@@ -57,13 +59,16 @@ const PriceAutoComplete = ({
       disabled={disabled}
       onOpenChange={setOpenDropdown}
     >
-      <LucideInputNumber
-        style={{ width: "100%" }}
-        value={Number(value)}
-        onChange={handleInputChange}
-        formatter={FormatNumber}
-        addonAfter={addonAfter}
-      />
+      <Space.Compact style={{ width: "100%" }}>
+        <LucideInputNumber
+          style={{ flex: 1 }}
+          value={Number(value)}
+          onChange={handleInputChange}
+          formatter={FormatNumber}
+          placeholder={placeholder}
+        />
+        {addonAfter}
+      </Space.Compact>
     </Dropdown>
   );
 };

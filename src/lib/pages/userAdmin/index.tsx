@@ -1,6 +1,7 @@
 "use client";
 import { Card } from "antd";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import UserAdminFilter from "@/lib/components/admin/userAdmin/form/filter";
 import UserAdminTable from "@/lib/components/admin/userAdmin/table";
@@ -9,9 +10,14 @@ import type { IUserAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import userAdminApi from "@/services/api/userAdmin/userAdminApi";
 
 const UserAdminPage = () => {
+  const searchParams = useSearchParams();
+  const branchId = Number(searchParams.get("BranchId"));
   const [searchOptions, setSearchOptions] = useState<IUserAdminOpts>({
     ...baseFilter,
     Status: 1,
+    ...(Number.isInteger(branchId) && branchId > 0
+      ? { BranchId: branchId }
+      : {}),
   });
 
   const { data, isValidating, mutate } = userAdminApi.useGet(searchOptions);
@@ -47,7 +53,7 @@ const UserAdminPage = () => {
   };
   return (
     <Card>
-      <UserAdminFilter onSubmit={handleFilter} model={searchOptions} />
+        <UserAdminFilter onSubmit={handleFilter} model={searchOptions} />
 
       <UserAdminTable
         loading={isValidating}

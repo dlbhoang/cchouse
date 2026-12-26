@@ -9,12 +9,10 @@ import {
 } from "antd";
 import VideoUpload from "@/lib/components/shared/components/video-upload";
 
-import { UploadItem } from "@/lib/components/shared/MyFormItem";
-import {
-  LawSelect,
-  PropTypeSelect,
-  UtilitySelect,
-} from "@/lib/components/shared/MySelect";
+import { UploadItem } from "@/lib/components/shared/MyFormItem/UploadItem";
+import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
+import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
+import { UtilitySelect } from "@/lib/components/shared/MySelect/UtilitySelect";
 import { ETableName } from "@/lib/core/enum";
 import { IMyUploadFile } from "@/lib/interfaces/custom/IMyUploadFile";
 import { IApartmentRequest } from "@/services/api/apartment/IApartment";

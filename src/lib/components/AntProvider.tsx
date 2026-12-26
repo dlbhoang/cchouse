@@ -24,18 +24,28 @@ const AntProvider = ({
       locale={locale}
       theme={{
         token: {
-          colorPrimary: designTheme ? "#0688f0" : "#89bf04",
-          fontFamily: designTheme ? "Inter,sans-serif" : "SF-UI-Display,sans-serif",
+          // Figma dùng một màu thương hiệu và phông Inter cho mọi trang.
+          colorPrimary: adminDesignTheme.colorPrimary,
+          colorPrimaryHover: adminDesignTheme.colorPrimaryHover,
+          colorPrimaryActive: adminDesignTheme.colorPrimaryActive,
+          fontFamily: adminDesignTheme.fontFamily,
+          colorError: "#dc3e42",
+          colorInfo: adminDesignTheme.colorPrimary,
+          colorLink: adminDesignTheme.colorPrimary,
+          colorLinkHover: adminDesignTheme.colorPrimaryHover,
+          colorLinkActive: adminDesignTheme.colorPrimaryActive,
+          // Mọi bộ lọc/ô nhập dùng chung cỡ Figma (40px, bo 10px), kể cả trang chưa làm lại giao diện.
+          controlHeight: adminDesignTheme.controlHeight,
+          borderRadius: adminDesignTheme.borderRadius,
           ...(designTheme ? adminDesignTheme : {}),
           // 'gitbook-content-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif',
           // fontFamily: '"Be Vietnam Pro", sans-serif',
         },
         components: {
-          Button: {
-            dangerColor: "#faad14",
-          },
+          // Nút trong Figma: chữ 16px, đậm 500.
+          Button: { contentFontSize: 16, fontWeight: 500 },
           Segmented: {
-            itemSelectedBg: designTheme ? "#0688f0" : "#89bf04",
+            itemSelectedBg: adminDesignTheme.colorPrimary,
             itemSelectedColor: "#ffffff",
             trackBg: "#ffffff",
           },

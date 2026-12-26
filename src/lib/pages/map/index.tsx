@@ -1,17 +1,18 @@
 "use client";
 
-import {Button, ConfigProvider} from "antd";
+import { Button, ConfigProvider, Modal } from "antd";
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import PropertyFilter from "@/lib/components/admin/property/filter";
+import PropertyDetailDialog from "@/lib/components/admin/property/detail-dialog";
 import { PropListMap } from "@/lib/components/admin/property/propListMap";
 import { ETransType } from "@/lib/core/enum";
 import { objToQueryString } from "@/lib/core/utils/app-func";
 import { hasMapCoordinates } from "@/lib/core/utils/map-coordinates";
 import type { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
-import type { IPropAdminMap } from "@/lib/interfaces/Property/IProp";
+import type { IPropAdminMap, IPropResponse } from "@/lib/interfaces/Property/IProp";
 import { useAdminContext } from "@/lib/stored";
 import propertyApi from "@/services/api/property/propertyApi";
 import { MapServices } from "@/services/api/services/mapServices";
@@ -88,11 +89,17 @@ const filterMapMockProperties = (options: IPropAdminOpts) => {
 const MapPage = () => {
   const { smallScreen, provinces, districts } = useAdminContext();
   const searchParams = useSearchParams();
-  const pathname = usePathname();
   const router = useRouter();
   const [polygon, setPolygon] = useState<any[]>([]);
   const [selectedProperty, setSelectedProperty] = useState<IPropAdminMap>();
   const [isResultsOpen, setIsResultsOpen] = useState(true);
+  const [detailDialog, setDetailDialog] = useState<{
+    open: boolean;
+    data?: IPropResponse;
+    loading: boolean;
+    error: boolean;
+  }>({ open: false, loading: false, error: false });
+  const detailRequestId = useRef(0);
 
   const propertyId = searchParams?.get("PropertyId");
   const isMockMode = searchParams?.get("mapMock") === "1";
@@ -126,16 +133,23 @@ const MapPage = () => {
     () => (isMockMode ? filterMapMockProperties(searchOptions) : undefined),
     [isMockMode, searchOptions],
   );
-  const mapPoints: IPropAdminMap[] =
-    mockProperties ?? (Array.isArray(points?.data) ? points.data : []);
+  const mapPoints: IPropAdminMap[] = useMemo(
+    () => mockProperties ?? (Array.isArray(points?.data) ? points.data : []),
+    [mockProperties, points?.data],
+  );
   useEffect(() => {
-    if (!propertyId) return;
+    if (!propertyId) {
+      setSelectedProperty(undefined);
+      return;
+    }
     const id = Number(propertyId);
-    if (!Number.isSafeInteger(id) || id <= 0) return;
-    const params = new URLSearchParams(searchParams?.toString() ?? "");
-    params.delete("PropertyId");
-    router.replace(`/admin/property/${id}?${new URLSearchParams({ returnTo: `${pathname}?${params}` })}`);
-  }, [propertyId, pathname, router, searchParams]);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      setSelectedProperty(undefined);
+      return;
+    }
+    const property = mapPoints.find((item) => item.Id === id);
+    setSelectedProperty(property);
+  }, [mapPoints, propertyId]);
 
   useEffect(() => {
     let active = true;
@@ -187,7 +201,7 @@ const MapPage = () => {
     delete nextOptions.PropertyId;
     const query = new URLSearchParams(objToQueryString(nextOptions));
     if (isMockMode) query.set("mapMock", "1");
-    router.push(`${pathname}?${query.toString()}`);
+    router.push(`${window.location.pathname}?${query.toString()}`);
   };
 
   const hasCoordinates = mapPoints.some(({ PropAddress }) =>
@@ -197,10 +211,42 @@ const MapPage = () => {
   const selectProperty = (item: IPropAdminMap) => {
     setSelectedProperty(item);
   };
-  const openPropertyDetail = (item: IPropAdminMap) => {
+  const navigateToPropertyDetail = (id: number) => {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.delete("PropertyId");
-    router.push(`/admin/property/${item.Id}?${new URLSearchParams({ returnTo: `${pathname}?${params}` })}`);
+    router.push(`/admin/property/${id}?${new URLSearchParams({ returnTo: `${window.location.pathname}?${params}` })}`);
+  };
+  const openPropertyDetail = async (item: IPropAdminMap) => {
+    const requestId = ++detailRequestId.current;
+    setSelectedProperty(item);
+    setDetailDialog({ open: true, loading: true, error: false });
+    const mockData = mockProperties?.find((property) => property.Id === item.Id);
+    if (mockData) {
+      if (requestId !== detailRequestId.current) return;
+      setDetailDialog({ open: true, data: mockData, loading: false, error: false });
+      return;
+    }
+    try {
+      const permission = await propertyApi.checkPropAccess(item.Id);
+      if (requestId !== detailRequestId.current) return;
+      if (!permission.data.IsAllowed) {
+        setDetailDialog({ open: false, loading: false, error: false });
+        navigateToPropertyDetail(item.Id);
+        return;
+      }
+      const result = await propertyApi.getById(item.Id);
+      if (requestId !== detailRequestId.current) return;
+      if (!result.data?.Id) throw new Error("Property not found");
+      setDetailDialog({ open: true, data: result.data, loading: false, error: false });
+    } catch (error) {
+      if (requestId !== detailRequestId.current) return;
+      console.error("Failed to load property details from the map.", error);
+      setDetailDialog({ open: true, loading: false, error: true });
+    }
+  };
+  const closeDetailDialog = () => {
+    detailRequestId.current += 1;
+    setDetailDialog({ open: false, loading: false, error: false });
   };
   const focusedProperty = selectedProperty
     ? (mapPoints.find(
@@ -209,6 +255,17 @@ const MapPage = () => {
           hasMapCoordinates(item.PropAddress),
       ) ?? selectedProperty)
     : undefined;
+  const requestedPropertyId = Number(propertyId);
+  const requestedPropertyHasNoCoordinates =
+    Boolean(propertyId) &&
+    Number.isSafeInteger(requestedPropertyId) &&
+    requestedPropertyId > 0 &&
+    points !== undefined &&
+    !pointsError &&
+    !mapPoints.some(
+      (item) =>
+        item.Id === requestedPropertyId && hasMapCoordinates(item.PropAddress),
+    );
 
   return (
     <ConfigProvider
@@ -273,6 +330,11 @@ const MapPage = () => {
                   Thử lại
                 </Button>
               </div>
+            ) : requestedPropertyHasNoCoordinates ? (
+              <div className="admin-map-notice" role="status">
+                Bất động sản {requestedPropertyId} chưa có tọa độ nên chưa thể
+                hiển thị vị trí trên bản đồ.
+              </div>
             ) : selectedProperty &&
               !hasMapCoordinates(focusedProperty?.PropAddress) ? (
               <div className="admin-map-notice" role="status">
@@ -296,6 +358,26 @@ const MapPage = () => {
             {isResultsOpen ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
           </button>
         </section>
+        <Modal
+          open={detailDialog.open}
+          title="CHI TIẾT BẤT ĐỘNG SẢN"
+          width={1152}
+          style={{ top: 40 }}
+          className="property-map-detail-modal"
+          rootClassName="property-map-detail-root"
+          footer={null}
+          destroyOnHidden
+          onCancel={closeDetailDialog}
+        >
+          <PropertyDetailDialog
+            open={detailDialog.open}
+            data={detailDialog.data}
+            loading={detailDialog.loading}
+            error={detailDialog.error}
+            mapOverlay
+            onClose={closeDetailDialog}
+          />
+        </Modal>
       </main>
     </ConfigProvider>
   );

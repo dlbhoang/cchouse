@@ -29,7 +29,7 @@ const RenderPhone = ({
     <Space>
       {showIcon && <Phone size={16} />}
       {phones && phones.length > 0 ? (
-        phones.map((e) => <EllipsisText text={e} />)
+        phones.map((e) => <EllipsisText key={e} text={e} />)
       ) : (
         <Text>{appConst.TEXT_DEFAULT}</Text>
       )}

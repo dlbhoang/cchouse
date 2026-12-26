@@ -28,9 +28,10 @@ const ReportSpamPage = ({ searchParams }: Props) => {
   const opts = {
     ...baseFilter,
     ...searchParams,
+    Status: Number(searchParams.Status ?? 0),
   } as IStatusOpts;
 
-  const { data, isLoading, mutate } = reportSpamApi.useGet(opts);
+  const { data, isLoading } = reportSpamApi.useGet(opts);
 
   const onSearchChange = (values: IStatusOpts) => {
     console.log("filter ", values);
@@ -38,16 +39,18 @@ const ReportSpamPage = ({ searchParams }: Props) => {
   };
 
   useEffect(() => {
+    let active = true;
     const fetch = async () => {
-      const result = await reportSpamApi.countStatus(opts);
-      setCountStatus(result.data);
+      try {
+        const result = await reportSpamApi.countStatus(opts);
+        if (active) setCountStatus(result.data);
+      } catch {
+        if (active) setCountStatus([]);
+      }
     };
     fetch();
-  }, []);
-
-  useEffect(() => {
-    mutate();
-  }, [opts]);
+    return () => { active = false; };
+  }, [searchParams]);
 
   return (
     <Card loading={isLoading}>
@@ -62,6 +65,7 @@ const ReportSpamPage = ({ searchParams }: Props) => {
       />
       <TitlePage title={AppRoutes.reportSpam.name} />
       <StatusTabs
+        activeKey={String(opts.Status)}
         counts={countStatus}
         onChange={(key) => {
           onSearchChange({ ...opts, Status: Number(key), pageIndex: 1 });

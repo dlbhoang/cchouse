@@ -887,18 +887,12 @@
   .form-meta-column { flex: 1 1 180px; max-width: 100%; }
   .form-thumbnail-column { flex: 0 0 100px; }
 }
-.form-source-field { width: 336px; max-width: 100%; }
+.form-source-field { width: 100%; }
 
 .preview-button { height: 40px; cursor: pointer; }
 
 .form-article-fields { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .form-source-field .field-footer:empty { display: none; }
-.field-label-resting { top: 20px; transform: translateY(-50%); font-size: 14px; background: transparent; }
-.field-wrapper:has(.field-label-resting) .placeholder,
-.field-wrapper:has(.field-label-resting) textarea::placeholder,
-.field-wrapper:has(.field-label-resting) input::placeholder { color: transparent; }
-
-.form-source-field-edit { width: 100%; }
 .radio-option { padding: 0; border: none; background: transparent; font-family: inherit; }
 
 @media (max-width: 576px) {
@@ -907,3 +901,9 @@
   .preview-button, .submit-button { font-size: 16px; line-height: 24px; height: 40px; min-width: 0; }
   .form-thumbnail-column .field-label-static { white-space: nowrap; }
 }
+
+.select-option { display: flex; align-items: center; gap: 4px; }
+.select-option-label { flex: 1; min-width: 0; }
+.select-option-action { display: inline-flex; padding: 4px; color: var(--color-text-muted); }
+.select-option-action:hover:not(:disabled) { color: var(--color-primary); }
+.select-option-action:disabled { opacity: 0.35; cursor: not-allowed; }

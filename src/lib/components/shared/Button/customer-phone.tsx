@@ -14,12 +14,12 @@ type Props = {
 };
 
 const customerTypeColors: Record<string, string> = {
-  "Tiêu dùng": "#8C8C8C",
-  "Môi giới": "#E53935",
-  "Đầu tư": "#1677FF",
-  "Đại diện": "#22A447",
-  "Đấu giá": "#F5B301",
-  "Ngân hàng": "#F5B301",
+  "Tiêu dùng": "#737373",
+  "Môi giới": "#dc3e42",
+  "Đầu tư": "#0688f0",
+  "Đại diện": "#88c006",
+  "Đấu giá": "#ffa500",
+  "Ngân hàng": "#ffa500",
 };
 
 const CustomerPhoneButton = ({
@@ -35,7 +35,7 @@ const CustomerPhoneButton = ({
       </Tooltip>
     );
 
-  const color = customerTypeColors[typeName] ?? "#8C8C8C";
+  const color = customerTypeColors[typeName] ?? "#737373";
   return (
     <Tooltip title={typeName || "Chưa phân loại khách hàng"} placement="top">
       <Button

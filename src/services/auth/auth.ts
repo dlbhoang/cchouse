@@ -13,11 +13,12 @@ class InvalidLoginError extends CredentialsSignin {
   }
 }
 
+import { clientIpHeaders } from "@/lib/core/utils/clientIp";
 import { IUserLogin } from "@/lib/interfaces/IUser";
 import { authConfig } from "@/services/auth/auth.config";
 
 const axiosConfig = {
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL, // xem API_INTERNAL_URL ở api/proxy
   headers: {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "origin",
@@ -33,24 +34,24 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         username: { label: "Username", type: "text" },
         password: { label: "Password", type: "password" },
       },
-      authorize: async (credentials): Promise<any> => {
+      authorize: async (credentials, request): Promise<any> => {
         const { username, password } = credentials as IUserLogin;
 
-        // Log để chắc chắn biến môi trường đã được nạp đúng
-        console.log("NEXT_PUBLIC_API_URL =", process.env.NEXT_PUBLIC_API_URL);
+        // Backend giới hạn đăng nhập và kiểm tra IP theo người dùng, không phải theo server Next.
+        const ipHeaders = clientIpHeaders(request?.headers);
 
         try {
           const res = await axios.post(
             "/AdminAuth",
             { Username: username, Password: password },
-            axiosConfig
+            { ...axiosConfig, headers: { ...axiosConfig.headers, ...ipHeaders } }
           );
 
           const { ExpiredDate, Token } = res.data.data as any;
 
           const user = await axios.get("/Me", {
             ...axiosConfig,
-            headers: { Authorization: `Bearer ${Token}` },
+            headers: { ...ipHeaders, Authorization: `Bearer ${Token}` },
           });
 
           if (user?.data?.data) {
@@ -84,12 +85,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             message: e?.message,
             code: e?.code,
             responseStatus: e?.response?.status,
-            responseData: e?.response?.data,
             baseURL: axiosConfig.baseURL,
           });
 
           const apiMessage =
-            e?.response?.data?.message ?? e?.message ?? "Đăng nhập thất bại";
+            e?.response?.data?.message ?? "Đăng nhập thất bại"; // e.message của axios có thể lộ địa chỉ nội bộ
           throw new InvalidLoginError(apiMessage);
         }
       },

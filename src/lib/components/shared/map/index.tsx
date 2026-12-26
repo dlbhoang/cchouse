@@ -1,7 +1,7 @@
 "use client";
 
 import { LocateFixed } from "lucide-react";
-import "@changey/react-leaflet-markercluster/dist/styles.min.css";
+import "react-leaflet-markercluster/styles";
 import { Button } from "antd";
 import L from "leaflet";
 
@@ -74,7 +74,7 @@ const VNMap = ({
       const geoJSON = await response.json();
 
       const osm = L.TileLayer.boundaryCanvas(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "https://{s}.tile.openstreetmap.de/{z}/{x}/{y}.png",
         {
           boundary: geoJSON,
           attribution:
@@ -112,8 +112,12 @@ const BaseMap = ({
   ...props
 }: Props) => {
   console.log(position);
+  const [mapKey] = useState(
+    () => `feed-map-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
   return (
     <MapContainer
+      key={mapKey}
       center={hcmPosition}
       zoom={16}
       style={style}

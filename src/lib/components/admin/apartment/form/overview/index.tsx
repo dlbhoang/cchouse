@@ -1,13 +1,11 @@
 import { Col, Form, FormInstance, Input, Row } from "antd";
 
-import { PhoneNumber } from "@/lib/components/shared/MyFormItem";
-import {
-  DistrictSelect,
-  LocationSelect,
-  ProvinceSelect,
-  StreetSelect,
-  WardSelect,
-} from "@/lib/components/shared/MySelect";
+import { PhoneNumber } from "@/lib/components/shared/MyFormItem/PhoneNumber";
+import { DistrictSelect } from "@/lib/components/shared/MySelect/Address/DistrictSelect";
+import { LocationSelect } from "@/lib/components/shared/MySelect/LocationSelect";
+import { ProvinceSelect } from "@/lib/components/shared/MySelect/Address/ProvinceSelect";
+import { StreetSelect } from "@/lib/components/shared/MySelect/Address/StreetSelect";
+import { WardSelect } from "@/lib/components/shared/MySelect/Address/WardSelect";
 import { IApartmentRequest } from "@/services/api/apartment/IApartment";
 
 const colResponsive = {

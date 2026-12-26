@@ -49,7 +49,6 @@ export const NewsTable = () => {
         searchOptions={opts}
         data={data?.data ?? []}
         cols={columns}
-        bordered
         rowSelection={rowSelection}
         onPageIndexChange={handlePageIndexChange}
       />

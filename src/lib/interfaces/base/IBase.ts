@@ -24,9 +24,20 @@ export interface IStructuresBase {
   Structures: number[];
 }
 
+/** Giờ làm việc cố định, dạng HH:mm. */
+export interface IWorkTime {
+  MorningFrom: string;
+  MorningTo: string;
+  AfternoonFrom: string;
+  AfternoonTo: string;
+  SaturdayFrom: string;
+  SaturdayTo: string;
+}
+
 export interface IConfig {
   DateForCountOldProp: number;
   RuleUrl: string;
+  WorkTime?: IWorkTime;
 }
 
 export interface ISuggestAddressDto {

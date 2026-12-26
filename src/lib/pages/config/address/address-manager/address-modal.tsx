@@ -41,6 +41,7 @@ type Props = {
   initialProvince?: { id: number; name: string };
   initialDistrict?: { id: number; name: string };
   createKind?: "province" | "district" | "ward" | "street";
+  legacyProvinceCode?: string;
   selectedWardId?: number;
   selectedMappedWardId?: number;
   selectedOldDistrictId?: number;
@@ -218,6 +219,7 @@ export default function AddressModal({
   initialProvince,
   initialDistrict,
   createKind = "ward",
+  legacyProvinceCode,
   selectedWardId,
   selectedMappedWardId,
   selectedOldDistrictId,
@@ -234,7 +236,6 @@ export default function AddressModal({
   const [districts, setDistricts] = useState<DistrictDraft[]>([newDistrict()]);
   const [saving, setSaving] = useState(false);
   const [streetName, setStreetName] = useState("");
-  const [streetShortName, setStreetShortName] = useState("");
   const [entityName, setEntityName] = useState("");
   const [streetOldWardId, setStreetOldWardId] = useState<number>();
   const [streetWardId, setStreetWardId] = useState<number>();
@@ -271,12 +272,23 @@ export default function AddressModal({
     );
     setDistricts(mode === "old" && createKind === "district" ? [] : [newDistrict()]);
     setStreetName(initialStreet?.name ?? "");
-    setStreetShortName(initialStreet?.shortName ?? "");
     setStreetOldWardId(initialStreet?.oldWardId ?? (mode === "old" && createKind === "street" ? selectedWardId : undefined));
     setStreetWardId(initialStreet?.wardId ?? (mode === "new" ? selectedWardId : selectedMappedWardId));
     setStreetDistrictId(initialStreet?.districtId ?? selectedOldDistrictId ?? selectedDistrictId);
     setEntityName(initialProvince?.name ?? initialDistrict?.name ?? "");
   }, [open, intent, mode, createKind, selectedWardId, selectedMappedWardId, selectedOldDistrictId, selectedDistrictId, initialWard?.id, initialWard?.name, initialWard?.oldDistrictId, initialWard?.newWardId, initialStreet?.id, initialStreet?.name, initialStreet?.shortName, initialStreet?.oldWardId, initialStreet?.wardId, initialStreet?.districtId, initialProvince?.id, initialProvince?.name, initialDistrict?.id, initialDistrict?.name]);
+
+  // A saved street keeps the new ward's district, so take the old district from its old ward.
+  useEffect(() => {
+    if (!open || !initialStreet?.oldWardId) return;
+    let cancelled = false;
+    void wardApi.getById(initialStreet.oldWardId).then((response) => {
+      if (!cancelled && response.data?.DistrictId) setStreetDistrictId(response.data.DistrictId);
+    }).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, initialStreet?.id, initialStreet?.oldWardId]);
 
   const reset = () => {
     setWards([]);
@@ -337,18 +349,21 @@ export default function AddressModal({
         if (!streetWardId) throw new Error("Vui lòng chọn Phường/Xã mới tương ứng");
         await streetApi.add({
           ...base(name),
-          ShortName: streetShortName.trim() || name,
-          DistrictId: streetDistrictId,
+          ShortName: name,
+          DistrictId: newWardOpts.find((w) => w.id === streetWardId)?.districtId ?? streetDistrictId,
           WardId: streetWardId ?? null,
           OldWardId: streetOldWardId ?? selectedWardId ?? null,
         });
       } else if (initialStreet) {
         const name = streetName.trim();
         if (!name) throw new Error("Vui lòng nhập tên đường");
-        const oldDistrictId = streetDistrictId ?? streetOldWardOpts.find((w) => w.id === streetOldWardId)?.districtId ?? initialStreet.districtId;
+        const oldDistrictId = newWardOpts.find((w) => w.id === streetWardId)?.districtId
+          ?? streetOldWardOpts.find((w) => w.id === streetOldWardId)?.districtId
+          ?? initialStreet.districtId;
         await streetApi.update({
           ...base(name),
-          ShortName: streetShortName.trim() || initialStreet.shortName || name,
+          // Keep a real abbreviation; one that only copied the old name follows the rename.
+          ShortName: initialStreet.shortName && initialStreet.shortName !== initialStreet.name ? initialStreet.shortName : name,
           Id: initialStreet.id,
           DistrictId: oldDistrictId,
           WardId: streetWardId ?? selectedWardId ?? initialStreet.wardId ?? null,
@@ -360,11 +375,13 @@ export default function AddressModal({
         if (!name) throw new Error("Vui lòng nhập tên đường");
         if (!streetWardId) throw new Error("Vui lòng chọn Phường/Xã mới trước khi thêm đường");
         if (!streetOldWardId) throw new Error("Vui lòng chọn Phường/Xã cũ");
-        const districtId = streetDistrictId ?? streetOldWardOpts.find((w) => w.id === streetOldWardId)?.districtId ?? selectedOldDistrictId;
+        const districtId = newWardOpts.find((w) => w.id === streetWardId)?.districtId
+          ?? streetOldWardOpts.find((w) => w.id === streetOldWardId)?.districtId
+          ?? selectedOldDistrictId;
         if (!districtId) throw new Error("Không tìm thấy Quận/Huyện cũ của Phường/Xã mới");
         await streetApi.add({
           ...base(name),
-          ShortName: streetShortName.trim() || name,
+          ShortName: name,
           DistrictId: districtId,
           WardId: streetWardId ?? selectedWardId,
           OldWardId: streetOldWardId ?? null,
@@ -429,6 +446,9 @@ export default function AddressModal({
           const created = await districtApi.add({
             ...base(d.name.trim()),
             ProvinceId: provinceId,
+            ...(mode === "old" && legacyProvinceCode
+              ? { LegacyProvinceCode: legacyProvinceCode }
+              : {}),
           });
           const districtId = Number(created.data);
           for (const w of d.wards.filter((x) => x.name.trim())) {
@@ -456,7 +476,7 @@ export default function AddressModal({
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent
         overlayClassName="bg-black/30"
-        className="max-h-[90vh] gap-0 overflow-hidden rounded-2xl border-0 p-0 sm:max-w-[768px] [&>button:last-of-type]:right-6 [&>button:last-of-type]:size-6 [&>button:last-of-type>svg]:size-6"
+        className="max-h-[calc(90*var(--app-vh))] gap-0 overflow-hidden rounded-2xl border-0 p-0 sm:max-w-[768px] [&>button:last-of-type]:right-6 [&>button:last-of-type]:size-6 [&>button:last-of-type>svg]:size-6"
       >
         <div className="px-6 py-4 shadow-[inset_0_-1px_0_#f5f5f5]">
           <DialogTitle className="text-lg font-bold leading-7 text-[#0a0a0a]">
@@ -548,7 +568,6 @@ export default function AddressModal({
                     />
                   </div>
                   <TextField label="Tên đường" value={streetName} onChange={setStreetName} />
-                  <TextField label="Tên viết tắt" value={streetShortName} onChange={setStreetShortName} />
                 </>
               )}
             </div>

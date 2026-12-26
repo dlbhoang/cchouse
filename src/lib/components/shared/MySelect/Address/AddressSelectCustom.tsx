@@ -1,4 +1,6 @@
 import "./address-select-custom.css";
+// Kiểu của nút "Khu vực" nằm ở đây; trang không dùng bộ lọc BĐS cũng cần.
+import "@/lib/components/admin/property/filter/property-filter.css";
 import {
   Button,
   Col,
@@ -108,7 +110,7 @@ export const AddressSelectCustom = ({
 
   // Địa chỉ mới sau sáp nhập: bỏ cấp Quận/Huyện, Phường/Xã & Đường/Phố tra theo Tỉnh/Thành.
   const wardParentVal = isNewAddressWatch ? provinceWatch : districtWatch;
-  const streetParentVal = isNewAddressWatch ? provinceWatch : districtWatch;
+  const streetParentVal = wardWatch;
 
   const handleApply = () => {
     form.submit();
@@ -142,7 +144,7 @@ export const AddressSelectCustom = ({
     )?.Name,
   });
 
-  const dropdownRender = () => (
+  const popupRender = () => (
     <div
       className={`property-address-dropdown-panel ${
         mapMode ? "map-address-dropdown-panel" : ""
@@ -183,7 +185,7 @@ export const AddressSelectCustom = ({
             <ProvinceSelect
               value={provinceWatch}
               className="property-address-field-select"
-              popupClassName="property-address-options"
+              classNames={{ popup: { root: "property-address-options" } }}
               getPopupContainer={inline ? (trigger) => trigger.parentElement! : undefined}
               allowClear={false}
               suffixIcon={<ChevronDown size={16} strokeWidth={1.8} />}
@@ -199,7 +201,7 @@ export const AddressSelectCustom = ({
               <DistrictSelect
                 value={districtWatch}
                 className="property-address-field-select"
-              popupClassName="property-address-options"
+              classNames={{ popup: { root: "property-address-options" } }}
               getPopupContainer={inline ? (trigger) => trigger.parentElement! : undefined}
                 allowClear={false}
                 suffixIcon={<ChevronDown size={16} strokeWidth={1.8} />}
@@ -216,7 +218,7 @@ export const AddressSelectCustom = ({
             <WardSelect
               value={wardWatch}
               className="property-address-field-select"
-              popupClassName="property-address-options"
+              classNames={{ popup: { root: "property-address-options" } }}
               getPopupContainer={inline ? (trigger) => trigger.parentElement! : undefined}
               allowClear={false}
               suffixIcon={<ChevronDown size={16} strokeWidth={1.8} />}
@@ -234,13 +236,15 @@ export const AddressSelectCustom = ({
               value={streetWatch}
               onChange={(value) => form.setFieldValue(nameStreet, value)}
               className="property-address-field-select"
-              popupClassName="property-address-options"
+              classNames={{ popup: { root: "property-address-options" } }}
               getPopupContainer={inline ? (trigger) => trigger.parentElement! : undefined}
               allowClear={false}
               suffixIcon={<ChevronDown size={16} strokeWidth={1.8} />}
               placeholder={mapMode ? "" : "Chọn"}
               parentVal={streetParentVal}
               isNew={isNewAddressWatch}
+              scopeByWard
+              districtId={districtWatch}
             />
           </Form.Item>
         </AddressField>
@@ -324,9 +328,9 @@ export const AddressSelectCustom = ({
             style={{
               width: "100%",
               minWidth: 0,
-              background: "#0588f0",
-              backgroundColor: "#0588f0",
-              borderColor: "#0588f0",
+              background: "#0688f0",
+              backgroundColor: "#0688f0",
+              borderColor: "#0688f0",
               color: "#fff",
               display: "inline-flex",
               alignItems: "center",
@@ -347,13 +351,13 @@ export const AddressSelectCustom = ({
     </div>
   );
 
-  if (inline) return dropdownRender();
+  if (inline) return popupRender();
 
   return (
     <Dropdown
       trigger={["click"]}
       transitionName={mapMode ? "map-filter-popup" : undefined}
-      dropdownRender={dropdownRender}
+      popupRender={popupRender}
       overlayClassName={
         mapMode
           ? "map-address-dropdown"
@@ -361,6 +365,7 @@ export const AddressSelectCustom = ({
             ? "agency-manager-address-dropdown"
             : "property-admin-address-dropdown"
       }
+      align={mapMode || agencyManagerMode ? undefined : { offset: [0, 1] }}
       open={open}
       onOpenChange={setOpen}
     >

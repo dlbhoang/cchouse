@@ -2,7 +2,7 @@ import SelectBase from "../base/SelectBase";
 import { useAdminContext } from "@/lib/stored";
 import { SelectType } from "@/lib/types/common";
 
-export const SubAddressSelect = ({ mode, value, onChange }: SelectType) => {
+export const SubAddressSelect = ({ mode, value, onChange, ...props }: SelectType) => {
   const { enumList } = useAdminContext();
   return (
     <SelectBase
@@ -15,6 +15,7 @@ export const SubAddressSelect = ({ mode, value, onChange }: SelectType) => {
       }))}
       onChange={onChange}
       value={value}
+      {...props}
     />
   );
 };

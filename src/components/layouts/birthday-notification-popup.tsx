@@ -5,39 +5,66 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import type { INotiUserResponse } from '@/services/api/notifications/INoti';
 import { isBirthdayNotification } from '@/services/api/notifications/notification-types';
-import userAdminApi from '@/services/api/userAdmin/userAdminApi';
+import { waitUnreadOnLoad } from '@/services/api/notifications/unread-on-load';
 
 type Props = { userId: number | string };
 
-// Layout instances may remount during route navigation. Keep a dismissal for
-// this tab session so one unread birthday notice doesn't reopen on every page.
-const dismissedBirthdayPopupIds = new Set<string>();
+// Each birthday notice (ReferenceId is per person and day) shows once per
+// browser: auto-closing or pressing X both count as seen.
+const seenStorageKey = (userId: number | string) => `cchouse-birthday-popup-seen:${userId}`;
+const AUTO_CLOSE_MS = 3000;
+const SIGNATURE = 'Trân trọng, Ban Lãnh Đạo & Đồng Nghiệp';
+
+function readSeen(userId: number | string): string[] {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(seenStorageKey(userId)) ?? '[]');
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function markSeen(userId: number | string, key: string) {
+  try {
+    const seen = readSeen(userId).filter((item) => item !== key);
+    window.localStorage.setItem(seenStorageKey(userId), JSON.stringify([...seen, key].slice(-200)));
+  } catch {
+    // Storage may be blocked; the popup then just shows once per page load.
+  }
+}
+
+const popupKey = (item: INotiUserResponse) =>
+  item.Notification.ReferenceId || String(item.Notification.Id);
 
 export default function BirthdayNotificationPopup({ userId }: Props) {
-  const [notification, setNotification] = useState<INotiUserResponse>();
+  const [queue, setQueue] = useState<INotiUserResponse[]>([]);
   const checkedRef = useRef(false);
+  const notification = queue[0];
 
   useEffect(() => {
     if (!userId || checkedRef.current) return;
     checkedRef.current = true;
 
-    void userAdminApi
-      .getNotifications({ Status: 0, pageIndex: 1, pageSize: 50 })
+    void waitUnreadOnLoad(userId)
       .then((response) => {
-        const birthday = (response.data ?? [])
-          .filter((item) => isBirthdayNotification(item.Notification))
-          .sort((a, b) => b.Notification.Id - a.Notification.Id)[0];
-        const dismissalKey = birthday
-          ? `${userId}:${birthday.Notification.Id}`
-          : "";
-        if (birthday && !dismissedBirthdayPopupIds.has(dismissalKey)) {
-          setNotification(birthday);
-        }
+        const seen = new Set(readSeen(userId));
+        setQueue(
+          (response.data ?? [])
+            .filter((item) => isBirthdayNotification(item.Notification) && !seen.has(popupKey(item)))
+            .sort((a, b) => b.Notification.Id - a.Notification.Id),
+        );
       })
       .catch(() => {
         // The notification center remains available if this optional popup fails.
       });
   }, [userId]);
+
+  useEffect(() => {
+    if (!notification) return;
+    markSeen(userId, popupKey(notification));
+    const timer = window.setTimeout(() => setQueue((items) => items.slice(1)), AUTO_CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [notification, userId]);
 
   if (!notification) return null;
 
@@ -56,7 +83,7 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
     /sinh nhật thử nghiệm cho\s+([^\n.!?]+)/i,
   )?.[1]?.trim();
   const descriptionLabel = item.Description?.match(
-    /(?:Chúc mừng sinh nhật|Ngày mai là sinh nhật)\s+([^\n.!?]+)/i
+    /(?:Chúc mừng sinh nhật|Ngày mai là sinh nhật)\s+(.+?)(?=[!?\n]|\.\s|\.?$)/i
   )?.[1]?.trim();
   const descriptionParts = descriptionLabel
     ?.split(/\s+-\s+/)
@@ -86,13 +113,12 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
     .toLocaleLowerCase('vi');
   const isFigmaSample =
     !isUpcoming && normalizedEmployeeName === 'le thi mai chi';
-  const bannerTitle = isUpcoming ? 'NGÀY MAI LÀ SINH NHẬT' : 'CHÚC MỪNG SINH NHẬT';
   const detailsTitle = `${isUpcoming ? '🎉 Ngày mai là sinh nhật' : '🎉 Chúc mừng sinh nhật'}${employeeName ? ` ${employeeName}` : ''}${employeeRole ? ` - ${employeeRole}` : ''}`;
   const detailsWish = wish || (isUpcoming
     ? 'Ngày mai là sinh nhật đồng nghiệp. C.C.House cùng gửi lời chúc tốt đẹp và chuẩn bị một ngày thật vui nhé!'
-    : 'Hôm nay là một ngày đặc biệt! C.C.House gửi những lời chúc tốt đẹp nhất đến bạn. Chúc bạn tuổi mới thật nhiều niềm vui, hạnh phúc, sức khỏe và thành công rực rỡ trong sự nghiệp. Cảm ơn bạn đã luôn đồng hành cùng công ty.');
+    : 'Chúc bạn tuổi mới thật nhiều niềm vui, hạnh phúc và thành công rực rỡ trong sự nghiệp cùng công ty!');
   const popupWidth = {
-    width: 'min(768px, calc(100vw - 2rem), calc((100dvh - 2rem) * 1.7902))',
+    width: 'min(768px, calc(var(--app-vw100) - 2rem), calc((var(--app-vh100) - 2rem) * 1.7902))',
   };
 
   return (
@@ -102,11 +128,11 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
         aria-label="Thông báo sinh nhật"
         aria-modal="true"
         style={popupWidth}
-        className="static m-0 block max-h-[90dvh] max-w-full overflow-y-auto rounded-xl border-0 bg-white p-4 shadow-[0_16px_48px_rgba(15,23,42,.24)] max-sm:p-3"
+        className="relative m-0 block max-w-full border-0 bg-transparent p-0"
       >
-        <div className="relative aspect-[256/143] w-full overflow-hidden">
+        <div className="relative aspect-[256/143] w-full overflow-hidden rounded-xl shadow-[0_16px_48px_rgba(15,23,42,.24)] max-sm:rounded-b-none">
           <Image
-            src="/images/birthday/figma-birthday-template.png"
+            src={isFigmaSample ? '/images/birthday/figma-birthday-template.png' : '/images/birthday/birthday-template-blank.webp'}
             alt=""
             fill
             priority
@@ -117,30 +143,31 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
 
           {!isFigmaSample && (
             <>
-              <div className="absolute bottom-[8%] left-[40%] right-[2%] top-[8%] flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_48%_0%,#2977ae_0%,#155b97_42%,#123f7c_100%)] px-[2.5%] text-center text-white">
-                <p className="text-[clamp(6px,1.15vw,10px)] font-bold uppercase tracking-[0.18em] text-[#ffe08a]">
-                  {isUpcoming ? 'C.C.HOUSE • THÔNG BÁO' : 'C.C.HOUSE'}
-                </p>
-                <h2 className="mt-[1%] text-[clamp(13px,3.5vw,29px)] font-black leading-[1.02] text-[#ffe082] [text-shadow:0_2px_5px_rgba(0,0,0,.6)]">
-                  {bannerTitle}
+              <div className="absolute bottom-[9%] left-[42.5%] right-[7%] top-[16%] flex flex-col items-center justify-center text-center text-white">
+                <h2 className="bg-gradient-to-b from-[#fff6cf] via-[#ffe07a] to-[#e2a52b] bg-clip-text text-[clamp(15px,5.2vw,40px)] font-black leading-[1.15] text-transparent [filter:drop-shadow(0_2px_3px_rgba(0,0,0,.55))]">
+                  {isUpcoming ? <>NGÀY MAI LÀ<br />SINH NHẬT</> : <>CHÚC MỪNG<br />SINH NHẬT</>}
                 </h2>
                 {employeeName && (
-                  <p className="mt-[1.5%] max-w-full truncate text-[clamp(11px,2.75vw,23px)] font-extrabold leading-tight text-white [text-shadow:0_2px_4px_rgba(0,0,0,.65)]">
-                    {employeeName ? `EM: ${employeeName}` : ''}
+                  <p className="mt-[2.5%] line-clamp-2 max-w-full font-serif text-[clamp(11px,3.4vw,26px)] font-bold uppercase leading-tight text-[#fff3d6] [text-shadow:0_2px_4px_rgba(0,0,0,.65)]">
+                    Em: {employeeName}
                   </p>
                 )}
                 {employeeRole && (
-                  <p className="mt-[.5%] max-w-full truncate text-[clamp(6px,1.35vw,11px)] font-bold uppercase leading-tight text-[#fff1ba]">
+                  <p className="mt-[1.5%] line-clamp-2 max-w-full text-[clamp(6px,1.7vw,13px)] font-bold uppercase leading-tight">
                     {employeeRole}
                   </p>
                 )}
-                <p className="mt-[2%] line-clamp-3 max-w-full text-[clamp(6px,1.45vw,12px)] font-semibold leading-[1.25] text-white [text-shadow:0_1px_3px_rgba(0,0,0,.8)]">
+                <span aria-hidden="true" className="mt-[3%] h-px w-3/5 bg-gradient-to-r from-transparent via-[#ffd66b] to-transparent" />
+                {/* Điện thoại: chữ trên ảnh quá nhỏ, lời chúc nằm ở khung bên dưới. */}
+                <p className="mt-[3%] line-clamp-4 max-w-full text-sm font-semibold leading-5 [text-shadow:0_1px_3px_rgba(0,0,0,.8)] max-sm:hidden">
                   {detailsWish}
-                  {!isUpcoming && <span className="mt-[1%] block text-[#ffe69a]">Trân trọng, Ban Lãnh Đạo &amp; Đồng Nghiệp</span>}
                 </p>
+                {!isUpcoming && (
+                  <p className="text-sm font-semibold leading-5 [text-shadow:0_1px_3px_rgba(0,0,0,.8)] max-sm:hidden">{SIGNATURE}</p>
+                )}
               </div>
 
-              <div className="absolute left-[7.1%] top-[18%] aspect-square w-[33%] overflow-hidden rounded-full border-[3px] border-[#f3cf5e] bg-[radial-gradient(circle,#f8fbff,#9eb8d5)] shadow-[0_0_13px_rgba(255,207,73,.8)]">
+              <div className="absolute left-[7.7%] top-[21.5%] aspect-square w-[31%] overflow-hidden rounded-full border-[3px] border-[#f3cf5e] bg-[radial-gradient(circle,#f8fbff,#9eb8d5)] shadow-[0_0_13px_rgba(255,207,73,.8)]">
                 {avatar ? (
                   <Image
                     src={avatar}
@@ -159,25 +186,19 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
             </>
           )}
 
-          <button
-            type="button"
-            aria-label="Đóng thông báo sinh nhật"
-            onClick={() => {
-              dismissedBirthdayPopupIds.add(
-                `${userId}:${item.Id}`,
-              );
-              setNotification(undefined);
-            }}
-            className="absolute right-1 top-1 z-20 rounded-full bg-white/90 p-1.5 text-neutral-700 shadow-md transition hover:bg-white max-sm:p-1"
-          >
-            <X size={17} aria-hidden="true" />
-          </button>
         </div>
-        <div className="px-2 pb-2 pt-4 text-[#262626] max-sm:px-1 max-sm:pt-3">
-          <h2 className="text-sm font-semibold leading-6 sm:text-base">{detailsTitle}</h2>
-          <p className="mt-2 whitespace-pre-line text-sm leading-6 text-neutral-700 max-sm:text-[13px] max-sm:leading-5">
-            {detailsWish}
-          </p>
+        <button
+          type="button"
+          aria-label="Đóng thông báo sinh nhật"
+          onClick={() => setQueue((items) => items.slice(1))}
+          className="absolute -right-3 -top-3 z-20 rounded-full bg-white p-2 text-neutral-700 shadow-md transition hover:bg-neutral-100"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+        <div className="max-h-[calc(40*var(--app-vh))] overflow-y-auto rounded-b-xl bg-white p-4 text-[#262626] sm:hidden">
+          <h2 className="text-sm font-semibold leading-6">{detailsTitle}</h2>
+          <p className="mt-2 whitespace-pre-line text-[13px] leading-5 text-neutral-700">{detailsWish}</p>
+          {!isUpcoming && <p className="mt-2 text-[13px] font-medium leading-5">{SIGNATURE}</p>}
         </div>
       </dialog>
     </div>

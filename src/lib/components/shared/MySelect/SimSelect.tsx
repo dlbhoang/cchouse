@@ -7,7 +7,7 @@ import simApi from "@/services/api/simApi";
 
 import SelectBase from "./base/SelectBase";
 
-export const SimSelect = ({ mode, value, onChange }: SelectType) => {
+export const SimSelect = ({ mode, value, onChange, placeholder = "Sim công ty cấp" }: SelectType) => {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<ISimResponse[]>([]);
   useEffect(() => {
@@ -23,7 +23,7 @@ export const SimSelect = ({ mode, value, onChange }: SelectType) => {
     <SelectBase
       value={value}
       mode={mode}
-      placeholder="Sim công ty cấp"
+      placeholder={placeholder}
       allowClear
       options={data.map((e) => ({
         label: e.PhoneNumber,

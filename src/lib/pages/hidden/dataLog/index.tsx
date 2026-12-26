@@ -3,7 +3,8 @@ import { Card, Col, Form, Input, Row, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useEffect, useState } from "react";
 
-import { DateFilter, SearchInput } from "@/lib/components/shared/MyFormItem";
+import { DateFilter } from "@/lib/components/shared/MyFormItem/DateFilter";
+import { SearchInput } from "@/lib/components/shared/MyFormItem/SearchInput";
 import TableBase from "@/lib/components/shared/TableBase";
 import { baseFilter } from "@/lib/core/configs/appConst";
 import { FormatDateTime } from "@/lib/core/utils/myFormat";
@@ -72,8 +73,9 @@ const DataLogPage = () => {
   const [data, setData] = useState<ILogItem[]>([]);
   useEffect(() => {
     const fetch = async () => {
-      const res = await utilsApi.getLogs(opts);
-      setData(res.data);
+      // Ngày chưa có file log thì API cũ trả 404: hiện bảng rỗng thay vì lỗi trang.
+      const res = await utilsApi.getLogs(opts).catch(() => null);
+      setData(res?.data ?? []);
     };
     fetch();
   }, [opts]);

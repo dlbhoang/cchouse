@@ -447,7 +447,7 @@ const NewsTypeTabs = ({
         className="news-form-modal"
         destroyOnHidden
         centered
-        closeIcon={null}
+        closable={false}
       >
         <NewsForm
           key={selectedNews?.Id ?? "new-news"}

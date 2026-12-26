@@ -1,5 +1,5 @@
 .dialog {
-  --history-body-max-height: min(815px, calc(100dvh - 184px));
+  --history-body-max-height: min(815px, calc(var(--app-vh100) - 184px));
 }
 .added {
   --event-color: #17a34a;

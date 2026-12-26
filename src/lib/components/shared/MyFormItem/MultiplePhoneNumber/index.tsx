@@ -1,34 +1,36 @@
 import { Select as LucideSelect } from "@/lib/components/antd-lucide";
-import {Form} from 'antd';
-import { Rule } from 'antd/es/form';
-import { ReactNode } from 'react';
+import { Form, type SelectProps } from "antd";
+import type { Rule } from "antd/es/form";
+import type { ReactNode } from "react";
+import { findInvalidVietnameseMobileNumber } from "./phone-validation";
 
 type Props = {
   label?: ReactNode;
   name: string | string[];
   required?: boolean | undefined;
+  placeholder?: string;
+  options?: SelectProps["options"];
+  onSearch?: (value: string) => void;
+  onSelect?: (value: string) => void;
+  validatePhoneNumbers?: boolean;
 };
-const validatePhoneNumber = (
-  rule: Rule,
-  value: any[],
-  showMessageError: (error?: string) => void
-) => {
-  // Phone number regex pattern
-  const phoneNumberRegex = /^(03|05|07|08|09|01[2|6|8|9])+([0-9]{8})\b$/;
-
-  if (Array.isArray(value)) {
-    value.forEach((item) => {
-      // Kiểm tra số điện thoại có khớp với regex không
-      if (!phoneNumberRegex.test(item)) {
-        showMessageError(`Số điện thoại ${item.toString()} không hợp lệ`);
-      }
-    });
+const validatePhoneNumber = async (_rule: Rule, value?: string[]) => {
+  const invalidPhone = findInvalidVietnameseMobileNumber(value);
+  if (invalidPhone) {
+    throw new Error(`Số điện thoại ${invalidPhone} không hợp lệ`);
   }
-
-  showMessageError(); // Validation passed
 };
 
-export const MultiplePhoneNumber = ({ label, name, required }: Props) => {
+export const MultiplePhoneNumber = ({
+  label,
+  name,
+  required,
+  placeholder,
+  options,
+  onSearch,
+  onSelect,
+  validatePhoneNumbers = true,
+}: Props) => {
   return (
     <Form.Item
       label={label}
@@ -38,14 +40,19 @@ export const MultiplePhoneNumber = ({ label, name, required }: Props) => {
           required,
           message: 'Số điện thoại không để trống!',
         },
-        {
-          // pattern: /(03|05|07|08|09|01[2|6|8|9])+([0-9]{8})\b/,
-          // message,
-          validator: validatePhoneNumber,
-        },
+        ...(validatePhoneNumbers ? [{ validator: validatePhoneNumber }] : []),
       ]}
     >
-      <LucideSelect mode="tags" maxTagCount="responsive" />
+      <LucideSelect
+        mode="tags"
+        showSearch={Boolean(onSearch)}
+        filterOption={onSearch ? false : undefined}
+        maxTagCount="responsive"
+        placeholder={placeholder}
+        options={options}
+        onSearch={onSearch}
+        onSelect={onSelect}
+      />
     </Form.Item>
   );
 };

@@ -1,5 +1,5 @@
 import { Form, FormInstance } from 'antd';
-import { Check, ChevronDown, ChevronUp, RotateCcw, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
@@ -9,8 +9,9 @@ import {
 } from '@/components/ui/popover';
 import { ETransType } from '@/lib/core/enum';
 import { cn } from '@/lib/utils';
+import './price-filter.css';
 
-const priceData = [
+export const priceData = [
   { id: 1, text: 'Dưới 10', priceFrom: 0, priceTo: 10 },
   { id: 2, text: 'Từ 10 - 20', priceFrom: 10, priceTo: 20 },
   { id: 3, text: 'Từ 20 - 30', priceFrom: 20, priceTo: 30 },
@@ -29,16 +30,19 @@ const mapPriceData = priceData
 type Props = {
   form: FormInstance;
   showPresets?: boolean;
+  /** Đơn vị cố định cho màn không có ô Loại giao dịch. */
+  unit?: 'Tỷ' | 'Triệu';
 };
 
-export const PriceFilter = ({ form, showPresets = true }: Props) => {
+export const PriceFilter = ({ form, showPresets = true, unit }: Props) => {
   const pathname = usePathname();
   const isMapPage = pathname?.startsWith('/admin/map');
+  const isPropertyListPage = pathname === '/admin/property';
   const options = isMapPage ? mapPriceData : priceData;
   const priceFrm = Form.useWatch('PriceFrm', form);
   const priceTo = Form.useWatch('PriceTo', form);
   const transType = Form.useWatch('TransType', form);
-  const methodName = Number(transType) === ETransType.sell ? 'Tỷ' : 'Triệu';
+  const methodName = unit ?? (Number(transType) === ETransType.sell ? 'Tỷ' : 'Triệu');
 
   const [open, setOpen] = useState(false);
   const [fromValue, setFromValue] = useState<string>(
@@ -68,6 +72,7 @@ export const PriceFilter = ({ form, showPresets = true }: Props) => {
     (item.priceTo === undefined
       ? toValue === ''
       : Number(toValue) === item.priceTo);
+  const hasActivePreset = showPresets && options.some(isPresetActive);
 
   const handleSelectPreset = (item: (typeof priceData)[number]) => {
     setFromValue(item.priceFrom.toString());
@@ -102,7 +107,8 @@ export const PriceFilter = ({ form, showPresets = true }: Props) => {
         <button
           type="button"
           className={cn(
-            'property-price-trigger flex h-9 min-h-9 w-full min-w-0 items-center overflow-hidden rounded-[10px] border border-slate-300 bg-white px-3 text-left transition-colors hover:border-sky-500',
+            'property-price-trigger flex h-10 min-h-10 w-full min-w-0 items-center overflow-hidden rounded-[10px] border border-slate-300 bg-white px-3 text-left transition-colors hover:border-sky-500',
+            !isMapPage && 'property-admin-price-trigger',
             isMapPage && 'admin-map-price-trigger',
             open && 'is-open'
           )}
@@ -120,7 +126,7 @@ export const PriceFilter = ({ form, showPresets = true }: Props) => {
                 !hasValue && 'is-placeholder text-slate-500'
               )}
             >
-              {valueLabel}
+              {isPropertyListPage && open ? methodName : valueLabel}
             </span>
             {open ? (
               <ChevronUp className="property-price-trigger-arrow size-4 shrink-0 text-slate-500" />
@@ -133,11 +139,14 @@ export const PriceFilter = ({ form, showPresets = true }: Props) => {
 
       <PopoverContent
         align="start"
+        alignOffset={isPropertyListPage ? -1 : 0}
+        sideOffset={isMapPage ? 4 : 9}
         className={cn(
           'property-price-dropdown',
           isMapPage
             ? 'admin-map-price-dropdown'
-            : 'property-admin-price-dropdown'
+            : 'property-admin-price-dropdown',
+          isPropertyListPage && hasActivePreset && 'is-preset-active'
         )}
       >
         {!isMapPage && (
@@ -149,16 +158,21 @@ export const PriceFilter = ({ form, showPresets = true }: Props) => {
               onClick={() => setOpen(false)}
               aria-label="Đóng"
             >
-              <X size={18} />
+              <span className="property-price-dropdown-close-icon" aria-hidden="true" />
             </button>
           </div>
         )}
-        {!isMapPage && <div className="property-price-dropdown-divider" />}
 
         {showPresets && (
           <ul className="property-price-dropdown-list">
             {options.map((item) => (
-              <li key={item.id}>
+              <li
+                key={item.id}
+                className={cn(
+                  'property-price-dropdown-option',
+                  isPresetActive(item) && 'is-active'
+                )}
+              >
                 <button
                   type="button"
                   onClick={() => handleSelectPreset(item)}
@@ -199,7 +213,7 @@ export const PriceFilter = ({ form, showPresets = true }: Props) => {
             />
           </label>
           {!isMapPage && (
-            <span className="property-price-dropdown-arrow-icon">→</span>
+            <span className="property-price-dropdown-arrow-icon" aria-hidden="true" />
           )}
 
           <label className="property-price-dropdown-field">
@@ -222,7 +236,11 @@ export const PriceFilter = ({ form, showPresets = true }: Props) => {
             className="property-price-dropdown-reset-btn"
             onClick={handleReset}
           >
-            <RotateCcw size={16} />
+            {isMapPage ? (
+              <RotateCcw size={16} />
+            ) : (
+              <span className="property-price-dropdown-reset-icon" aria-hidden="true" />
+            )}
             Đặt lại
           </button>
           <button
@@ -230,7 +248,11 @@ export const PriceFilter = ({ form, showPresets = true }: Props) => {
             className="property-price-dropdown-apply-btn"
             onClick={handleApply}
           >
-            <Check size={16} />
+            {isMapPage ? (
+              <Check size={16} />
+            ) : (
+              <span className="property-price-dropdown-apply-icon" aria-hidden="true" />
+            )}
             Áp dụng
           </button>
         </div>

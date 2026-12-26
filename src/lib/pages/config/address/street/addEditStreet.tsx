@@ -1,12 +1,10 @@
 import { Modal as LucideModal } from "@/lib/components/antd-lucide";
-import {Col, Form, Input, Row, type UploadFile} from "antd";
+import { Col, Form, Input, Row, Select, type UploadFile } from "antd";
 import { useEffect, useState } from "react";
 import { mutate } from "swr";
 import AppUpload from "@/lib/components/shared/components/app-upload";
-import {
-  DistrictSelect,
-  ProvinceSelect,
-} from "@/lib/components/shared/MySelect";
+import { DistrictSelect } from "@/lib/components/shared/MySelect/Address/DistrictSelect";
+import { ProvinceSelect } from "@/lib/components/shared/MySelect/Address/ProvinceSelect";
 import { ETableName } from "@/lib/core/enum";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
 import type {
@@ -121,6 +119,30 @@ const AddEditStreet = ({
           <Col span={24}>
             <Form.Item name="ShortName" label="Tên viết tắt">
               <Input />
+            </Form.Item>
+          </Col>
+          <Col span={24}>
+            <Form.Item
+              name="VerificationSource"
+              label="Nguồn xác minh"
+              rules={[{ required: true, whitespace: true, message: "Vui lòng nhập nguồn xác minh chính thức." }]}
+            >
+              <Input maxLength={500} placeholder="Ví dụ: quyết định / danh mục của cơ quan có thẩm quyền" />
+            </Form.Item>
+          </Col>
+          <Col span={24}>
+            <Form.Item
+              name="RoadClassification"
+              label="Phân loại đường"
+              rules={[{ required: true, message: "Vui lòng phân loại đường." }]}
+            >
+              <Select
+                placeholder="Chọn phân loại đường"
+                options={[
+                  { value: 1, label: "Đường công cộng" },
+                  { value: 2, label: "Đường nội bộ" },
+                ]}
+              />
             </Form.Item>
           </Col>
           <Col span={24}>

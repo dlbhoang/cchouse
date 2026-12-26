@@ -2,20 +2,17 @@ import { Select as LucideSelect } from "@/lib/components/antd-lucide";
 import {type SelectProps, Spin} from "antd";
 import type { JSXElementConstructor, ReactElement } from "react";
 
-const onSearch = (value: string) => {
-  console.log("search:", value);
-};
-
 type SelectBaseProps = Omit<SelectProps, "options" | "onChange" | "mode"> & {
   value?: SelectProps["value"];
   loading?: boolean;
+  notFoundContent?: SelectProps["notFoundContent"];
   mode?: "multiple" | "single" | "tags";
   allowClear?: SelectProps["allowClear"];
   showAllOption?: boolean;
   placeholder?: SelectProps["placeholder"];
   options?: SelectProps["options"];
   onChange?: (val: any, opts: any) => void;
-  dropdownRender?: (
+  popupRender?: (
     menu: ReactElement<any, string | JSXElementConstructor<any>>
   ) => ReactElement<any, string | JSXElementConstructor<any>>;
 };
@@ -66,9 +63,17 @@ const normalizeValue = (
   return value;
 };
 
+const normalizeSearchText = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLocaleLowerCase("vi");
+
 const SelectBase = ({
   value,
   loading,
+  notFoundContent,
   mode,
   placeholder,
   allowClear = true,
@@ -105,14 +110,14 @@ const SelectBase = ({
           }
         }
       }}
-      onSearch={onSearch}
       filterOption={(input, option) => {
-        const label = (option?.label ?? "").toString().toLowerCase();
-        const slug = ((option as any)?.slug ?? "").toLowerCase();
+        const label = normalizeSearchText((option?.label ?? "").toString());
+        const slug = normalizeSearchText(((option as any)?.slug ?? "").toString());
+        const normalizedInput = normalizeSearchText(input);
 
         return (
-          label.includes(input.toLowerCase()) ||
-          slug.includes(input.toLowerCase())
+          label.includes(normalizedInput) ||
+          slug.includes(normalizedInput)
         );
       }}
       maxTagCount="responsive"
@@ -128,7 +133,9 @@ const SelectBase = ({
           : options ?? []
       }
       loading={loading}
-      notFoundContent={loading ? <Spin size="small" /> : "Không có dữ liệu"}
+      notFoundContent={
+        loading ? <Spin size="small" /> : notFoundContent ?? "Không có dữ liệu"
+      }
     />
   );
 };

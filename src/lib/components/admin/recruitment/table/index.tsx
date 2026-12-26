@@ -44,7 +44,6 @@ export const RecruitmentTable = () => {
         searchOptions={opts}
         data={data?.data ?? []}
         cols={columns}
-        bordered
         onPageIndexChange={handlePageIndexChange}
       />
     </>

@@ -424,7 +424,7 @@ export const WARD_AGENCIES: WardAgencyData[] = [
     MergedFrom: ["P6,P8 (Q10)", "một phần P14 (Q10)"],
     Agencies: {
       "Văn phòng công chứng": [{ name: "VP Công chứng Quận 10", address: "168 Hùng Vương, phường Vườn Lài, TP. Hồ Chí Minh" }],
-      "Văn phòng đất đai": [{ name: "Chi nhánh VPĐK Đất đai Quận 10", address: "168 Hùng Vương, phường Vườn Lài, TP. Hồ Chí Minh" }],
+      "Văn phòng đất đai": [{ name: "Chi nhánh VPĐK Đất đai Quận 10", address: "1A Thành Thái, phường Diên Hồng, TP. Hồ Chí Minh" }],
       "Chi cục thuế": [{ name: "Thuế cơ sở 3", address: "209 An Dương Vương, phường An Đông, TP. Hồ Chí Minh" }],
       "Ủy ban nhân dân phường": [{ name: "UBND Phường Diên Hồng", address: "01A Thành Thái, TP. Hồ Chí Minh" }],
       "Tòa án": [{ name: "TAND Khu vực 2 – TP. Hồ Chí Minh", address: "99A Trần Quốc Thảo, phường Xuân Hòa, TP. Hồ Chí Minh" }],
@@ -440,7 +440,7 @@ export const WARD_AGENCIES: WardAgencyData[] = [
     MergedFrom: ["P1,P2,P4,P9,P10 (Q10)"],
     Agencies: {
       "Văn phòng công chứng": [{ name: "VP Công chứng Quận 10", address: "168 Hùng Vương, phường Vườn Lài, TP. Hồ Chí Minh" }],
-      "Văn phòng đất đai": [{ name: "Chi nhánh VPĐK Đất đai Quận 10", address: "168 Hùng Vương, phường Vườn Lài, TP. Hồ Chí Minh" }],
+      "Văn phòng đất đai": [{ name: "Chi nhánh VPĐK Đất đai Quận 10", address: "1A Thành Thái, phường Diên Hồng, TP. Hồ Chí Minh" }],
       "Chi cục thuế": [{ name: "Thuế cơ sở 8", address: "168 Hùng Vương, phường Vườn Lài, TP. Hồ Chí Minh" }],
       "Ủy ban nhân dân phường": [{ name: "UBND Phường Vườn Lài", address: "168 Hùng Vương, TP. Hồ Chí Minh" }],
       "Tòa án": [{ name: "TAND Khu vực 2 – TP. Hồ Chí Minh", address: "99A Trần Quốc Thảo, phường Xuân Hòa, TP. Hồ Chí Minh" }],
@@ -456,7 +456,7 @@ export const WARD_AGENCIES: WardAgencyData[] = [
     MergedFrom: ["P12,P13,P15 (Q10)", "một phần P14 (Q10)"],
     Agencies: {
       "Văn phòng công chứng": [{ name: "VP Công chứng Quận 10", address: "168 Hùng Vương, phường Vườn Lài, TP. Hồ Chí Minh" }],
-      "Văn phòng đất đai": [{ name: "Chi nhánh VPĐK Đất đai Quận 10", address: "168 Hùng Vương, phường Vườn Lài, TP. Hồ Chí Minh" }],
+      "Văn phòng đất đai": [{ name: "Chi nhánh VPĐK Đất đai Quận 10", address: "1A Thành Thái, phường Diên Hồng, TP. Hồ Chí Minh" }],
       "Chi cục thuế": [{ name: "Thuế cơ sở 3", address: "209 An Dương Vương, phường An Đông, TP. Hồ Chí Minh" }],
       "Ủy ban nhân dân phường": [{ name: "UBND Phường Hòa Hưng", address: "TT20 Tam Đảo, TP. Hồ Chí Minh" }],
       "Tòa án": [{ name: "TAND Khu vực 2 – TP. Hồ Chí Minh", address: "99A Trần Quốc Thảo, phường Xuân Hòa, TP. Hồ Chí Minh" }],

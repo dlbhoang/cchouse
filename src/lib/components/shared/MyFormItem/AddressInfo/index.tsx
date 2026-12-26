@@ -13,13 +13,11 @@ import {
 import type { NamePath } from "antd/es/form/interface";
 import { PlusIcon } from "lucide-react";
 import { ReactNode, useState } from "react";
-import {
-  DirectionSelect,
-  DistrictSelect,
-  ProvinceSelect,
-  StreetSelect,
-  WardSelect,
-} from "@/lib/components/shared/MySelect";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
+import { DistrictSelect } from "@/lib/components/shared/MySelect/Address/DistrictSelect";
+import { ProvinceSelect } from "@/lib/components/shared/MySelect/Address/ProvinceSelect";
+import { StreetSelect } from "@/lib/components/shared/MySelect/Address/StreetSelect";
+import { WardSelect } from "@/lib/components/shared/MySelect/Address/WardSelect";
 import { IPropAddressBase } from "@/lib/interfaces/base/IPropAddressBase";
 import { IPropRequest } from "@/lib/interfaces/Property/IProp";
 import { SubAddressSelect } from "../../MySelect/Property/SubAddressSelect";

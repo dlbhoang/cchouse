@@ -22,7 +22,7 @@ export function WardLookupTabs({
           type="button"
           aria-current={value === tab.value ? "page" : undefined}
           className={cn(
-            "flex h-10 shrink-0 items-center justify-center border-b-2 px-4 pb-3 pt-2 text-sm transition-colors",
+            "flex h-10 shrink-0 items-center justify-center border-b-2 px-2 pb-3 pt-2 text-sm sm:px-4 transition-colors",
             value === tab.value
               ? "border-[#0588F0] font-semibold text-[#0A0A0A]"
               : "border-transparent font-medium text-neutral-600 hover:text-neutral-900"

@@ -2,7 +2,7 @@ import { Modal as LucideModal } from "@/lib/components/antd-lucide";
 import {Form, Input} from "antd";
 import { useState } from "react";
 
-import authApi from "@/services/auth/authApi";
+import meApi from "@/services/api/meApi";
 import { IChangePassword } from "@/services/user-admin/models/change-password";
 
 type Props = {
@@ -26,7 +26,7 @@ export const ChangePasswordModal = ({ isModalOpen, onClose }: Props) => {
   const onFinish = async (values: IChangePassword) => {
     try {
       setLoading(true);
-      await authApi.changePassword(values);
+      await meApi.changePassword(values);
       onClose();
     } finally {
       setLoading(false);

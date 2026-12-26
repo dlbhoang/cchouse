@@ -1,0 +1,288 @@
+@font-face {
+  font-family: "Poppins";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/poppins-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/poppins-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/poppins-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/poppins-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.login-hero-logo {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  left: 34px;
+  width: 175px;
+  height: 59px;
+  object-fit: contain;
+}
+
+.login-hero-message {
+  position: absolute;
+  z-index: 1;
+  top: 18.2%;
+  left: 34px;
+  width: min(690px, calc(100% - 68px));
+  color: #fff;
+  /* Poppins has no Vietnamese subset: those letters fall back to the next family. */
+  font-family: "Poppins", Inter, sans-serif;
+}
+
+.login-hero-message p {
+  margin: 0 0 21px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.login-hero-message h1 {
+  max-width: 690px;
+  margin: 0;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.22;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.08), 0 16px 32px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 768px) {
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-brand-header {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-form-content {
+    flex: none;
+    padding-top: 80px;
+  }
+
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-form-content > .ant-divider {
+    margin: 36px 0 28px;
+  }
+
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-contact-footer {
+    margin-top: 100px;
+    border: 0;
+    padding-top: 0;
+  }
+
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-contact-footer > .ant-typography,
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-contact-footer .ant-flex .ant-typography {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-contact-footer .ant-flex {
+    margin-top: 36px;
+  }
+
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-footer-copyright {
+    margin-top: 4px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .login-hero-logo {
+    left: 28px;
+    width: 140px;
+  }
+
+  .login-hero-message {
+    left: 28px;
+    width: calc(100% - 56px);
+  }
+
+  .login-hero-message h1 {
+    font-size: clamp(28px, 3.2vw, 40px);
+  }
+
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-form-content {
+    padding-top: 64px;
+  }
+
+  .login-page:not(.login-page--forgot):not(.login-page--register) .login-contact-footer {
+    margin-top: 48px;
+  }
+}
+
+.login-page--forgot .login-form-content {
+  padding-top: 56px;
+}
+
+.login-page--register .login-aside {
+  padding: 0 24px 40px;
+}
+.login-page--register .login-brand-header {
+  height: 144px;
+  justify-content: center;
+  align-items: center;
+}
+.login-page--register .login-header-copyright {
+  display: none;
+}
+.login-page--register .login-form-content {
+  padding-top: 24px;
+  flex: none;
+}
+.login-page--register .login-contact-footer {
+  margin-top: 32px;
+  border: 0;
+  padding-top: 0;
+}
+.login-page--register .login-contact-footer > .ant-typography {
+  color: #0a0a0a;
+  font-size: 18px;
+  line-height: 28px;
+}
+.login-page--register .login-contact-footer .ant-flex .ant-typography {
+  color: #0a0a0a;
+  font-size: 16px;
+  line-height: 24px;
+}
+.login-footer-copyright {
+  margin: 16px 0 0;
+  color: #737373;
+  font-size: 14px;
+  line-height: 20px;
+}
+@media (min-width: 768px) {
+  .login-page--register .login-aside {
+    width: 47%;
+    max-width: 676px;
+    padding-inline: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  .login-page--register .login-aside {
+    padding-inline: 74px;
+  }
+}
+@media (max-width: 480px) {
+  .login-page--register .login-brand-header {
+    height: 120px;
+  }
+}
+
+.forgot-password-flow {
+  width: 100%;
+  max-width: 528px;
+  margin: 0 auto;
+  color: #27272a;
+}
+
+.forgot-password-flow h1 {
+  margin: 32px 0 8px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+  text-align: center;
+}
+
+.forgot-description {
+  margin: 0 0 28px;
+  color: #71717a;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.forgot-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0;
+  color: #52525b;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.forgot-label {
+  display: block;
+  margin: 18px 0 8px;
+  color: #3f3f46;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.forgot-submit {
+  margin-top: 24px;
+  height: 48px;
+  background: #0588f0;
+  border-color: #0588f0;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.forgot-error {
+  margin-bottom: 16px;
+}
+
+.forgot-resend {
+  min-height: 24px;
+  margin-top: 12px;
+  text-align: right;
+  font-size: 13px;
+}
+
+.password-visibility {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  color: #71717a;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.password-rules {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 18px;
+  padding-left: 18px;
+  color: #71717a;
+  font-size: 12px;
+}
+
+.password-rules .is-valid {
+  color: #15803d;
+}
+
+.login-page--register .login-form-content > .ant-divider {
+  width: 390px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 24px auto 32px;
+}
+.login-page--register .login-form-content > .ant-flex {
+  gap: 16px;
+}
+.login-page--register .login-qr-caption {
+  padding-left: 16px;
+  border-left: 1px solid #a1a1aa;
+  line-height: 16px;
+}

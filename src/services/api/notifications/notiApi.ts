@@ -4,9 +4,12 @@ import { IListData, ISingleData } from "@/lib/interfaces/base/IResponseBase";
 import { ISearchOptions } from "../../../lib/interfaces/filter/ISearchOptions";
 import { axiosClient } from "../api_config";
 
-import { INotiRequest, INotiResponse } from "./INoti";
+import { ENotiStatus, INotiRequest, INotiResponse } from "./INoti";
 
 const url = "Noti";
+const persist = (data: INotiRequest) =>
+  data.Id > 0 ? notiApi.put(data) : notiApi.add(data);
+
 const notiApi = {
   mutateKey: url,
   useGet(params: ISearchOptions) {
@@ -31,6 +34,12 @@ const notiApi = {
       `${url}/${data.Id}`,
       data
     );
+  },
+  saveDraft(data: INotiRequest) {
+    return persist({ ...data, Status: ENotiStatus.Draft });
+  },
+  submitForApproval(data: INotiRequest) {
+    return persist({ ...data, Status: ENotiStatus.PendingReview });
   },
   markAllAsRead() {
     return axiosClient.post(`${url}/MarkAllAsRead`);

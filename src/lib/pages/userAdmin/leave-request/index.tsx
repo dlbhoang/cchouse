@@ -1,5 +1,6 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
+import MobileFilter from "@/lib/components/shared/MobileFilter";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 import LeaveRequestCreate from "@/components/features/leave-request/create";
@@ -10,15 +11,10 @@ import {
   leaveQuerySchema,
 } from "@/components/features/leave-request/types/leave-query";
 import type { ILeaveResponse } from "@/components/features/leave-request/types/leave-response";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { leaveRequestRoutes } from "@/constants/routes/leave-request-routes";
-import FloatBtn from "@/lib/components/shared/FloatBtn";
+import "@/components/features/leave-request/table/leave-list.css";
 import { objToQueryString } from "@/lib/core/utils/app-func";
 import { parseQueryParams } from "@/lib/core/utils/query-parser";
 import type { IApiResponse } from "@/lib/interfaces/base/IResponseBase";
@@ -37,13 +33,13 @@ const LeaveRequestPage = ({ searchParams }: Props) => {
   const options = useMemo(() => {
     const defaultOptions: ILeaveQuery = {
       pageIndex: 1,
-      pageSize: 20,
+      pageSize: 10,
     };
 
     return parseQueryParams(searchParams, leaveQuerySchema, defaultOptions);
   }, [searchParams]);
 
-  const { data, isLoading } = useSWR(
+  const { data, isLoading, error } = useSWR(
     [leaveRequestRoutes.base, options],
     async ([route, params]) => {
       const queryString = objToQueryString(params);
@@ -70,21 +66,22 @@ const LeaveRequestPage = ({ searchParams }: Props) => {
   );
 
   const handleFilter = (values: ILeaveQuery) => {
-    console.log("🚀 ~ handleFilter ~ values:", values);
-
     router.push(`${pathname}?${objToQueryString({ ...values })}`);
   };
 
   return (
-    <Card className="rounded-sm shadow-none gap-4">
-      <CardHeader>
-        <FilterForm onSubmit={handleFilter} opts={options} />
-        <CardTitle>
-          <h2 className="uppercase text-lg">Đơn xin nghỉ phép</h2>
-        </CardTitle>
-        <CardDescription>Tìm được {totalCount?.data} kết quả</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="leave-list-page">
+      <div className="leave-list-filter">
+        <MobileFilter>
+          <FilterForm onSubmit={handleFilter} opts={options} />
+        </MobileFilter>
+      </div>
+      <div className="leave-list-heading">
+        <h2>ĐƠN XIN NGHỈ PHÉP</h2>
+        <Button type="button" onClick={() => setIsOpen(true)}><Plus size={16} />Thêm mới</Button>
+      </div>
+      {error && <p role="alert" className="leave-list-error">Không tải được đơn nghỉ phép. Vui lòng thử lại.</p>}
+      <div className="leave-list-table">
         <LeaveRequestTable
           data={data?.data ?? []}
           isLoading={isLoading}
@@ -94,12 +91,11 @@ const LeaveRequestPage = ({ searchParams }: Props) => {
             handleFilter({ ...options, pageIndex, pageSize });
           }}
         />
-      </CardContent>
+      </div>
 
       <LeaveRequestCreate isOpen={isOpen} onClose={() => setIsOpen(false)} />
 
-      <FloatBtn onClick={() => setIsOpen(true)} />
-    </Card>
+    </div>
   );
 };
 

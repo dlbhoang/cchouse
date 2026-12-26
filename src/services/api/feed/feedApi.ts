@@ -84,21 +84,9 @@ const feedApi = {
 	hidden(id: number) {
 		return axiosClient.put(`${url}/${id}/Hidden`);
 	},
-
-	upload(data: FormData) {
-		return axiosClient.post(`${url}/upload`, data, {
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
-		});
-	},
-
-	video(data: FormData) {
-		return axiosClient.post(`${url}/video`, data, {
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
-		});
+	/** Hẹn giờ up tin mỗi ngày ("HH:mm"), null để tắt. */
+	setBumpTime(id: number, time: string | null) {
+		return axiosClient.put(`${url}/${id}/BumpTime`, { Time: time });
 	},
 };
 export default feedApi;

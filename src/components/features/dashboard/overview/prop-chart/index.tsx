@@ -25,7 +25,7 @@ const PropChart = ({ query, timeFilter }: Props) => {
   return (
     <Card className="border-gray-200">
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Bất động sản</CardTitle>
             <CardDescription>
@@ -33,8 +33,8 @@ const PropChart = ({ query, timeFilter }: Props) => {
               {ETimeFilterLabel[timeFilter].toLowerCase()}
             </CardDescription>
           </div>
-          <Tabs value={tab} onValueChange={(value) => setTab(value)}>
-            <TabsList>
+          <Tabs value={tab} onValueChange={(value) => setTab(value)} className="min-w-0">
+            <TabsList className="max-w-full justify-start overflow-x-auto">
               <TabsTrigger value="new">Thêm mới</TabsTrigger>
               <TabsTrigger value="sold">Đã giao dịch</TabsTrigger>
               <TabsTrigger value="prop-transfer">

@@ -67,16 +67,16 @@ export function PropertyPagination({
 
   return (
     <div
-      className="flex w-full max-w-[1300px] items-center gap-[8px] bg-white py-[12px]"
+      className="flex w-full max-w-[1300px] flex-wrap items-center gap-[8px] bg-white py-[12px]"
       data-node-id="I214:52440;640:55376"
     >
       <p className="min-w-px flex-1 truncate text-[14px] font-normal leading-[20px] text-[var(--fig-text-muted)]">
         {selectedCount} trên {total} hàng được chọn.
       </p>
 
-      <div className="flex shrink-0 items-center gap-[32px]">
+      <div className="flex shrink-0 flex-wrap items-center gap-[32px] max-md:shrink max-md:gap-[12px]">
         <div className="flex shrink-0 items-center gap-[8px]">
-          <span className="pr-[8px] text-[14px] font-medium leading-[20px] text-[var(--fig-text-main)]">
+          <span className="pr-[8px] text-[14px] font-medium leading-[20px] text-[var(--fig-text-main)] max-sm:hidden">
             Hàng trên trang
           </span>
           <div

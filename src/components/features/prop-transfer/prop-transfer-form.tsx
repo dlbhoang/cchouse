@@ -2,7 +2,7 @@ import { Button, Form, Input } from "antd";
 import { useState } from "react";
 import type { IPropTransferRequest } from "@/services/property/models/prop-transfer";
 import propTransferApi from "@/services/property/propTransferApi";
-import { UserAdminSelect } from "../../../lib/components/shared/MySelect";
+import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
 
 const PropTransferForm = ({
   propId,

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+.next/
+coverage/
+vendor/
+*.min.js
+*.map
+public/assets/libs/
+*.snapshot

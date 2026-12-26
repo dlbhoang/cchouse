@@ -21,6 +21,7 @@ export type IProvinceResponse = IConfigAddress & {
 
 export type IDistrictRequest = IConfigAddress & {
   ProvinceId: number;
+  LegacyProvinceCode?: string;
 };
 export type IDistrictResponse = IDistrictRequest & {
   Slug: string;
@@ -51,8 +52,30 @@ export type IStreetRequest = IConfigAddress & {
   WardId?: number | null;
   OldWardId?: number | null;
   UpdateWardLinks?: boolean;
+  VerificationSource?: string;
+  RoadClassification?: number;
 };
 export type IStreetResponse = IStreetRequest & {
   Slug: string;
+  DistrictName: string;
+  VerificationSource: string;
+  RoadClassification: number;
+};
+
+export type IStreetProposal = {
+  Id: number;
+  DistrictId: number;
+  WardId: number | null;
+  OldWardId: number | null;
+  Name: string;
+  Reason: string;
+  Status: number;
+  ReviewNote: string;
+  VerificationSource: string;
+  SuggestedRoadClassification: number;
+  StreetId: number | null;
+  CreatedBy: string;
+  CreatedDate: string;
+  WardName: string;
   DistrictName: string;
 };

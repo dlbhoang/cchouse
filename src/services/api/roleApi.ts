@@ -3,6 +3,7 @@ import useSWR from "swr";
 import { IListData, ISingleData } from "@/lib/interfaces/base/IResponseBase";
 import { ISearchOptions } from "@/lib/interfaces/filter/ISearchOptions";
 import {
+  IRolePermissionDefinition,
   IRoleRequest,
   IRoleResponse,
   ISysPermission,
@@ -22,12 +23,27 @@ const roleApi = {
   },
 
   useGet(params: ISearchOptions) {
-    return useSWR(url, async (route) => {
+    return useSWR([url, params], async ([route, options]) => {
       const response = await axiosClient.get<any, IListData<IRoleResponse>>(
         route,
-        { params }
+        { params: options }
       );
       return response.data;
+    });
+  },
+
+  useList(params: ISearchOptions) {
+    return useSWR([`${url}/list`, params], async ([route, options]) => {
+      const [listResponse, countResponse] = await Promise.all([
+        axiosClient.get<any, IListData<IRoleResponse>>(url, { params: options }),
+        axiosClient.get<any, ISingleData<number>>(`${url}/count`, {
+          params: options,
+        }),
+      ]);
+      return {
+        data: listResponse.data ?? [],
+        total: Number(countResponse.data ?? 0),
+      };
     });
   },
 
@@ -40,17 +56,23 @@ const roleApi = {
   getById(id: number) {
     return axiosClient.get(`${url}/${id}`);
   },
+  usePermissionCatalog() {
+    return useSWR(`${url}/PermissionCatalog`, async (route) => {
+      const response = await axiosClient.get<
+        any,
+        IListData<IRolePermissionDefinition>
+      >(route);
+      return response.data;
+    });
+  },
   add(data: IRoleRequest) {
-    return axiosClient.post<any, ISingleData<IRoleResponse>>(url, data);
+    return axiosClient.post<any, ISingleData<number>>(url, data);
   },
   update(data: IRoleRequest) {
-    return axiosClient.put<any, ISingleData<IRoleResponse>>(
+    return axiosClient.put<any, ISingleData<number>>(
       `${url}/${data.Id}`,
       data
     );
-  },
-  delete(id: number) {
-    return axiosClient.delete<any, ISingleData<IRoleResponse>>(`${url}/${id}`);
   },
 };
 export default roleApi;

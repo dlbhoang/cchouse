@@ -31,8 +31,12 @@ export const FormatDate = (value?: string) =>
 export const FormatTime = (value?: string) =>
   dayjs(value, appConst.TIME_FORMAT).format(appConst.TIME_FORMAT);
 
+/** Post-merger wards carry a placeholder district ("Đơn vị cấp xã 2025 của …") that must not be shown. */
+export const realDistrictName = (name?: string | null) =>
+  name?.startsWith("Đơn vị cấp xã 2025") ? undefined : name ?? undefined;
+
 export const CombineAddress = (data?: {
-  AddressNumber?: string;
+  AddressNumber?: string | null;
   SubAddressName?: string;
   StreetName?: string;
   WardName?: string;
@@ -83,8 +87,8 @@ export const CombineAddress = (data?: {
     result.push(WardName);
   }
 
-  if (DistrictName) {
-    result.push(DistrictName);
+  if (realDistrictName(DistrictName)) {
+    result.push(DistrictName!);
   }
 
   if (ProvinceName) {
@@ -107,8 +111,9 @@ export const CombineStructures = (
   }
 
   const parts: string[] = [];
+  const hasBasement = Boolean(data.Basement && data.Basement > 0);
 
-  if (data.Basement && data.Basement > 0) {
+  if (hasBasement) {
     parts.push(`${data.Basement} hầm`);
   }
 
@@ -133,11 +138,13 @@ export const CombineStructures = (
     }
   }
 
-  const remainingStructures = parts.includes("lửng")
-    ? structureNames?.filter(
-        (name) => name !== "lửng" && name !== undefined
-      )
-    : structureNames?.filter((name) => name !== undefined);
+  const remainingStructures = structureNames?.filter(
+    (name) =>
+      name !== undefined &&
+      !(parts.includes("lửng") && name === "lửng") &&
+      // Ô "Hầm" đã hiện "N hầm"; chip "Hầm" trong Kết cấu thêm không hiện lặp lại.
+      !(hasBasement && name === "hầm")
+  );
 
   if (remainingStructures?.length) {
     parts.push(...(remainingStructures as string[]));
@@ -157,10 +164,10 @@ export const ConvertToDisplayPrice = (
   const method = price >= 1000000000 ? "Tỷ" : "Triệu";
 
   if (price >= 1000000000) {
-    return `${price / 1000000000} ${method}`;
+    return `${Number((price / 1000000000).toFixed(2))} ${method}`;
   }
 
-  return `${price / 1000000} ${method}`;
+  return `${Number((price / 1000000).toFixed(2))} ${method}`;
 };
 
 export const ConvertUsdToVnd = (price: number): string => {
@@ -168,10 +175,10 @@ export const ConvertUsdToVnd = (price: number): string => {
   const method = value >= 1000000000 ? "Tỷ" : "Triệu";
 
   if (value >= 1000000000) {
-    return `${value / 1000000000} ${method}`;
+    return `${Number((value / 1000000000).toFixed(2))} ${method}`;
   }
 
-  return `${value / 1000000} ${method}`;
+  return `${Number((value / 1000000).toFixed(2))} ${method}`;
 };
 
 export const formatTimeAgo = (date: Dayjs) => {

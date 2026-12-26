@@ -4,6 +4,7 @@ import { IListData, ISingleData } from "@/lib/interfaces/base/IResponseBase";
 import { axiosClient } from "../../api_config";
 
 import { IQuickUpdate } from "../../base";
+import { ETableName } from "@/lib/core/enum";
 import { IFileUploadResponse } from "../../imagesApi";
 import {
   IApartmentUnitOpts,
@@ -16,9 +17,9 @@ const url = "ApartmentUnit";
 const apartmentUnitApi = {
   mutateKey: url,
   useGet(params: IApartmentUnitOpts) {
-    return useSWR(url, async (route) => {
+    return useSWR([url, params], async ([route, query]) => {
       return axiosClient.get<any, IListData<IApartmentUnitResponse>>(route, {
-        params: { ...params, Status: params.Status?.toString() ?? 1 },
+        params: { ...query, Status: query.Status?.toString() ?? 1 },
       });
     });
   },
@@ -71,9 +72,9 @@ const apartmentUnitApi = {
     }
   ) {
     return axiosClient.get<any, IListData<IFileUploadResponse>>(
-      `${url}/${unitId}/images`,
+      "Images", // backend không có ApartmentUnit/{id}/images
       {
-        params,
+        params: { ...params, ContentId: unitId, TableName: ETableName.ApartmentUnit },
       }
     );
   },

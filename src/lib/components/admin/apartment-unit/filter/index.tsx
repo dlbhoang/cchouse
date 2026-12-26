@@ -1,20 +1,20 @@
 import { Col, Form, Input, Row } from "antd";
 import { useEffect } from "react";
 
-import {
-  AdvPropSearch,
-  AreaFilter,
-  DateFilter,
-  PriceFilter,
-} from "@/lib/components/shared/MyFormItem";
-import {
-  AddressSelectCustom,
-  DirectionSelect,
-  LocationSelectCustom,
-  PropTypeSelect,
-  TransStatusSelect,
-  UserAdminSelect,
-} from "@/lib/components/shared/MySelect";
+// Khu vực / Vị trí are styled here; without it they render bare on a direct load.
+import "@/lib/components/admin/property/filter/property-filter.css";
+import "@/lib/components/shared/MySelect/compact-filter-triggers.css";
+
+import { AdvPropSearch } from "@/lib/components/shared/MyFormItem/AdvPropSearch";
+import { AreaFilter } from "@/lib/components/shared/MyFormItem/AreaFilter";
+import { DateFilter } from "@/lib/components/shared/MyFormItem/DateFilter";
+import { PriceFilter } from "@/lib/components/shared/MyFormItem/PriceFilter";
+import { AddressSelectCustom } from "@/lib/components/shared/MySelect/Address/AddressSelectCustom";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
+import { LocationSelectCustom } from "@/lib/components/shared/MySelect/Property/LocationSelectCustom";
+import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
+import { TransStatusSelect } from "@/lib/components/shared/MySelect/Property/TransStatusSelect";
+import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
 import { ETransType } from "@/lib/core/enum";
 import { convertToNumber } from "@/lib/core/utils/myFormat";
 import { useAdminContext } from "@/lib/stored";
@@ -157,6 +157,7 @@ const ApartmentUnitFilter = ({ model, onSubmit }: Props) => {
 
   return (
     <Form
+      className="compact-filter-triggers"
       name="basic"
       onFinish={onSubmit}
       autoComplete="off"

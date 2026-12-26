@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import { mutate } from "swr";
 
 import EmblededGoong from "@/lib/components/shared/EmblededGoong";
-import { UploadItem } from "@/lib/components/shared/MyFormItem";
+import { UploadItem } from "@/lib/components/shared/MyFormItem/UploadItem";
 import { ETableName } from "@/lib/core/enum";
 import { globalHandleFailed } from "@/lib/core/utils/ant-func";
 import apartmentApi from "@/services/api/apartment/apartmentApi";

@@ -1,12 +1,19 @@
 "use client";
 import vi_VN from "antd/locale/vi_VN";
+import { message } from "antd";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Session } from "next-auth";
-import { type CSSProperties, type ReactNode, useEffect } from "react";
-import { useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   SidebarInset,
   SidebarProvider,
@@ -15,7 +22,6 @@ import {
 import BottomFixed from "@/lib/components/shared/BottomFixed";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { ETransType } from "@/lib/core/enum";
-import PropCompare from "@/lib/core/layout/components/PropCompare";
 import { useIsMobile } from "@/lib/hooks/use-mobile";
 import { useAdminContext, usePropStore } from "../../lib/stored";
 import { ApartmentUnitCarts } from "./apartment-unit-carts";
@@ -26,16 +32,31 @@ import { NavUser } from "./nav-user";
 import { PropCarts } from "./prop-carts";
 import { TopNavigation } from "./top-navigation";
 import TopNotification from "./top-notification";
-import NewNotificationPopup from "./new-notification-popup";
-import BirthdayNotificationPopup from "./birthday-notification-popup";
-import ServerConfigModal from "@/lib/pages/config/server";
 import { Server } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChangePasswordModal } from "@/lib/components/shared/MyModal/ChangePasswordShadcn";
 import { adminDesignVariables } from "@/lib/core/configs/admin-design";
 import "@/lib/styles/admin-design.css";
+import AntProvider from "@/lib/components/AntProvider";
+import CheckPermission from "@/services/auth/common";
 
-const AntProvider = dynamic(() => import("@/lib/components/AntProvider"), {
+const PropCompare = dynamic(
+  () => import("@/lib/core/layout/components/PropCompare"),
+  { ssr: false }
+);
+const NewNotificationPopup = dynamic(
+  () => import("./new-notification-popup"),
+  { ssr: false }
+);
+const BirthdayNotificationPopup = dynamic(
+  () => import("./birthday-notification-popup"),
+  { ssr: false }
+);
+const ChatWidget = dynamic(
+  () => import("@/components/features/internal-chat/chat-widget"),
+  { ssr: false }
+);
+const ServerConfigModal = dynamic(() => import("@/lib/pages/config/server"), {
   ssr: false,
 });
 
@@ -49,29 +70,47 @@ type LayoutProps = {
 const RoutesShowMobileMenu = Object.values(AppRoutes).map((route) => route.url);
 
 const getPageLayout = (pathname: string | null) => {
+  if (pathname === AppRoutes.role.url) {
+    return {
+      isNewsPage: true,
+      sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
+      contentClass:
+        "admin-design-content min-w-0 gap-2 px-4 pb-4 pt-4 bg-[#f7f8fa]",
+    };
+  }
+
   if (pathname === AppRoutes.map.url) {
     return {
       isNewsPage: false,
       sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
-      headerClass: "map-admin-header h-16 border-b border-gray-100 bg-white",
       contentClass: "min-w-0 gap-2 bg-white",
     };
   }
 
-  if ([AppRoutes.news.url, AppRoutes.property.url, AppRoutes.addressManager.url, AppRoutes.agencyManager.url].includes(pathname ?? "")) {
+  const isPropertyPage =
+    pathname === AppRoutes.property.url ||
+    pathname?.startsWith(`${AppRoutes.property.url}/`);
+
+  if (
+    isPropertyPage ||
+    [
+      AppRoutes.news.url,
+      AppRoutes.addressManager.url,
+      AppRoutes.agencyManager.url,
+      AppRoutes.department.url,
+    ].includes(pathname ?? "")
+  ) {
     return {
       isNewsPage: true,
       sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
-      headerClass: "news-admin-header h-[78px] border-b border-gray-100 bg-white",
-      contentClass: `admin-design-content min-w-0 gap-4 px-4 pb-4 pt-4 max-md:px-3 max-md:pt-4 max-md:pb-24 ${pathname === AppRoutes.news.url ? "bg-white" : "bg-[#fbfbfd]"}`,
+      contentClass: `admin-design-content min-w-0 gap-4 px-4 pb-4 pt-4 max-md:px-3 max-md:pt-4 ${pathname === AppRoutes.news.url ? "bg-white" : "bg-[#fbfbfd]"}`,
     };
   }
 
   return {
     isNewsPage: false,
-    sidebarStyle: undefined,
-    headerClass: "h-16",
-    contentClass: "gap-4 bg-gray-50",
+    sidebarStyle: { "--sidebar-width-icon": "68px" } as CSSProperties,
+    contentClass: "gap-4 bg-gray-50 md:pb-24",
   };
 };
 
@@ -83,11 +122,23 @@ const RootLayout = ({ children, session }: LayoutProps) => {
       sessionUser?.MustChangePassword ?? sessionUser?.mustChangePassword
     )
   );
-  const { loading, init, setSmallScreen } = useAdminContext();
+  const permissionDeniedNotifiedRef = useRef(false);
+  const { init, setSmallScreen } = useAdminContext();
   const pathname = usePathname();
+  const router = useRouter();
   const pageLayout = getPageLayout(pathname);
+  const useAdminDesignTheme =
+    pageLayout.isNewsPage || pathname === AppRoutes.branch.url || pathname.startsWith(AppRoutes.userAdmin.url);
 
   const hideMobileMenu = !RoutesShowMobileMenu.includes(pathname ?? "");
+  // Bong bóng chat nằm cách đáy 96px trên điện thoại: chừa chỗ để cuộn hết nội dung ra khỏi nó.
+  const chatBubbleClearance =
+    pathname === AppRoutes.map.url || pathname === AppRoutes.internalChat.url ? "md:pb-4" : "max-md:pb-40";
+  const isUserAdminRoute = pathname?.startsWith(AppRoutes.userAdmin.url);
+  const hasUserAdminPermission = CheckPermission(
+    Number(sessionUser?.Permission ?? 0),
+    2
+  );
 
   const isMobile = useIsMobile();
   useEffect(() => {
@@ -101,31 +152,44 @@ const RootLayout = ({ children, session }: LayoutProps) => {
       )
     );
   }, [sessionUser?.MustChangePassword, sessionUser?.mustChangePassword]);
-  const { getCountOld, visible } = usePropStore();
+
   useEffect(() => {
-    init();
+    if (!isUserAdminRoute || hasUserAdminPermission) {
+      permissionDeniedNotifiedRef.current = false;
+      return;
+    }
+    if (!permissionDeniedNotifiedRef.current) {
+      permissionDeniedNotifiedRef.current = true;
+      void message.error("Không có quyền thực hiện");
+    }
+    const redirectTimer = window.setTimeout(() => {
+      router.replace(AppRoutes.property.url);
+    }, 300);
+    return () => window.clearTimeout(redirectTimer);
+  }, [hasUserAdminPermission, isUserAdminRoute, router]);
+  const { getCountOld, listCompare, visible } = usePropStore();
+  useEffect(() => {
+    init({ userId: sessionUser?.Id });
     getCountOld();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  if (isUserAdminRoute && !hasUserAdminPermission) {
+    return null;
+  }
+
   return (
-    <AntProvider locale={vi_VN} designTheme={pageLayout.isNewsPage}>
+    <AntProvider locale={vi_VN} designTheme={useAdminDesignTheme}>
       <SidebarProvider
         defaultOpen={false}
         style={pageLayout.isNewsPage ? { ...adminDesignVariables, ...pageLayout.sidebarStyle } : pageLayout.sidebarStyle}
         className={pageLayout.isNewsPage ? "admin-design-shell" : undefined}
       >
-        <AppSidebar isNewsPage={pageLayout.isNewsPage} />
-        <SidebarInset
-          className={
-            pageLayout.isNewsPage || pathname === AppRoutes.map.url
-              ? "min-w-0"
-              : undefined
-          }
-        >
+        <AppSidebar isNewsPage />
+        <SidebarInset className="min-w-0">
           <header
-            className={`flex shrink-0 items-center gap-2 z-30 ${pageLayout.headerClass}`}
+            className="flex h-16 shrink-0 items-center gap-2 z-30 border-b border-gray-100 bg-white md:h-[78px]"
           >
             <div className="admin-header-inner flex justify-between w-full items-center px-4">
               <div className="admin-header-navigation flex gap-2 items-center">
@@ -142,7 +206,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
                     height={30}
                   />
                 </Link>
-                <TopNavigation designTheme={pageLayout.isNewsPage} />
+                <TopNavigation />
               </div>
               {/* <SearchCommand isIconOnly={smallScreen} /> */}
 
@@ -152,7 +216,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
                     <Button
                       variant="ghost"
                       size="icon"
-                      title="Cài đặt địa chỉ máy chủ"
+                      title="Cấu hình máy chủ"
                       onClick={() => setServerConfigOpen(true)}
                     >
                       <Server size={18} />
@@ -176,25 +240,13 @@ const RootLayout = ({ children, session }: LayoutProps) => {
                 roleId={Number(session.user.RoleId)}
               />
               <BirthdayNotificationPopup userId={session.user.Id} />
+              <ChatWidget />
             </>
           )}
-          <div
-            className={`flex flex-1 flex-col p-4 ${pageLayout.contentClass}`}
-          >
-            {loading ? (
-              <>
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                  <div className="bg-muted/70 aspect-video rounded-xl" />
-                  <div className="bg-muted/70 aspect-video rounded-xl" />
-                  <div className="bg-muted/70 aspect-video rounded-xl" />
-                </div>
-                <div className="bg-muted/70 min-h-[100vh] flex-1 rounded-xl md:min-h-min" />
-              </>
-            ) : (
-              children
-            )}
+          <div className={`flex flex-1 flex-col p-4 ${pageLayout.contentClass} ${chatBubbleClearance}`}>
+            {children}
           </div>
-          {[1, 2].includes(Number(session.user.RoleId)) && (
+          {[1, 2].includes(Number(session.user.RoleId)) && serverConfigOpen && (
             <ServerConfigModal
               open={serverConfigOpen}
               onClose={() => setServerConfigOpen(false)}
@@ -219,7 +271,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
             }}
           />
 
-          {visible && (
+          {visible && listCompare.length > 0 && pathname === AppRoutes.property.url && (
             <BottomFixed>
               <PropCompare />
             </BottomFixed>

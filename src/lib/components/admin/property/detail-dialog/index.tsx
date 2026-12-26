@@ -1,22 +1,29 @@
 import {Alert as LucideAlert } from "@/lib/components/antd-lucide";
-import { Spin, Tooltip } from "antd";
-import { ArrowLeft } from "lucide-react";
+import { Image, Popover, Spin, Tooltip } from "antd";
+import dayjs from "dayjs";
+import { ArrowLeft, Send, SquarePen } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import ReactPlayer from "react-player";
 
 import HistoryTree from "@/lib/components/shared/HistoryTree";
-import ImagesPreview from "@/lib/components/shared/ImagesPreview";
+import StaffLink from "@/lib/components/shared/StaffLink";
+import { previewProps } from "@/lib/components/shared/ImagesPreview/preview-toolbar";
+import { DeletedImgModal } from "@/lib/components/shared/MyModal";
 import { ETableName } from "@/lib/core/enum";
 import { FormatDate } from "@/lib/core/utils/myFormat";
 import type { IMyUploadFile } from "@/lib/interfaces/custom/IMyUploadFile";
 import type { IPropResponse } from "@/lib/interfaces/Property/IProp";
+import auditLogApi from "@/services/api/auditLog/auditLogApi";
 import imagesApi from "@/services/api/imagesApi";
 import { fileServices } from "@/services/api/services/fileServices";
 import PropertyMap from "@/lib/pages/property/prop-detail/components/property-map";
 import ContactSection from "@/lib/pages/property/prop-detail/components/contact-section";
 import WarehouseSection from "@/lib/pages/property/prop-detail/components/warehouse-section";
-import { getEnumName } from "@/lib/pages/property/prop-detail/detail-utils";
+import {
+  formatPropertyAddress,
+  getEnumName,
+  getEnumNames,
+} from "@/lib/pages/property/prop-detail/detail-utils";
 import { useAdminContext } from "@/lib/stored";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import "@/lib/pages/property/prop-detail/property-detail.css";
@@ -29,6 +36,7 @@ type Prop = {
   data?: IPropResponse;
   loading?: boolean;
   error?: boolean;
+  mapOverlay?: boolean;
   onClose: () => void;
   onEdit?: () => void;
 };
@@ -83,14 +91,17 @@ const PropertyDetailDialog = ({
   data,
   loading = false,
   error = false,
+  mapOverlay = false,
   onClose,
   onEdit,
 }: Prop) => {
   const router = useRouter();
   const { enumList } = useAdminContext();
   const [images, setImages] = useState<IMyUploadFile[]>([]);
+  const [mediaHistory, setMediaHistory] = useState<"image" | "video">();
   const [activeTab, setActiveTab] = useState<DetailTab>("overview");
   const propAddress = data?.PropAddress;
+  const views = auditLogApi.usePropertyViews(open ? data?.Id : undefined).data?.data;
 
   useEffect(() => {
     let active = true;
@@ -99,6 +110,7 @@ const PropertyDetailDialog = ({
         setImages([]);
         return;
       }
+      if (activeTab !== "media") return;
       const result = await imagesApi.get({
         ContentId: Number(data.Id),
         TableName: ETableName.Property,
@@ -117,6 +129,8 @@ const PropertyDetailDialog = ({
           BlobName?: string;
           CreatedBy?: string;
           CreatedDate?: string;
+          IsExpired?: boolean;
+          UploadedAt?: string;
         };
         const url = file.url || file.Path;
         if (!url) return [];
@@ -128,6 +142,8 @@ const PropertyDetailDialog = ({
           blobName: file.BlobName,
           createdBy: file.CreatedBy,
           createdDate: file.CreatedDate,
+          isExpired: file.IsExpired,
+          uploadedAt: file.UploadedAt,
           type: file.type || "image/png",
         }];
       });
@@ -146,7 +162,7 @@ const PropertyDetailDialog = ({
     return () => {
       active = false;
     };
-  }, [data, open]);
+  }, [activeTab, data, open]);
 
   const tabs: { id: DetailTab; label: string }[] = [
     { id: "overview", label: "Tổng quan" },
@@ -155,9 +171,11 @@ const PropertyDetailDialog = ({
     { id: "map", label: "Bản đồ" },
     { id: "history", label: "Lịch sử" },
   ];
+  const visibleTabs = mapOverlay ? tabs.filter((tab) => tab.id !== "map") : tabs;
+  const addressLines = data ? formatPropertyAddress(data).split("\n", 2) : [];
 
   return (
-    <main className="property-detail-page">
+    <main className={`property-detail-page property-detail-page--${activeTab}${mapOverlay ? " property-detail-page--map-overlay" : ""}`}>
       {loading ? (
         <div className="property-detail-dialog-loading"><Spin size="large" /></div>
       ) : error ? (
@@ -166,14 +184,14 @@ const PropertyDetailDialog = ({
         </div>
       ) : data && propAddress ? (
       <div className="property-detail-dialog">
-        <header className="property-detail-dialog-header">
+        {!mapOverlay && <header className="property-detail-dialog-header">
           <Tooltip title="Quay lại danh sách"><button type="button" onClick={onClose} aria-label="Quay lại danh sách"><ArrowLeft size={22} /></button></Tooltip>
-          <div><h2>Chi tiết bất động sản</h2><span>Mua bán BĐS ／ Chi tiết bất động sản</span></div>
-        </header>
+          <div><h2>Chi tiết bất động sản</h2><span>{data.TransType === 2 ? "Cho thuê BĐS" : "Mua bán BĐS"} ／ Chi tiết bất động sản</span></div>
+        </header>}
 
         <div className="property-detail-dialog-toolbar">
           <nav className="property-detail-dialog-tabs" aria-label="Chi tiết bất động sản">
-            {tabs.map((tab) => (
+            {visibleTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -186,14 +204,37 @@ const PropertyDetailDialog = ({
             ))}
           </nav>
           <div className="property-detail-dialog-audit">
-            <span>Người nhập: <strong>{display(data.UserAdminName || data.CreatedBy)}</strong></span>
+            <span>Người nhập: <strong><StaffLink id={data.UserAdminName ? data.UserAdminId : undefined} name={display(data.UserAdminName || data.CreatedBy)} /></strong></span>
             <span>Ngày nhập: <strong>{FormatDate(data.CreatedDate)}</strong></span>
+            {views && (
+              <span>Lượt xem: {views.Items.length ? (
+                <Popover
+                  trigger="click"
+                  title="Ai đã xem"
+                  content={<div style={{ maxHeight: 260, overflowY: "auto" }}>{views.Items.map((viewer) => (
+                    <div key={viewer.UserAdminId}><StaffLink id={viewer.UserAdminId} name={viewer.UserName} /> · {viewer.Count} lần · {dayjs(viewer.Last).format("DD/MM HH:mm")}</div>
+                  ))}</div>}
+                ><button type="button" style={{ textDecoration: "underline" }}><strong>{views.Viewers} người ({views.Total} lần)</strong></button></Popover>
+              ) : <strong>{views.Viewers} người ({views.Total} lần)</strong>}</span>
+            )}
           </div>
         </div>
 
         {activeTab === "overview" && <div className="property-detail-dialog-summary">
           <div><span>Mã BĐS:</span><strong>{data.Id}</strong></div>
-          <div><span>Địa chỉ:</span><strong>{display(propAddress.DisplayAddress)}</strong></div>
+          <div>
+            <span>Địa chỉ:</span>
+            <strong>
+              {mapOverlay ? display(addressLines[0]) : (
+                <button type="button" style={{ textAlign: "inherit", textDecoration: "underline" }} title="Xem trên bản đồ" onClick={() => setActiveTab("map")}>{display(addressLines[0])}</button>
+              )}
+              {addressLines[1] && (
+                <span className="property-detail-dialog-address-old">
+                  {addressLines[1]}
+                </span>
+              )}
+            </strong>
+          </div>
           {propAddress.SecondStreetName && <div><span>Đường thứ hai:</span><strong>{[propAddress.SecondAddressNumber, propAddress.SecondStreetName].filter(Boolean).join(" ")}</strong></div>}
         </div>}
 
@@ -210,7 +251,6 @@ const PropertyDetailDialog = ({
                   { label: "Pháp lý Nhà, đất", value: propAddress.DisplayLaws },
                   { label: "Tình trạng nhà", value: propAddress.StatusUsageName },
                   { label: data.TransType === 2 ? "Giá thuê" : "Giá bán", value: data.DisplayPrice },
-                  { label: "Pháp lý Nhà, đất", value: propAddress.DisplayLaws },
                   { label: "Giá thuê", value: propAddress.DisplayPriceForRent },
                   { label: "Thời gian thuê", value: propAddress.EndTimeRent },
                 ]}
@@ -233,10 +273,14 @@ const PropertyDetailDialog = ({
               <DetailSection
                 title="Diện tích & Hiện trạng"
                 fields={[
-                  { label: "Chiều rộng", value: data.Width ? `${data.Width}m` : undefined },
-                  { label: "Chiều dài", value: data.Length ? `${data.Length}m` : undefined },
-                  { label: "Mặt hậu", value: data.BackSide ? `${data.BackSide}m` : undefined },
+                  { label: "Chiều rộng thực tế", value: data.Width ? `${data.Width}m` : undefined },
+                  { label: "Chiều dài thực tế", value: data.Length ? `${data.Length}m` : undefined },
+                  { label: "Mặt hậu thực tế", value: data.BackSide ? `${data.BackSide}m` : undefined },
+                  { label: "Tổng DTTT", value: data.Area ? `${data.Area}m²` : undefined },
                   { label: "Hiện trạng", value: data.CustomDisplayStructures || data.DisplayStructures },
+                  { label: "Chiều rộng công nhận", value: propAddress.WidthLegal ? `${propAddress.WidthLegal}m` : undefined },
+                  { label: "Chiều dài công nhận", value: propAddress.LengthLegal ? `${propAddress.LengthLegal}m` : undefined },
+                  { label: "Mặt hậu công nhận", value: propAddress.BackSideLegal ? `${propAddress.BackSideLegal}m` : undefined },
                   { label: "Tổng DTCN", value: propAddress.AreaLegal ? `${propAddress.AreaLegal}m²` : undefined },
                   { label: "Tổng DT sàn", value: data.FloorArea ? `${data.FloorArea}m²` : undefined },
                 ]}
@@ -250,6 +294,8 @@ const PropertyDetailDialog = ({
                   { label: "Nội thất", value: data.Furniture },
                   { label: "Trang thiết bị", value: data.DisplayEquipments },
                   { label: "Tiện ích", value: data.DisplayUtilities },
+                  // getEnumNames trả "--" khi trống; để khung tự hiện "—" như các ô khác.
+                  { label: "Lỗi phong thủy", value: getEnumNames(enumList.Errors, propAddress.Errors).replace(/^--$/, "") },
                 ]}
               />
 
@@ -262,14 +308,21 @@ const PropertyDetailDialog = ({
 
           {activeTab === "media" && (
             <div className="property-detail-dialog-media">
-              <DetailSection title="Hình ảnh / tài liệu">
-                <div className="property-detail-dialog-media-content">
-                  {images.length ? <ImagesPreview images={images} imgWidth={120} /> : <p>Chưa có hình ảnh</p>}
+              <section className="property-detail-dialog-section">
+                <div className="property-detail-dialog-media-heading"><h3>Hình ảnh / tài liệu ({images.length}/20)</h3><button type="button" onClick={() => setMediaHistory("image")}>Lịch sử hình ảnh</button></div>
+                <div className="property-detail-dialog-media-content property-detail-dialog-media-list">
+                  {images.length ? <Image.PreviewGroup preview={previewProps(images)}>{images.map(image => <div className="property-detail-dialog-media-item" key={image.uid}>
+                    <Image src={image.url} alt={image.name || "Ảnh bất động sản"} width={96} height={96} />
+                    <strong>{image.createdBy || data.CreatedBy || "—"}</strong>
+                    <span>{image.createdDate ? FormatDate(image.createdDate) : "—"}</span>
+                    {image.isExpired && <Tooltip title={`Ảnh từ ${image.uploadedAt ? FormatDate(image.uploadedAt) : "—"}, đã quá 3 tháng: chỉ còn bản đóng dấu`}><span style={{ color: "#dc3e42", fontWeight: 600 }}>Quá hạn</span></Tooltip>}
+                  </div>)}</Image.PreviewGroup> : <p>Chưa có hình ảnh</p>}
                 </div>
-              </DetailSection>
-              <DetailSection title="Video">
-                {data.Video ? <ReactPlayer width="100%" url={data.Video} controls /> : <p>Chưa có video</p>}
-              </DetailSection>
+              </section>
+              <section className="property-detail-dialog-section">
+                <div className="property-detail-dialog-media-heading"><h3>Video ({data.Video ? 1 : 0}/1)</h3><button type="button" onClick={() => setMediaHistory("video")}>Lịch sử video</button></div>
+                {data.Video ? <div className="property-detail-dialog-media-item"><video src={data.Video} poster={images[0]?.url} controls preload="metadata" aria-label="Video bất động sản" /><strong>{data.CreatedBy || "—"}</strong><span>{FormatDate(data.CreatedDate)}</span></div> : <p>Chưa có video</p>}
+              </section>
             </div>
           )}
 
@@ -285,7 +338,7 @@ const PropertyDetailDialog = ({
 
           {activeTab === "map" && (
             <DetailSection title="Bản đồ xem vị trí">
-              <div className="property-detail"><PropertyMap data={data} height={568} /></div>
+              <details className="property-detail property-detail-dialog-collapse" open><summary>Bản đồ</summary><PropertyMap data={data} height={420} /></details>
             </DetailSection>
           )}
 
@@ -297,10 +350,12 @@ const PropertyDetailDialog = ({
             </DetailSection>
           )}
         </div>
-        <footer className="property-detail-dialog-footer">
-          {onEdit && <button type="button" onClick={onEdit}>Chỉnh sửa</button>}
-          <button type="button" onClick={() => router.push(`${AppRoutes.feed.url}/add?propId=${data.Id}`)}>Đăng tin</button>
-        </footer>
+        {!mapOverlay && <footer className="property-detail-dialog-footer">
+          <button type="button" onClick={onClose}>Đóng</button>
+          {onEdit && <button type="button" onClick={onEdit}><SquarePen size={14} aria-hidden="true" />Chỉnh sửa</button>}
+          <button type="button" onClick={() => router.push(`${AppRoutes.feed.url}/add?propId=${data.Id}`)}><Send size={14} aria-hidden="true" />Đăng tin</button>
+        </footer>}
+        {mediaHistory && <DeletedImgModal isOpen contentId={data.Id} TableName={ETableName.Property} video={mediaHistory === "video"} recordLabel={`Mã BĐS: ${data.Id}`} createdBy={data.CreatedBy} createdDate={data.CreatedDate} onClose={() => setMediaHistory(undefined)} />}
       </div>
       ) : null}
     </main>

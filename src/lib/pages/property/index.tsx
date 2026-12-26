@@ -9,42 +9,10 @@ import { ETransType } from "@/lib/core/enum";
 import { objToQueryString } from "@/lib/core/utils/app-func";
 import type { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import propertyApi from "@/services/api/property/propertyApi";
+import { buildFilterSummary } from "./filter-summary";
 
 type Props = {
   transType: ETransType;
-};
-
-// Lưu ý: PriceFrm/PriceTo hiện đang giả định đơn vị "tỷ". Nếu backend trả về
-// giá trị thô (VNĐ) thì cần format lại (chia 1_000_000_000 hoặc dùng hàm format tiền tệ có sẵn).
-const buildFilterSummary = (
-  searchOptions: IPropAdminOpts,
-  transType: ETransType
-) => {
-  const parts: string[] = [];
-
-  parts.push(transType === ETransType.sell ? "Đang bán" : "Đang cho thuê");
-
-  const priceFrm = searchOptions?.PriceFrm;
-  const priceTo = searchOptions?.PriceTo;
-  if (priceTo && !priceFrm) {
-    parts.push(`giá dưới ${priceTo} tỷ`);
-  } else if (priceFrm && priceTo) {
-    parts.push(`giá từ ${priceFrm} - ${priceTo} tỷ`);
-  } else if (priceFrm && !priceTo) {
-    parts.push(`giá trên ${priceFrm} tỷ`);
-  }
-
-  const areaFrm = searchOptions?.AreaFrm;
-  const areaTo = searchOptions?.AreaTo;
-  if (areaFrm && areaTo) {
-    parts.push(`từ ${areaFrm}m² - ${areaTo}m²`);
-  } else if (areaFrm && !areaTo) {
-    parts.push(`diện tích trên ${areaFrm}m²`);
-  } else if (!areaFrm && areaTo) {
-    parts.push(`diện tích dưới ${areaTo}m²`);
-  }
-
-  return parts.join(", ");
 };
 
 const PropertyPage = ({ transType }: Props) => {
@@ -181,7 +149,7 @@ const PropertyPage = ({ transType }: Props) => {
                     </button>
                   </div>
                   <p>
-                    Hiện có <b>{resultsTotal}</b> bất động sản được tìm kiếm theo: {filterSummary}
+                    Hiện có <b>{resultsTotal}</b> bất động sản được tìm kiếm theo: <span>{filterSummary}</span>
                   </p>
                 </div>
                 <button
