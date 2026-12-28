@@ -292,11 +292,14 @@ test('GetById merge keeps old house/street ids and rewrites ward to the new cata
   assert.equal(out.IsNewAddress, true);
 });
 
-test('API GetById/GetAll call ApplyMergedWardToResponse and copy OldStreetId/OldAddressNumber', () => {
-  const source = fs.readFileSync(
-    path.join('/Users/dlb/cchouse/test/cchouse_api_core_v2/cchouse.Domain/Services/Property/PropService.cs'),
-    'utf8',
-  );
+const apiPropService = path.join(
+  __dirname,
+  '../../cchouse_api_core_v2/cchouse.Domain/Services/Property/PropService.cs',
+);
+test('API GetById/GetAll call ApplyMergedWardToResponse and copy OldStreetId/OldAddressNumber', {
+  skip: !fs.existsSync(apiPropService) && 'needs cchouse_api_core_v2 next to this repo',
+}, () => {
+  const source = fs.readFileSync(apiPropService, 'utf8');
   assert.match(source, /ApplyMergedWardToResponse\(address, ent\.PropAddress\)/);
   assert.match(source, /ApplyMergedWardToResponse\(prop\.PropAddress, sourceAddress\)/);
   assert.match(source, /address\.OldStreetId = address\.StreetId/);

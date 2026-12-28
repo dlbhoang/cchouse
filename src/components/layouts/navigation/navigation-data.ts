@@ -130,6 +130,11 @@ export const navigationData: NavigationItem[] = [
         url: AppRoutes.consignment.url,
         description: 'Quản lý ký gửi bất động sản',
       },
+      {
+        title: 'Tra cứu quy hoạch',
+        url: AppRoutes.planningRequest.url,
+        description: 'Yêu cầu tra cứu quy hoạch từ website',
+      },
     ],
   },
   {

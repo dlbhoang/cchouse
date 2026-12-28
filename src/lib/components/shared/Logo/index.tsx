@@ -8,7 +8,7 @@ const Logo = () => {
   return (
     <Link href={`${AppRoutes.property.url}?TransType=${ETransType.sell}`}>
       <Image
-        src="/logo.png"
+        src="/api/brand/logo"
         alt="cchouse logo"
         preview={false}
         width={50}

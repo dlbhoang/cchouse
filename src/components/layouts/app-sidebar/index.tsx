@@ -25,7 +25,7 @@ export function AppSidebar({
         {/* Option 1: Using state property (recommended) */}
         {isMobile ? (
           <Image
-            src="/logo/logo-w-slogan.jpg"
+            src="/api/brand/menu-logo"
             alt="cchouse-logo"
             className="object-cover"
             width={160}
@@ -34,7 +34,7 @@ export function AppSidebar({
           />
         ) : state === "collapsed" ? (
           <Image
-            src={isNewsPage ? "/assets/admin/sidebar-logo.png" : "/logo.png"}
+            src={isNewsPage ? "/api/brand/news-logo" : "/api/brand/logo"}
             alt="cchouse logo"
             width={isNewsPage ? 44 : 30}
             height={isNewsPage ? 50 : 30}
@@ -44,7 +44,7 @@ export function AppSidebar({
           />
         ) : (
           <Image
-            src="/logo/logo-w-slogan.jpg"
+            src="/api/brand/menu-logo"
             alt="cchouse-logo"
             className="object-cover"
             width={160}
