@@ -11,6 +11,10 @@ const DashboardRoutes = {
     url: `${admin}/dashboard/consignment`,
     name: 'Ký gửi bất động sản',
   },
+  planningRequest: {
+    url: `${admin}/dashboard/planning-request`,
+    name: 'Yêu cầu tra cứu quy hoạch',
+  },
   report: { url: `${admin}/dashboard/report`, name: 'Báo cáo doanh thu' },
   userStatus: { url: '/user-status', name: 'Tình hình nhân sự' },
 };
