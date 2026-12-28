@@ -61,7 +61,9 @@ const UserAccessForm = ({ form, isCreatePage = false, isEdit = false, workTime =
   const { roles } = useAdminContext();
   const { data: departments, isLoading: loadingDepartments } = departmentApi.useGet("", true, 1, 1000);
   const selectedRole = roles.find((role) => role.Id === Number(roleWatch));
-  const isSales = selectedRole?.Name?.toLocaleLowerCase("vi").includes("kinh doanh")
+  // Cùng luật với tblRole.RequiresPracticeCertificate ở API: trợ lý kinh doanh không cần chứng chỉ.
+  const roleName = selectedRole?.Name?.trim().toLocaleLowerCase("vi") ?? "";
+  const isSales = (roleName.includes("kinh doanh") && !roleName.startsWith("trợ lý"))
     || selectedRole?.Code?.toUpperCase() === "NVKD";
   const transTypesWatch: number[] = Form.useWatch(
     ["UserAccess", "TransTypes"],
