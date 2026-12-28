@@ -14,6 +14,7 @@ import TitlePage from "@/lib/core/layout/components/TitlePage";
 import { ICountItem } from "@/lib/interfaces/base/ICountStatus";
 import { IUserAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { useAdminContext } from "@/lib/stored";
+import departmentApi from "@/services/api/departmentApi";
 import userAdminApi from "@/services/api/userAdmin/userAdminApi";
 
 type Props = {
@@ -25,6 +26,7 @@ const UserAdminFilter = ({ model, onSubmit }: Props) => {
   const [form] = Form.useForm<IUserAdminOpts>();
   const [countStatus, setCountStatus] = useState<ICountItem[]>([]);
   const router = useRouter();
+  const { data: departments, isLoading: loadingDepartments } = departmentApi.useGet("", undefined, 1, 1000);
   const { enumList, smallScreen } = useAdminContext();
   const statusOptions = enumList.UserStatus.map((item) => ({
     value: item.Value,
@@ -96,9 +98,15 @@ const UserAdminFilter = ({ model, onSubmit }: Props) => {
           </Form.Item>
         </FilterField>
         <FilterField label="Phòng ban">
-          <Tooltip title="API nhân sự hiện chưa có dữ liệu phòng ban">
-            <Select placeholder="Chọn" disabled />
-          </Tooltip>
+          <Form.Item name="Department" noStyle>
+            <Select
+              placeholder="Chọn"
+              allowClear
+              showSearch
+              loading={loadingDepartments}
+              options={departments?.data.map(({ Name }) => ({ value: Name, label: Name }))}
+            />
+          </Form.Item>
         </FilterField>
         <FilterField label="Trạng thái hoạt động">
           <Form.Item name="Status" noStyle>

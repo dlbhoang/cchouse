@@ -70,6 +70,7 @@ export interface IUserAdminOpts extends ISearchOptions {
   Status?: number;
   RoleId?: number;
   ManagedBy?: number;
+  Department?: string;
 }
 
 export interface IPropAdminOpts extends AddressOpts {

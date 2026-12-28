@@ -11,9 +11,10 @@ type Props = {
   users: IUserAdminLookup[];
   onDetail: (item: ILeaveResponse) => void;
   onEdit: (item: ILeaveResponse) => void;
+  onDelete: (item: ILeaveResponse) => void;
 };
 
-const columns = ({ users, onDetail, onEdit }: Props): ColumnsType<ILeaveResponse> => {
+const columns = ({ users, onDetail, onEdit, onDelete }: Props): ColumnsType<ILeaveResponse> => {
   return [
     {
       title: "Mã",
@@ -120,7 +121,7 @@ const columns = ({ users, onDetail, onEdit }: Props): ColumnsType<ILeaveResponse
           <div className="leave-row-actions">
               <button type="button" aria-label="Xem chi tiết" onClick={() => onDetail(record)}><Eye size={16} /></button>
               <button type="button" aria-label="Sửa đơn" onClick={() => onEdit(record)}><Edit size={16} /></button>
-              <button type="button" aria-label="Xóa đơn" disabled title="Chưa có luồng xóa đơn an toàn"><Trash2 size={16} /></button>
+              <button type="button" aria-label="Xóa đơn" disabled={record.StatusName !== "Chờ duyệt"} title={record.StatusName === "Chờ duyệt" ? "Xóa đơn" : "Chỉ xóa được đơn đang chờ duyệt"} onClick={() => onDelete(record)}><Trash2 size={16} /></button>
           </div>
         );
       },

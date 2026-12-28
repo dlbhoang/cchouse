@@ -99,7 +99,8 @@ export default function DepartmentPage() {
     { title: "Mã", dataIndex: "Code", width: 90 },
     { title: "Tên phòng ban", dataIndex: "Name", width: 220, render: (value, record) => <button type="button" className="border-0 bg-transparent p-0 text-left text-[#0a0a0a] hover:text-[#0688f0]" onClick={() => openDetail(record)}>{value}</button> },
     { title: "Người phụ trách", dataIndex: "ManagerName", width: 180, render: (value) => value || "—" },
-    { title: "Chức vụ", width: 120, render: () => "Trưởng phòng" },
+    // shortcut: phòng ban chỉ lưu tên người phụ trách nên trùng tên sẽ lấy người đầu tiên, cần thì thêm ManagerId.
+    { title: "Chức vụ", width: 120, render: (_, record) => managers.find((manager) => manager.Name === record.ManagerName)?.RoleName || "—" },
     { title: "Nhân viên", dataIndex: "NumberOfUsers", width: 100, align: "center" },
     { title: "Module được cấp", width: 130, align: "center", render: (_, record) => `${countPermission(record.Permission)} / 8` },
     { title: "Cập nhật cuối", dataIndex: "CreatedDate", width: 130, render: (value) => value && new Date(value).getFullYear() > 1900 ? new Date(value).toLocaleDateString("vi-VN") : "—" },

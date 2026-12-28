@@ -1,3 +1,7 @@
+import { Modal } from "antd";
+import { mutate } from "swr";
+import { leaveRequestRoutes } from "@/constants/routes/leave-request-routes";
+import { axiosClient } from "@/services/api/api_config";
 import TableBase from "@/lib/components/shared/TableBase";
 import columns from "./columns";
 import DetailModal from "../detail-modal";
@@ -36,6 +40,25 @@ const LeaveRequestTable = ({
     onEdit: (item: ILeaveResponse) => {
       setSelectedItem(item);
       setIsEditModalOpen(true);
+    },
+    onDelete: (item: ILeaveResponse) => {
+      Modal.confirm({
+        title: "Xóa đơn nghỉ phép?",
+        content: `Đơn của ${item.UserRequestName ?? "nhân viên"} sẽ bị xóa.`,
+        okText: "Xóa",
+        cancelText: "Hủy",
+        okButtonProps: { danger: true },
+        onOk: async () => {
+          try {
+            await axiosClient.delete(`${leaveRequestRoutes.base}/${item.Id}`);
+          } catch {
+            return; // axiosClient đã báo lỗi
+          }
+          const { pageIndex = 1, pageSize = 10 } = opts;
+          if (data.length === 1 && pageIndex > 1) onPageIndexChange(pageIndex - 1, pageSize);
+          await mutate((key) => Array.isArray(key) && String(key[0]).startsWith(leaveRequestRoutes.base));
+        },
+      });
     },
   });
 

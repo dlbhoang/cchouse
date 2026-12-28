@@ -6,6 +6,7 @@ import {
   Avatar,
   Button,
   Input,
+  Modal,
   Select,
   Tooltip,
 } from "antd";
@@ -93,6 +94,26 @@ export default function NotificationsPage() {
     }
     void mutate();
   }, [searchOptions, mutate]);
+
+  const remove = (record: INotiResponse) =>
+    Modal.confirm({
+      title: "Xóa thông báo?",
+      content: `Thông báo "${record.Title}" sẽ biến mất với tất cả người nhận.`,
+      okText: "Xóa",
+      cancelText: "Hủy",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await notiApi.delete(record.Id);
+        } catch {
+          return; // axiosClient đã báo lỗi
+        }
+        // Xóa dòng cuối của trang thì lùi một trang, tránh hiện trang trống.
+        if (data?.data.length === 1 && (searchOptions.pageIndex ?? 1) > 1)
+          setSearchOptions((previous) => ({ ...previous, pageIndex: (previous.pageIndex ?? 1) - 1 }));
+        else await mutate();
+      },
+    });
 
   const columns: ColumnsType<INotiResponse> = [
     {
@@ -223,12 +244,12 @@ export default function NotificationsPage() {
               <Pencil size={18} aria-hidden="true" />
             </button>
           </Tooltip>
-          <Tooltip title="API xóa thông báo chưa được hỗ trợ">
+          <Tooltip title="Xóa">
             <button
               type="button"
-              aria-label={`Xóa ${formatCode(record)} (chưa được hỗ trợ)`}
-              disabled
-              className="cursor-not-allowed rounded p-1 text-[#dc3e42] opacity-60"
+              aria-label={`Xóa ${formatCode(record)}`}
+              className="rounded p-1 text-[#dc3e42] hover:bg-[#fff0f0]"
+              onClick={() => remove(record)}
             >
               <Trash2 size={18} aria-hidden="true" />
             </button>

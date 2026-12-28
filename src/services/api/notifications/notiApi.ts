@@ -40,6 +40,9 @@ const notiApi = {
       data
     );
   },
+  delete(id: number) {
+    return axiosClient.delete(`${url}/${id}`);
+  },
   saveDraft(data: INotiRequest) {
     return persist({ ...data, Status: ENotiStatus.Draft });
   },
