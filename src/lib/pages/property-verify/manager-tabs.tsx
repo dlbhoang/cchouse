@@ -200,7 +200,7 @@ export function ConfigTab() {
   return (
     <Form<IVerifyConfig> layout="vertical" className="max-w-xl" initialValues={data.data} onFinish={save}>
       <Form.Item name="CycleDays" label="Gọi lại sau bao nhiêu ngày" rules={[{ required: true, message: "Nhập số ngày" }]}>
-        <InputNumber min={1} max={365} precision={0} addonAfter="ngày" />
+        <InputNumber min={1} max={60} precision={0} addonAfter="ngày" />
       </Form.Item>
       <Form.Item name="DailyTarget" label="Số cuộc tối đa mỗi ngày" rules={[{ required: true, message: "Nhập số cuộc" }]}>
         <InputNumber min={1} max={500} precision={0} addonAfter="cuộc" />
