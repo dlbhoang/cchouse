@@ -52,6 +52,10 @@ const BirthdayNotificationPopup = dynamic(
   () => import("./birthday-notification-popup"),
   { ssr: false }
 );
+const HolidayNoticePopup = dynamic(
+  () => import("./holiday-notice-popup"),
+  { ssr: false }
+);
 const ChatWidget = dynamic(
   () => import("@/components/features/internal-chat/chat-widget"),
   { ssr: false }
@@ -91,13 +95,19 @@ const getPageLayout = (pathname: string | null) => {
     pathname === AppRoutes.property.url ||
     pathname?.startsWith(`${AppRoutes.property.url}/`);
 
+  // Các trang dự án; /admin/apartment/unit là màn khác.
+  const isProjectPage = /^\/(add|\d+(\/edit)?)$/.test(pathname?.split(AppRoutes.apartment.url)[1] ?? "");
+
   if (
     isPropertyPage ||
+    isProjectPage ||
     [
       AppRoutes.news.url,
       AppRoutes.addressManager.url,
       AppRoutes.agencyManager.url,
       AppRoutes.department.url,
+      AppRoutes.apartment.url,
+      AppRoutes.apartmentUnit.url,
     ].includes(pathname ?? "")
   ) {
     return {
@@ -240,6 +250,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
                 roleId={Number(session.user.RoleId)}
               />
               <BirthdayNotificationPopup userId={session.user.Id} />
+              <HolidayNoticePopup userId={session.user.Id} />
               <ChatWidget />
             </>
           )}

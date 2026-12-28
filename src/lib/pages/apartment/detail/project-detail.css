@@ -1,0 +1,236 @@
+/* Figma "Xem chi tiết dự án" (6756-272131 … 278829). */
+.project-detail {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.project-detail__card {
+  display: grid;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+}
+
+.project-detail__card > * {
+  min-width: 0;
+  padding: 16px;
+}
+
+.project-detail h2 {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 8px solid #0688f0;
+  border-radius: 2px;
+  color: #131142;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.project-detail aside h2 {
+  margin-bottom: 40px;
+}
+
+.project-detail header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.project-detail header p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  color: #737373;
+}
+
+.project-detail b {
+  color: #0a0a0a;
+  font-weight: 500;
+}
+
+.project-detail nav {
+  max-height: 260px;
+  margin-top: 16px;
+  overflow-y: auto;
+}
+
+.project-detail nav a {
+  display: block;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #0a0a0a;
+}
+
+.project-detail nav a:hover {
+  background: #fafafa;
+}
+
+.project-detail nav a[aria-current] {
+  border-color: #0688f0;
+  background: #eff6ff;
+}
+
+.project-detail nav a[aria-current] strong {
+  color: #0688f0;
+}
+
+.project-detail nav strong,
+.project-detail nav span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-detail nav strong {
+  font-weight: 600;
+}
+
+.project-detail nav span,
+.project-muted {
+  color: #737373;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.project-detail main .ant-tabs-content-holder {
+  min-height: 380px;
+  padding: 8px 12px;
+}
+
+.project-detail .pd-field-label {
+  font-weight: 400;
+  color: #737373;
+}
+
+.project-detail .pd-field-value {
+  color: #0a0a0a;
+  font-weight: 500;
+}
+
+.project-fields {
+  display: grid;
+  gap: 24px 16px;
+}
+
+.project-tab-title,
+.project-media-section h3 {
+  margin: 0 0 16px;
+  color: #131142;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.project-media-section h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.project-media-section + .project-media-section {
+  margin-top: 32px;
+}
+
+.project-phone,
+.project-investor a {
+  color: #0688f0;
+}
+
+.project-investor button {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  margin-left: 8px;
+  place-items: center;
+  vertical-align: middle;
+}
+
+.project-map summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.project-map:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+
+.project-map__card {
+  position: absolute;
+  bottom: 24px;
+  left: 12px;
+  width: min(300px, calc(100% - 24px));
+  padding: 12px;
+  border: 1px solid #0688f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #737373;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.project-map__card > div {
+  display: flex;
+  gap: 8px;
+  color: #0a0a0a;
+  font-size: 14px;
+}
+
+.project-map__card > div span {
+  flex: none;
+  font-size: 12px;
+}
+
+.project-map__card p {
+  margin: 4px 0 0;
+}
+
+.project-detail footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 24px 0 0;
+}
+
+.project-detail__edit {
+  padding: 8px 16px;
+  border: 1px solid #0688f0;
+  border-radius: 10px;
+  color: #0688f0;
+  font-weight: 500;
+}
+
+@media (min-width: 640px) {
+  .project-fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .project-span-2 { grid-column: span 2; }
+  .project-span-3 { grid-column: span 3; }
+  .project-span-4 { grid-column: span 4; }
+}
+
+@media (min-width: 1024px) {
+  .project-detail__card {
+    grid-template-columns: minmax(260px, 32%) minmax(0, 1fr);
+  }
+
+  .project-detail aside {
+    border-right: 1px solid #e5e5e5;
+  }
+
+  .project-detail nav {
+    max-height: 520px;
+  }
+}

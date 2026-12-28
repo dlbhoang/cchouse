@@ -70,9 +70,9 @@ export const navigationData: NavigationItem[] = [
         description: 'Danh sách căn hộ cho thuê',
       },
       {
-        title: 'Danh sách chung cư',
+        title: AppRoutes.apartment.name,
         url: AppRoutes.apartment.url,
-        description: 'Danh sách chung cư',
+        description: AppRoutes.apartment.name,
         acceptedRoles: MANAGER_ROLES,
       },
     ],

@@ -37,7 +37,7 @@ type Props = {
 export const PriceFilter = ({ form, showPresets = true, unit }: Props) => {
   const pathname = usePathname();
   const isMapPage = pathname?.startsWith('/admin/map');
-  const isPropertyListPage = pathname === '/admin/property';
+  const isPropertyListPage = pathname === '/admin/property' || pathname === '/admin/apartment/unit';
   const options = isMapPage ? mapPriceData : priceData;
   const priceFrm = Form.useWatch('PriceFrm', form);
   const priceTo = Form.useWatch('PriceTo', form);

@@ -26,6 +26,13 @@ test('feed fixtures cover status counts, filtering and long, short and empty des
   assert.equal(get('FeedAdmin', 'Search=__empty__').totalRow, 0);
 });
 
+test('apartment unit list filters by the parameter the API reads', () => {
+  const all = get('ApartmentUnit', 'pageSize=10');
+  assert.equal(all.totalRow, 68);
+  const duplex = get('ApartmentUnit', 'UnitTypeIds=2&pageSize=100').data;
+  assert.ok(duplex.length > 0 && duplex.every(row => row.ApartmentUnitType === 2));
+});
+
 test('fixtures require development and an explicit server opt-in', () => {
   assert.equal(adminUiQaEnabled({ NODE_ENV: 'production', ADMIN_UI_QA: '1' }), false);
   assert.equal(adminUiQaEnabled({ NODE_ENV: 'development' }), false);
@@ -165,4 +172,15 @@ test('author status counts are scoped to the selected author, including zero and
     }
     assert.equal(get(route, `${key}=${feeds[0].Author.Id}&Search=__empty__`).data.reduce((total, item) => total + item.Count, 0), 0);
   }
+});
+
+test('project fixtures cover merged and unmerged addresses, empty stock and search', () => {
+  const first = get('Apartment', 'pageIndex=1&pageSize=10');
+  assert.equal(first.totalRow, 68);
+  assert.equal(first.data.length, 10);
+  assert.ok(first.data.some(row => row.NewWardName) && first.data.some(row => !row.NewWardName));
+  assert.ok(first.data.some(row => row.SellCount + row.RentCount === 0));
+  assert.ok(get('Apartment', 'search=landmark&pageSize=100').data.every(row => /landmark/i.test(row.Name)));
+  assert.equal(get('Apartment/2').data.Id, 2);
+  assert.ok(get('Apartment', 'ProjectStatus=2&pageSize=100').data.every(row => row.Status === 2));
 });

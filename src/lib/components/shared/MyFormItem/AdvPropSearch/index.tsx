@@ -21,6 +21,8 @@ type Props = {
   onFocus?: () => void;
   showVoice?: boolean;
   dropdownAlignOffset?: [number, number];
+  /** Gợi ý lấy từ kho nhà phố; tắt ở danh sách căn hộ. */
+  suggest?: boolean;
 };
 
 type SuggestItem = {
@@ -35,6 +37,7 @@ export const AdvPropSearch = ({
   handleRefresh,
   showVoice = true,
   dropdownAlignOffset,
+  suggest = true,
 }: Props) => {
   const [openDropdown, setOpenDropdown] = useState(false);
   const [suggestItems, setSuggestItems] = useState<SuggestItem[]>([]);
@@ -93,6 +96,7 @@ export const AdvPropSearch = ({
   };
 
   useEffect(() => {
+    if (!suggest) return;
     const timeoutId = setTimeout(() => handleTypingTimeout(searchWatch), 1000);
     return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -176,7 +180,7 @@ export const AdvPropSearch = ({
 
   return (
     <Dropdown
-      open={openDropdown}
+      open={suggest && openDropdown}
       // Tự điều khiển: trigger "click" của antd đảo trạng thái mỗi lần bấm nên bấm lại vào ô đang mở là bị đóng.
       trigger={[]}
       overlayClassName="adv-prop-search-dropdown"

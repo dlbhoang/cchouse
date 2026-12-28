@@ -13,7 +13,7 @@ type MediaItem = IMyUploadFile & {
 };
 
 type Props = {
-  images: IMyUploadFile[];
+  images: MediaItem[];
   videoUrl?: string;
 };
 

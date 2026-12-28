@@ -21,6 +21,7 @@ import { FloatingField } from "@/lib/components/shared/MyFormItem/FloatingField"
 import { PriceFilter } from "@/lib/components/shared/MyFormItem/PriceFilter";
 import { AddressSelectCustom } from "@/lib/components/shared/MySelect/Address/AddressSelectCustom";
 import { CustomerTypeSelect } from "@/lib/components/shared/MySelect/Customer/CustomerTypeSelect";
+import { ApartmentUnitTypeSelect } from "@/lib/components/shared/MySelect/apartment-unit-type";
 import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
 import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
 import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
@@ -39,6 +40,7 @@ type DesktopViewProps = {
   model: IPropAdminOpts;
   handleRefresh: () => void;
   mapMode?: boolean;
+  unitMode?: boolean;
 };
 
 export const DesktopView = ({
@@ -46,6 +48,7 @@ export const DesktopView = ({
   model,
   handleRefresh,
   mapMode = false,
+  unitMode = false,
 }: DesktopViewProps) => {
   const [moreOpen, setMoreOpen] = useState(false);
   const { enumList, listUserAdmin } = useAdminContext();
@@ -153,6 +156,7 @@ export const DesktopView = ({
               }
               handleRefresh={handleRefresh}
               showVoice={!mapMode}
+              suggest={!unitMode}
               dropdownAlignOffset={!mapMode ? [-13, 1] : undefined}
             />
           </div>
@@ -208,6 +212,7 @@ export const DesktopView = ({
             locationName="Location"
             locationFeatureName={mapMode ? "LocationFeature" : "LocationFeatures"}
             multipleFeatures={!mapMode}
+            hideFeatures={unitMode}
             mapMode={mapMode}
           />
         </Form.Item>
@@ -232,14 +237,24 @@ export const DesktopView = ({
             </Form.Item>
 
             <div className="property-field-item property-proptype-item">
-              <FloatingField label="Loại BĐS">
+              <FloatingField label={unitMode ? "Loại chung cư" : "Loại BĐS"}>
                 <Form.Item name="PropTypeIds" noStyle>
-                  <PropTypeSelect
-                    mode="multiple"
-                    placeholder="Loại BĐS"
-                    showSearch={false}
-                    classNames={{ popup: { root: "property-admin-proptype-dropdown" } }}
-                  />
+                  {unitMode ? (
+                    <ApartmentUnitTypeSelect
+                      mode="multiple"
+                      exclude={[5, 6]} // Nhà phố, Biệt thự thuộc danh sách nhà ở
+                      placeholder="Loại chung cư"
+                      showSearch={false}
+                      classNames={{ popup: { root: "property-admin-proptype-dropdown" } }}
+                    />
+                  ) : (
+                    <PropTypeSelect
+                      mode="multiple"
+                      placeholder="Loại BĐS"
+                      showSearch={false}
+                      classNames={{ popup: { root: "property-admin-proptype-dropdown" } }}
+                    />
+                  )}
                 </Form.Item>
               </FloatingField>
             </div>
@@ -349,12 +364,14 @@ export const DesktopView = ({
           </div>
 
           <div className="property-filter-drawer-section">
-            <CountRangeFilter
-              form={form}
-              label="Số tầng"
-              nameFrm="FloorFrm"
-              nameTo="FloorTo"
-            />
+            {!unitMode && (
+              <CountRangeFilter
+                form={form}
+                label="Số tầng"
+                nameFrm="FloorFrm"
+                nameTo="FloorTo"
+              />
+            )}
             <CountRangeFilter
               form={form}
               label="Số phòng ngủ"
@@ -400,7 +417,7 @@ export const DesktopView = ({
               </FloatingField>
             </div>
 
-            <div className="property-drawer-form-item">
+            {!unitMode && <div className="property-drawer-form-item">
               <FloatingField label="Nội thất" required={mapMode}>
                 <Form.Item name="FurnitureIds" noStyle>
                   <FurnitureSelect
@@ -411,7 +428,7 @@ export const DesktopView = ({
                   />
                 </Form.Item>
               </FloatingField>
-            </div>
+            </div>}
 
             <div className="property-drawer-form-item">
               <FloatingField label="Nhận diện khách hàng" required>
@@ -457,7 +474,7 @@ export const DesktopView = ({
             </div>
           </div>
 
-          <div className="property-filter-drawer-section property-filter-drawer-checklist">
+          {!unitMode && <div className="property-filter-drawer-section property-filter-drawer-checklist">
             <AuctionCheckbox form={form} />
             <Form.Item
               name="IsMonopoly"
@@ -466,7 +483,7 @@ export const DesktopView = ({
             >
               <Checkbox>Độc quyền</Checkbox>
             </Form.Item>
-          </div>
+          </div>}
         </Flex>
       </LucideModal>
     </Flex>

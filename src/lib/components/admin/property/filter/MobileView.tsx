@@ -31,6 +31,7 @@ type MobileViewProps = {
   model: IPropAdminOpts;
   handleRefresh: () => void;
   mapMode?: boolean;
+  unitMode?: boolean;
 };
 
 export const MobileView = ({
@@ -38,6 +39,7 @@ export const MobileView = ({
   model,
   handleRefresh,
   mapMode = false,
+  unitMode = false,
 }: MobileViewProps) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const additionalFilters = additionalFilterSummary(model);
@@ -72,6 +74,7 @@ export const MobileView = ({
               mapMode ? "Tìm kiếm bất động sản" : "Tìm mã, tên, địa chỉ..."
             }
             showVoice={!mapMode}
+            suggest={!unitMode}
             handleRefresh={handleRefreshWithClose}
           />
         </div>
@@ -173,12 +176,14 @@ export const MobileView = ({
             </div>
           )}
 
-          <CountRangeFilter
-            form={form}
-            label="Số tầng"
-            nameFrm="FloorFrm"
-            nameTo="FloorTo"
-          />
+          {!unitMode && (
+            <CountRangeFilter
+              form={form}
+              label="Số tầng"
+              nameFrm="FloorFrm"
+              nameTo="FloorTo"
+            />
+          )}
           <CountRangeFilter
             form={form}
             label="Số phòng ngủ"
@@ -208,13 +213,13 @@ export const MobileView = ({
             </FloatingField>
           </div>
 
-          <div className="property-field-item">
+          {!unitMode && <div className="property-field-item">
             <FloatingField label="Nội thất">
               <Form.Item name="FurnitureIds" noStyle>
                 <FurnitureSelect mode="multiple" placeholder="Chọn" />
               </Form.Item>
             </FloatingField>
-          </div>
+          </div>}
 
           <div className="property-field-item">
             <FloatingField label="Nhận diện khách hàng" required>
@@ -239,12 +244,12 @@ export const MobileView = ({
             </div>
           </Flex>
 
-          <Flex gap={24}>
+          {!unitMode && <Flex gap={24}>
             <AuctionCheckbox form={form} />
             <Form.Item name="IsMonopoly" valuePropName="checked" noStyle>
               <Checkbox>Độc quyền</Checkbox>
             </Form.Item>
-          </Flex>
+          </Flex>}
         </Flex>
       </LucideDrawer>
     </>

@@ -185,7 +185,7 @@ const ContactModal = ({ isModalOpen, model, handleCancel }: Props) => {
                   </Col>
                   <Col>
                     <Link
-                      href={`${AppRoutes.apartmentUnit.url}?Search=${contact.Phone}`}
+                      href={`${AppRoutes.apartmentUnit.url}?TransType=${data.TransType}&search=${contact.Phone}`}
                     >
                       Xem tất cả
                     </Link>

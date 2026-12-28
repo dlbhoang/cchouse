@@ -18,7 +18,7 @@ const statusText = (status: unknown, transType: ETransType) => {
     : "Tất cả trạng thái";
 };
 
-// Lưu ý: PriceFrm/PriceTo hiện đang giả định đơn vị "tỷ". Nếu backend trả về
+// Lưu ý: PriceFrm/PriceTo theo đơn vị người dùng nhập: "tỷ" (bán), "triệu" (thuê). Nếu backend trả về
 // giá trị thô (VNĐ) thì cần format lại (chia 1_000_000_000 hoặc dùng hàm format tiền tệ có sẵn).
 export const buildFilterSummary = (
   searchOptions: IPropAdminOpts,
@@ -28,14 +28,15 @@ export const buildFilterSummary = (
 
   parts.push(statusText(searchOptions?.Status, transType));
 
+  const unit = transType === ETransType.sell ? "tỷ" : "triệu";
   const priceFrm = searchOptions?.PriceFrm;
   const priceTo = searchOptions?.PriceTo;
   if (priceTo && !priceFrm) {
-    parts.push(`giá dưới ${priceTo} tỷ`);
+    parts.push(`giá dưới ${priceTo} ${unit}`);
   } else if (priceFrm && priceTo) {
-    parts.push(`giá từ ${priceFrm} - ${priceTo} tỷ`);
+    parts.push(`giá từ ${priceFrm} - ${priceTo} ${unit}`);
   } else if (priceFrm && !priceTo) {
-    parts.push(`giá trên ${priceFrm} tỷ`);
+    parts.push(`giá trên ${priceFrm} ${unit}`);
   }
 
   const areaFrm = searchOptions?.AreaFrm;

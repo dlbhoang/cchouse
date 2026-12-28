@@ -72,7 +72,7 @@ export const AppRoutes = {
     url: `${admin}/propTemp`,
     name: 'BĐS ngoài',
   },
-  apartment: { url: `${admin}/apartment`, name: 'Danh sách chung cư' },
+  apartment: { url: `${admin}/apartment`, name: 'Danh sách dự án' },
   apartmentUnit: { url: `${admin}/apartment/unit`, name: 'Quản lý chung cư' },
 
   propCompare: {
