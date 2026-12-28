@@ -48,6 +48,14 @@ test('stored features replace the corner fallback and split into two rows', () =
   assert.match(html, /Đặc điểm nổi bật.*Khu compound/);
   assert.doesNotMatch(render({ IsCorner: true, Location: 2, LocationFeatures: [] }), /Đặc điểm vị trí/);
 });
+test('apartment details show only for apartments', () => {
+  const unit = { ApartmentName: 'Landmark 1', ApartmentUnitType: 1, Block: 'L2', FloorNumber: '5', Code: 'CH-05', BalconyDirection: 3 };
+  const html = render({ PropTypeId: 3, ...unit });
+  for (const row of ['Tên dự án.*Landmark 1', 'Loại hình.*Chung cư / Căn hộ', 'Tháp / Block.*L2', 'Tầng số.*5', 'Mã căn hộ.*CH-05', 'Hướng ban công.*Nam'])
+    assert.match(html, new RegExp(row));
+  assert.equal(render({ PropTypeId: 1, ...unit }), '');
+  assert.equal(render({ PropTypeId: 3 }), '');
+});
 test('missing values produce no blank rows or disclosure', () => {
   const html = render({ PropTypeName: '  ', LocationName: '', DirectionName: '', Furniture: ' ', Area: 0, FloorArea: 0, Structures: [], Floors: 0, Basement: 0, Utils: [9999], Equipments: [], Bedroom: 0, Bathroom: 0 });
   assert.equal(html, '');

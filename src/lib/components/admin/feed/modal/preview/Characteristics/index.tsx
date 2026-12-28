@@ -12,6 +12,14 @@ export default function Characteristics({ data, enums }: { data: IPropFeedRespon
     values?.map(value => options.find(item => item.Value === value)?.Name).filter(Boolean).join(", ");
   const fields: { label: string; icon: string; value: ReactNode }[] = [
     { label: "Loại BĐS", icon: "imgLiBuilding2", value: data.PropTypeName?.trim() },
+    ...(Number(data.PropTypeId) === 3 ? [
+      { label: "Tên dự án", icon: "imgLiBuilding2", value: data.ApartmentName?.trim() },
+      { label: "Loại hình", icon: "imgLiHouse", value: enums.ApartmentUnitType.find(item => item.Value === Number(data.ApartmentUnitType))?.Name },
+      { label: "Tháp / Block", icon: "imgLiBuilding2", value: data.Block?.trim() },
+      { label: "Tầng số", icon: "imgLiLayers", value: data.FloorNumber },
+      { label: "Mã căn hộ", icon: "imgLiMapPinHouse", value: data.Code?.trim() },
+      { label: "Hướng ban công", icon: "imgLiCompass", value: enums.Direction.find(item => item.Value === Number(data.BalconyDirection))?.Name },
+    ] : []),
     { label: "Vị trí", icon: "imgLiMapPinHouse", value: data.LocationName?.trim() && `${data.LocationName.trim()}${data.IsOneWay ? " (1 chiều)" : ""}` },
     { label: "Diện tích", icon: "imgLiRulerDimensionLine", value: data.Area > 0 ? <RenderArea area={data.Area} length={data.Length} width={data.Width} /> : null },
     { label: "Diện tích sàn", icon: "imgLiScaling", value: data.FloorArea > 0 ? `${data.FloorArea} m²` : null },
