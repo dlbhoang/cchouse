@@ -18,6 +18,7 @@ import { DEFAULT_WORK_TIME } from "@/lib/core/utils/work-time";
 import type { IWorkTime } from "@/lib/interfaces/base/IBase";
 import { useAdminContext } from "@/lib/stored";
 import { ETransType } from "@/lib/core/enum";
+import departmentApi from "@/services/api/departmentApi";
 import { BrokerFields } from "./BrokerFields";
 import { JOB_RENT, JOB_SALE, jobsOf } from "./broker";
 
@@ -45,12 +46,18 @@ const positionProps = {
   getValueProps: (value?: string) => ({ value: value ? value.split(", ") : [] }),
   normalize: (values: string[]) => values.join(", "),
 };
+// API giữ giá trị cũ khi nhận null, nên bỏ chọn phải gửi chuỗi rỗng.
+const departmentProps = {
+  getValueProps: (value?: string) => ({ value: value || undefined }),
+  normalize: (value?: string) => value ?? "",
+};
 const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TIME }: Props) => {
   const accessColResponsive = isCreatePage
     ? { xl: 6, lg: 12, xs: 12 }
     : colResponsive;
   const roleWatch = Form.useWatch("RoleId", form);
   const { roles } = useAdminContext();
+  const { data: departments, isLoading: loadingDepartments } = departmentApi.useGet("", true, 1, 1000);
   const selectedRole = roles.find((role) => role.Id === Number(roleWatch));
   const isSales = selectedRole?.Name?.toLocaleLowerCase("vi").includes("kinh doanh")
     || selectedRole?.Code?.toUpperCase() === "NVKD";
@@ -84,6 +91,18 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
       </Col>
     );
 
+  const departmentItem = (
+    <Form.Item label="Phòng ban" name="Department" {...departmentProps}>
+      <Select
+        placeholder="Chọn phòng ban"
+        allowClear
+        showSearch
+        loading={loadingDepartments}
+        options={departments?.data.map(({ Name }) => ({ value: Name, label: Name }))}
+      />
+    </Form.Item>
+  );
+
   if (isCreatePage) {
     return (
       <>
@@ -98,6 +117,9 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
             </Form.Item>
           </Col>
           {hiddenAdminRole}
+          <Col xl={6} lg={12} xs={24}>
+            {departmentItem}
+          </Col>
           <Col xl={6} lg={12} xs={24}>
             <Form.Item
               label="Quản lý bởi"
@@ -233,9 +255,7 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
       </Col>
       {hiddenAdminRole}
       <Col {...colResponsive} xs={24}>
-        <Form.Item label="Phòng ban" name="Department" rules={[{ max: 200, message: "Phòng ban tối đa 200 ký tự" }]}>
-          <Input maxLength={200} />
-        </Form.Item>
+        {departmentItem}
       </Col>
       <Col {...colResponsive} xs={24}>
         <Form.Item
