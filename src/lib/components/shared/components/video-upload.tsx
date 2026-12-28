@@ -30,13 +30,16 @@ const VideoUpload = ({
   return (
     <Space wrap align="center">
       <Space direction="vertical" wrap>
-        {fileList && fileList.length > 0 && (
-          <ReactPlayer
-            width={350}
-            url={fileList[0]?.url || fileList[0]?.response?.data?.[0]}
-            controls
-          />
-        )}
+        {fileList?.map((file) => (
+          <Space key={file.uid} direction="vertical">
+            <ReactPlayer
+              width={350}
+              url={file.url || file.response?.data?.[0]}
+              controls
+            />
+            <Button onClick={() => onDelete?.(file.uid)}>Xoá</Button>
+          </Space>
+        ))}
         <Upload
           maxCount={maxCount}
           fileList={fileList}
@@ -47,9 +50,6 @@ const VideoUpload = ({
         >
           <Button icon={buttonIcon ?? <LucideUpload size={16} />}>{text ?? "Tải video lên"}</Button>
         </Upload>
-        {fileList && fileList.length > 0 && (
-          <Button onClick={() => onDelete?.(fileList[0].uid)}>Xoá</Button>
-        )}
       </Space>
     </Space>
   );

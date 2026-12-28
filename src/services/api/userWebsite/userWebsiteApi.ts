@@ -4,7 +4,8 @@ import { IListData, ISingleData } from "@/lib/interfaces/base/IResponseBase";
 
 import { objToQueryString } from "@/lib/core/utils/app-func";
 import { axiosClient } from "../api_config";
-import { IUserWebsiteOpts, IUserWebsiteResponse } from "./model";
+import type { IFeedResponse } from "../feed/IFeed";
+import { IUserWebsiteOpts, IUserWebsiteRequest, IUserWebsiteResponse } from "./model";
 
 const url = "UserWebsiteAdmin";
 
@@ -20,6 +21,14 @@ const userWebsiteApi = {
   getById(id: number) {
     return axiosClient.get<any, ISingleData<IUserWebsiteResponse>>(
       `${url}/${id}`
+    );
+  },
+  update(id: number, data: IUserWebsiteRequest) {
+    return axiosClient.put(`${url}/${id}`, data);
+  },
+  useGetSaveFeeds(id: number) {
+    return useSWR(`${url}/${id}/SaveFeeds`, (route) =>
+      axiosClient.get<any, IListData<IFeedResponse>>(route)
     );
   },
   block(id: number) {

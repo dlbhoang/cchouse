@@ -194,7 +194,7 @@ const AddEditForm = ({ model, feedId }: Props) => {
           FullPrice: Math.round(model.Property.FullPrice),
           Images: fileServices.mapFromString(model.Property?.Images as []),
           Video: model.Property.Video
-            ? fileServices.mapFromString(model.Property.Video.toString())
+            ? fileServices.mapFromString(model.Property.Video.toString())?.slice(0, 1) // tin đăng chỉ có 1 video, BĐS có thể có 3
             : [],
         },
       });

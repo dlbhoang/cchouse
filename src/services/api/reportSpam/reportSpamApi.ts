@@ -11,6 +11,9 @@ const reportSpamApi = {
   add(data: { FeedId: number; Types: number[]; Descriptions?: string }) {
     return axiosClient.post(url, data);
   },
+  process(id: number, note: string) {
+    return axiosClient.put(`${url}/${id}/QuickUpdate`, { Id: id, Note: note });
+  },
   mutateKey: url,
   useGet(params: IStatusOpts) {
     return useSWR([url, params], () => reportSpamApi.get(params));

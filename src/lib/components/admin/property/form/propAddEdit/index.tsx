@@ -292,14 +292,14 @@ const PropAddEdit = ({
       if (item.CustomerLogo && Array.isArray(item.CustomerLogo)) {
         const res = await fileServices.uploadImages(
           item.CustomerLogo,
-          "Property"
+          "Customer"
         );
         item.CustomerLogo = res.toString();
       }
 
       if (item.Video) {
         const result = fileServices.processFiles(item.Video as UploadFile[]);
-        item.Video = result.toString();
+        item.Video = result.join("|");
       }
 
       const phones = (item.CustomerPhone ?? [])
@@ -681,8 +681,9 @@ const PropAddEdit = ({
             >
               {sectionContent("property-section-video", <>
               {isCreatePage ? <div className="property-editor__media-note"><strong>Lưu ý:</strong><ul>
-                <li>Dung lượng video không vượt quá 20MB</li>
-              </ul></div> : <p className="property-editor__field-hint"><VideoIcon size={14} /> Tải lên 1 video, dung lượng tối đa 20 MB.</p>}
+                <li>Tối đa 3 video</li>
+                <li>Dung lượng mỗi video không vượt quá 20MB</li>
+              </ul></div> : <p className="property-editor__field-hint"><VideoIcon size={14} /> Tải lên tối đa 3 video, mỗi video không quá 20 MB.</p>}
               <Form.Item
                 name="Video"
                 valuePropName="fileList"
@@ -691,7 +692,7 @@ const PropAddEdit = ({
                 <VideoUpload
                   text={!isEditing ? "Thêm video" : undefined}
                   buttonIcon={isCreatePage ? <Image src="/images/property-editor/upload-video.svg" width={24} height={24} alt="" /> : undefined}
-                  maxCount={1}
+                  maxCount={3}
                   accept="video/*"
                   action={imagesApi.uploadVideoUrl}
                   model={{ TableName: ETableName.Property, Resize: false, Watermark: false }}

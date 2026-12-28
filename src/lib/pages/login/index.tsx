@@ -46,7 +46,7 @@ function LoginPage() {
             src={
               mode === "register"
                 ? "/assets/figma-auth/registration-artwork.svg"
-                : "/api/brand/login-hero"
+                : "/brand/login-hero"
             }
             alt=""
             className={
@@ -58,7 +58,7 @@ function LoginPage() {
           {mode !== "register" && (
             <>
               <img
-                src="/api/brand/login-logo-white"
+                src="/brand/login-logo-white"
                 alt=""
                 aria-hidden="true"
                 className="login-hero-logo"
@@ -76,8 +76,8 @@ function LoginPage() {
             <Image
               src={
                 mode === "register"
-                  ? "/api/brand/register-logo"
-                  : "/api/brand/login-logo"
+                  ? "/brand/register-logo"
+                  : "/brand/login-logo"
               }
               alt="C.C.HOUSE"
               preview={false}
@@ -132,7 +132,7 @@ function LoginPage() {
                     process.env.NEXT_PUBLIC_LOGIN?.toString() ??
                     "https://admin.cchouse.vn"
                   }
-                  icon="/api/brand/logo"
+                  icon="/brand/logo"
                   iconSize={18}
                 />
                 <Text className="login-qr-caption text-sm text-slate-700">

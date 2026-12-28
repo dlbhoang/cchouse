@@ -148,7 +148,8 @@ if [[ "$DO_API" -eq 1 ]]; then
     grep -qF "$REMOTE_API_DIR" <<<"$SERVICE_TXT" \
         || err "Service $API_SERVICE không trỏ tới $REMOTE_API_DIR - dừng để tránh deploy nhầm chỗ"
     echo "API dir     : $REMOTE_API_DIR (owner $(stat -c '%U:%G' "$REMOTE_API_DIR"))"
-    echo "API service :"; systemctl cat "$API_SERVICE" | grep -E '^(WorkingDirectory|ExecStart|User|Environment)' || true
+    echo "API service :"; systemctl cat "$API_SERVICE" | grep -E '^(WorkingDirectory|ExecStart|User|Environment)' \
+        | sed -E 's/^(Environment="?[A-Za-z0-9_]+)=.*/\1=***/' || true   # chỉ in tên biến, giá trị có thể là secret
     command -v curl >/dev/null || err "VPS thiếu curl"
     curl -fsS -o /dev/null --max-time 15 "http://127.0.0.1:$API_PORT$HEALTH_PATH" \
         || err "API tại 127.0.0.1:$API_PORT không phản hồi: kiểm tra service $API_SERVICE"

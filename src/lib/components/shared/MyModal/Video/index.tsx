@@ -40,7 +40,9 @@ export const openVideoModal = (isMobile: boolean, videoUrl?: string) =>
         width: 750,
         centered: true,
         title: "Video",
-        content: <VideoPreview isMobile={isMobile} videoUrl={videoUrl} />,
+        content: videoUrl.split("|").map((url) => (
+          <VideoPreview key={url} isMobile={isMobile} videoUrl={url} />
+        )),
         footer: null,
         maskClosable: true,
       })

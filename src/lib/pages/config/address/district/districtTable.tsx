@@ -19,7 +19,7 @@ const columns: ColumnsType<IDistrictResponse> = [
               height={30}
               // width={200}
               style={{ objectFit: "cover" }}
-              fallback="/api/brand/logo"
+              fallback="/brand/logo"
             />
           )}
           <Text>{value}</Text>

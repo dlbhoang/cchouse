@@ -1,6 +1,7 @@
 "use client";
 
 import { RecipientPicker } from "./RecipientPicker";
+import { DatePicker } from "@/lib/components/antd-lucide";
 import { FilterField } from "@/lib/components/shared/MyFormItem/FilterField";
 import {
   Alert,
@@ -18,6 +19,8 @@ import {
   Paperclip,
   X,
 } from "lucide-react";
+import type { RcFile } from "antd/es/upload";
+import dayjs, { type Dayjs } from "dayjs";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -28,9 +31,12 @@ import { ETableName } from "@/lib/core/enum";
 import type { IMyUploadFile } from "@/lib/interfaces/custom/IMyUploadFile";
 import type { IUserAdminResponse } from "@/services/api/userAdmin/IUserAdmin";
 import userAdminApi from "@/services/api/userAdmin/userAdminApi";
-import { ENotiStatus, type INotiRequest } from "@/services/api/notifications/INoti";
+import { ENotiStatus, type INotiRequest, isScheduledNoti } from "@/services/api/notifications/INoti";
 import notiApi from "@/services/api/notifications/notiApi";
 import { fileServices } from "@/services/api/services/fileServices";
+
+// Khớp RequestSizeLimit của Utils/Upload (10 MiB + 64 KB cho phần multipart).
+const ATTACHMENT_MAX_MB = 10;
 
 const departmentOptions = [
   "Kinh doanh",
@@ -79,6 +85,9 @@ export default function NotificationEditorPage() {
   );
   const [notificationError, setNotificationError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSent, setIsSent] = useState(false);
+  const [scheduleDate, setScheduleDate] = useState<Dayjs | null>(null);
+  const [canSchedule, setCanSchedule] = useState<boolean>();
 
   useEffect(() => {
     let active = true;
@@ -122,6 +131,19 @@ export default function NotificationEditorPage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    notiApi
+      .supportsSchedule()
+      .catch(() => false)
+      .then((supported) => {
+        if (active) setCanSchedule(supported);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!notificationId) return;
     let active = true;
     const loadNotification = async () => {
@@ -129,6 +151,8 @@ export default function NotificationEditorPage() {
         const response = await notiApi.getById(notificationId);
         if (!active || !response.data) return;
         const item = response.data;
+        setIsSent(item.Status !== ENotiStatus.Draft && !isScheduledNoti(item));
+        setScheduleDate(item.ScheduleDate ? dayjs(item.ScheduleDate) : null);
         setTitle(item.Title ?? "");
         setContent(item.Description ?? "");
         setImagePreview(item.Thumbnail ?? "");
@@ -206,8 +230,8 @@ export default function NotificationEditorPage() {
         toast.error(`Không hỗ trợ định dạng "${file.type || file.name}".`);
         return false;
       }
-      if (file.size > 20 * 1024 * 1024) {
-        toast.error(`Tệp "${file.name}" vượt quá dung lượng 20MB.`);
+      if (file.size > ATTACHMENT_MAX_MB * 1024 * 1024) {
+        toast.error(`Tệp "${file.name}" vượt quá dung lượng ${ATTACHMENT_MAX_MB}MB.`);
         return false;
       }
       return true;
@@ -240,6 +264,15 @@ export default function NotificationEditorPage() {
       toast.error("Vui lòng chọn ít nhất một người nhận.");
       return;
     }
+    if (
+      status !== ENotiStatus.Draft &&
+      !isSent &&
+      scheduleDate &&
+      !scheduleDate.isAfter(dayjs())
+    ) {
+      toast.error("Giờ hẹn gửi đã qua. Chọn giờ khác hoặc xoá để gửi ngay.");
+      return;
+    }
 
     try {
       setIsSubmitting(true);
@@ -262,11 +295,9 @@ export default function NotificationEditorPage() {
               type: file.type,
               lastModified: file.lastModified,
             }),
-            {
-              uid: `notification-${Date.now()}-${index}`,
-              lastModifiedDate: new Date(file.lastModified),
-            }
-          );
+            // không gán lastModifiedDate: trên Chrome đó là thuộc tính chỉ đọc của File, gán vào sẽ báo lỗi
+            { uid: `notification-${Date.now()}-${index}` }
+          ) as RcFile;
           return {
             uid: originFileObj.uid,
             name: file.name,
@@ -276,11 +307,14 @@ export default function NotificationEditorPage() {
           };
         }
       );
-      const uploadedAttachments = newAttachments.length
-        ? await fileServices.uploadFiles(newAttachments, "Notifications")
-        : [];
-      if (newAttachments.length > 0 && uploadedAttachments.length === 0) {
-        throw new Error("Không tải lên được tệp đính kèm.");
+      // Giới hạn của API tính trên cả lần gửi, nên gửi từng tệp một.
+      const uploadedAttachments: string[] = [];
+      for (const attachment of newAttachments) {
+        const paths = await fileServices.uploadFiles([attachment], "Notification");
+        if (!paths.length) {
+          throw new Error(`Không tải lên được tệp "${attachment.name}".`);
+        }
+        uploadedAttachments.push(...paths);
       }
       const request: INotiRequest = {
         Id: notificationId,
@@ -290,6 +324,7 @@ export default function NotificationEditorPage() {
         Thumbnail: thumbnail,
         AttachFiles: [...existingAttachmentPaths, ...uploadedAttachments],
         SendToUsers: recipientIds,
+        ScheduleDate: scheduleDate?.format("YYYY-MM-DDTHH:mm:00") ?? null,
       };
 
       if (status === ENotiStatus.Draft) {
@@ -297,7 +332,11 @@ export default function NotificationEditorPage() {
         toast.success("Đã lưu thông báo vào bản nháp.");
       } else {
         await notiApi.submitForApproval(request);
-        toast.success("Đã gửi thông báo để duyệt.");
+        toast.success(
+          scheduleDate && !isSent
+            ? `Đã hẹn gửi lúc ${scheduleDate.format("HH:mm DD/MM/YYYY")}.`
+            : "Đã gửi thông báo để duyệt."
+        );
       }
       router.push(AppRoutes.notifications.url);
     } catch (error) {
@@ -468,7 +507,7 @@ export default function NotificationEditorPage() {
                 Kéo thả tệp vào đây hoặc nhấn để tải lên
               </span>
               <span className="text-xs text-[#a1a1aa]">
-                PDF, DOCX, PNG, JPG • Tối đa 20MB
+                PDF, DOCX, PNG, JPG • Tối đa {ATTACHMENT_MAX_MB}MB mỗi tệp
               </span>
             </button>
             <input
@@ -579,6 +618,27 @@ export default function NotificationEditorPage() {
                 {staffError}
               </p>
             )}
+            <div className="mb-4 mt-6">
+              <FilterField label="Hẹn giờ gửi">
+                <DatePicker
+                  className="!h-10 w-full"
+                  aria-label="Hẹn giờ gửi"
+                  value={scheduleDate}
+                  onChange={(value) => setScheduleDate(value)}
+                  format="DD/MM/YYYY HH:mm"
+                  showTime={{ format: "HH:mm" }}
+                  needConfirm={false}
+                  placeholder="Để trống để gửi ngay"
+                  disabled={isSent || !canSchedule}
+                  disabledDate={(day) => day.isBefore(dayjs(), "day")}
+                />
+              </FilterField>
+              {canSchedule === false && !isSent && (
+                <p className="mb-0 mt-1 text-xs text-[#737373]">
+                  Máy chủ hiện tại chưa hỗ trợ hẹn giờ.
+                </p>
+              )}
+            </div>
             <div className="rounded-xl bg-[#eff6ff] p-4">
               <p className="mb-1 text-[10px] font-medium uppercase text-[#737373]">
                 Ước tính phạm vi gửi
@@ -596,12 +656,12 @@ export default function NotificationEditorPage() {
         <Button onClick={() => router.push(AppRoutes.notifications.url)}>
           Hủy bỏ
         </Button>
-        <Tooltip title="Lưu thông báo ở trạng thái nháp.">
+        <Tooltip title={isSent ? "Thông báo đã gửi, không thể chuyển về nháp." : "Lưu thông báo ở trạng thái nháp, chưa gửi cho ai."}>
           <Button
             type="default"
             className="notification-secondary-btn"
             loading={isSubmitting}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isSent}
             onClick={() => void saveNotification(ENotiStatus.Draft)}
           >
             Lưu nháp

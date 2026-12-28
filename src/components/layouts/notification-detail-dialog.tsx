@@ -17,6 +17,8 @@ import RejectModal from "@/components/features/leave-request/reject-modal";
 import userAdminApi from "@/services/api/userAdmin/userAdminApi";
 import type { IUserAdminResponse } from "@/services/api/userAdmin/IUserAdmin";
 import { isBirthdayNotification, notificationPlainText } from "@/services/api/notifications/notification-types";
+import { AppRoutes } from "@/lib/core/configs/appRoutes";
+import { getNotificationCategory } from "@/services/api/notifications/notification-types";
 import LeaveRequestCreate from "@/components/features/leave-request/create";
 
 type Props = {
@@ -31,6 +33,7 @@ export default function NotificationDetailDialog({ notification, leave, employee
   const { data: session } = useSession();
   const [submitting, setSubmitting] = useState(false);
   const [resubmitting, setResubmitting] = useState(false);
+  const [savedFeedId, customerId] = getNotificationCategory(notification) === "interaction" ? (notification.ReferenceId ?? "").split(",").map(Number) : [];
   const status = leave?.StatusName?.toLowerCase();
   const pending = status === "chờ duyệt";
   const approved = status === "đã duyệt";
@@ -135,6 +138,10 @@ export default function NotificationDetailDialog({ notification, leave, employee
           {canApprove && leave.Id && <><span className="[&_button]:h-10 [&_button]:rounded-[10px] [&_button]:bg-[#ef4444] [&_button]:px-4 [&_button]:text-base"><RejectModal id={leave.Id} onSuccess={refresh} disabled={submitting} /></span><Button disabled={submitting} onClick={approve} className="h-10 rounded-[10px] bg-[#0688f0] px-4 text-base">Phê duyệt</Button></>}
           {canceled && leave.UserRequestId === session?.user?.Id && <Button onClick={() => setResubmitting(true)} className="h-10 rounded-[10px] bg-[#0688f0] px-4 text-base">Nộp lại đơn</Button>}
           {!canApprove && <Button variant="outline" onClick={onClose} className="h-10 rounded-[10px] px-4 text-base">Đóng</Button>}
+        </footer>}
+        {savedFeedId > 0 && <footer className="flex flex-wrap justify-end gap-2 bg-white p-6 pt-0">
+          {[1, 2].includes(session?.user?.RoleId ?? 0) && customerId > 0 && <Button asChild variant="outline" className="h-10 rounded-[10px] px-4 text-base"><a href={`${AppRoutes.userWebsite.url}/${customerId}`}>Xem khách hàng</a></Button>}
+          <Button asChild className="h-10 rounded-[10px] bg-[#0688f0] px-4 text-base"><a href={`${AppRoutes.feed.url}/${savedFeedId}/detail`}>Xem tin đăng</a></Button>
         </footer>}
       </DialogContent>
     </Dialog>

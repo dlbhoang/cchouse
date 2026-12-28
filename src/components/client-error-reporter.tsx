@@ -74,6 +74,8 @@ export default function ClientErrorReporter() {
       }
     };
     const onConsoleError = (...args: unknown[]) => {
+      // antd báo nhầm khi gọi form.setFieldValue: rc-field-form dùng chung một mảng rỗng cho errors và warnings.
+      if (args[0] === "Warning: Warning: There may be circular references") return;
       const summary = summarizeConsoleError(args);
       reportClientError({ kind: "console", ...summary });
       originalConsoleError.apply(window.console, args);

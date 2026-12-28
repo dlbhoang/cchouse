@@ -25,7 +25,7 @@ type SiteImage = ImageSize & { name: string; site: "Admin" | "Website" };
 export const WEBSITE = "https://cchouse.vn";
 
 export const BRAND_IMAGES: (SiteImage & { slot: EBrandSlot; original: string })[] = [
-  { slot: EBrandSlot.AdminLoginHero, original: "/assets/figma-auth/login-hero.jpg", site: "Admin", name: "Ảnh lớn trang đăng nhập", size: "1792 × 2400 px", note: "JPG. Ảnh neo góc trên trái, phần dưới hoặc bên phải bị cắt tuỳ màn hình; góc trên trái có logo và chữ đè lên." },
+  { slot: EBrandSlot.AdminLoginHero, original: "/assets/figma-auth/login-city.jpg", site: "Admin", name: "Ảnh lớn trang đăng nhập", size: "1792 × 2400 px", note: "JPG. Ảnh neo góc trên trái, phần dưới hoặc bên phải bị cắt tuỳ màn hình; góc trên trái có logo và chữ đè lên." },
   { slot: EBrandSlot.AdminLoginLogoWhite, original: "/assets/figma-auth/logo-white.png", site: "Admin", name: "Logo trắng trên ảnh đăng nhập", size: "441 × 148 px", note: "PNG nền trong suốt. Hiện khoảng 175 × 59." },
   { slot: EBrandSlot.AdminLogoWide, original: "/logo_with_slogan.jpg", site: "Admin", name: "Logo ngang (đăng nhập, đăng ký, menu)", size: "1771 × 592 px", note: "JPG hoặc PNG nền trắng, tỉ lệ khoảng 3:1. Hiện rộng 140–238." },
   { slot: EBrandSlot.AdminLogo, original: "/logo.png", site: "Admin", name: "Logo vuông (menu thu gọn, mã QR, biểu tượng tab)", size: "512 × 512 px", note: "PNG nền trong suốt. Cũng hiện thay cho bất động sản chưa có ảnh." },

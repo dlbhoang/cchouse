@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { INotiOpts, INotiResponse } from "@/services/api/notifications/INoti";
+import { type INotiOpts, type INotiResponse, isScheduledNoti } from "@/services/api/notifications/INoti";
 import notiApi from "@/services/api/notifications/notiApi";
 import TableBase from "@/lib/components/shared/TableBase";
 import "./notification-management.css";
@@ -60,6 +60,7 @@ function dateCell(value?: string) {
 function statusStyle(statusName?: string) {
   switch (statusName) {
     case "Chờ duyệt":
+    case "Hẹn gửi":
       return "bg-[#eaf2ff] text-[#0688f0]";
     case "Đã duyệt":
       return "bg-[#e8f9ef] text-[#16a34a]";
@@ -181,14 +182,25 @@ export default function NotificationsPage() {
       title: "Trạng thái",
       dataIndex: "StatusName",
       width: 112,
-      render: (value?: string) => (
-        <span
-          className={`inline-flex whitespace-nowrap items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${statusStyle(value)}`}
-        >
-          <span className="size-1.5 rounded-full bg-current" />
-          {value || "Chưa có trạng thái"}
-        </span>
-      ),
+      render: (statusName: string | undefined, record) => {
+        const scheduled = isScheduledNoti(record);
+        const value = scheduled ? "Hẹn gửi" : statusName;
+        return (
+          <>
+            <span
+              className={`inline-flex whitespace-nowrap items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${statusStyle(value)}`}
+            >
+              <span className="size-1.5 rounded-full bg-current" />
+              {value || "Chưa có trạng thái"}
+            </span>
+            {scheduled && (
+              <span className="mt-1 block text-xs text-[#737373]">
+                {dayjs(record.ScheduleDate).format("HH:mm DD/MM/YYYY")}
+              </span>
+            )}
+          </>
+        );
+      },
     },
     {
       title: "Hành động",

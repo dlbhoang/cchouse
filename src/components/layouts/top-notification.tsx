@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Hand,
   Handshake,
+  Heart,
   Megaphone,
   PartyPopper,
   ShieldAlert,
@@ -43,7 +44,10 @@ import type { IFeedResponse } from "@/services/api/feed/IFeed";
 import feedApi from "@/services/api/feed/feedApi";
 import FeedModalPreview from "@/lib/components/admin/feed/modal/preview";
 import { isBirthdayNotification } from "@/services/api/notifications/notification-types";
+import type { IReportSpamResponse } from "@/services/api/reportSpam/IReportSpam";
+import reportSpamApi from "@/services/api/reportSpam/reportSpamApi";
 import NotificationDetailDialog from "./notification-detail-dialog";
+import ReportNotificationDialog from "./report-notification-dialog";
 
 type InternalCategory = "all" | "review" | "leave" | "activity" | "warning";
 type Category = InternalCategory | "interaction" | "suggestion";
@@ -62,6 +66,7 @@ const customerCategories = [
 ] as const;
 
 function iconFor(notification: INotiResponse) {
+  if (getNotificationCategory(notification) === "interaction") return { Icon: Heart, color: "bg-[#eff6ff]" };
   if (getNotificationCategory(notification) === "warning") {
     const title = notification.Title.toLowerCase();
     if (title.includes("người dùng")) return { Icon: UserRoundX, color: "bg-[#fdf2f2]" };
@@ -89,9 +94,10 @@ function iconFor(notification: INotiResponse) {
   return { Icon: PartyPopper, color: "bg-[#f5f5f5]" };
 }
 
-function matchesCategory(notification: INotiResponse, category: InternalCategory) {
-  if (category === "all") return true;
-  return getNotificationCategory(notification) === category;
+function matches(notification: INotiResponse, audience: "customer" | "internal", category: Category) {
+  const own = getNotificationCategory(notification);
+  if ((own === "interaction") !== (audience === "customer")) return false;
+  return category === "all" || own === category;
 }
 
 function displayTitle(notification: INotiResponse) {
@@ -111,6 +117,7 @@ export default function TopNotification() {
   const [category, setCategory] = useState<Category>("all");
   const [selected, setSelected] = useState<{ notification: INotiResponse; leave?: ILeaveResponse; employee?: IUserAdminResponse; employeeState?: "loading" | "error" }>();
   const router = useRouter();
+  const [selectedReport, setSelectedReport] = useState<IReportSpamResponse>();
   const [selectedFeed, setSelectedFeed] = useState<{ feed: IFeedResponse; notification: INotiResponse }>();
   const employees = useRef(new Map<number, IUserAdminResponse>());
   const [hasMore, setHasMore] = useState(true);
@@ -123,14 +130,13 @@ export default function TopNotification() {
     setItems((previous) => opts.pageIndex === 1 ? data.data : [...previous, ...data.data.filter((next) => !previous.some((item) => item.Notification.Id === next.Notification.Id))]);
   }, [data, opts.pageIndex, opts.pageSize]);
 
-  const visible = useMemo(() => items.filter((item) => {
-    if (audience === "customer") return false;
-    if (category === "interaction" || category === "suggestion") return false;
-    return matchesCategory(item.Notification, category);
-  }), [items, audience, category]);
+  const visible = useMemo(() => items.filter((item) => matches(item.Notification, audience, category)), [items, audience, category]);
+  // API chỉ trả tổng chưa đọc: phần của Khách hàng đếm trên các thông báo đã tải (chưa đọc luôn xếp trước).
+  const customerUnread = items.filter((item) => item.Status === 0 && matches(item.Notification, "customer", "all")).length;
+  const unreadOf = { customer: customerUnread, internal: Math.max((count?.data ?? 0) - customerUnread, 0) };
 
   useEffect(() => {
-    if (open && audience === "internal" && category !== "all" && category !== "interaction" && category !== "suggestion" && visible.length === 0 && hasMore && !isLoading && !error && opts.pageIndex < 5) {
+    if (open && (audience === "customer" || category !== "all") && category !== "suggestion" && visible.length === 0 && hasMore && !isLoading && !error && opts.pageIndex < 5) {
       setOpts((previous) => ({ ...previous, pageIndex: previous.pageIndex + 1 }));
     }
   }, [open, audience, category, visible.length, hasMore, isLoading, error, opts.pageIndex]);
@@ -141,6 +147,7 @@ export default function TopNotification() {
       let leave: ILeaveResponse | undefined;
       let employee: IUserAdminResponse | undefined;
       let feed: IFeedResponse | undefined;
+      let report: IReportSpamResponse | undefined;
       if (notification.ReferenceTypeName === "LeaveRequest") {
         const id = Number(notification.ReferenceId);
         if (Number.isInteger(id) && id > 0) {
@@ -157,6 +164,9 @@ export default function TopNotification() {
           throw new Error("Không tìm thấy tin đăng cần kiểm duyệt.");
         }
         feed = response.data;
+      } else if (notification.ReferenceTypeName === "ReportSpam" && Number(notification.ReferenceId) > 0) {
+        // Thông báo cũ lưu mã phiếu bằng 0: vẫn mở popup thông báo chung bên dưới.
+        report = (await reportSpamApi.getById(Number(notification.ReferenceId))).data;
       }
       await notiApi.getById(notification.Id);
       setItems((previous) => previous.map((entry) => entry.Notification.Id === notification.Id ? { ...entry, Status: 1 } : entry));
@@ -165,6 +175,11 @@ export default function TopNotification() {
       if (notification.ReferenceTypeName === "Property" && propertyId > 0) {
         setOpen(false);
         router.push(`${AppRoutes.property.url}/${propertyId}`);
+        return;
+      }
+      if (report) {
+        setSelectedReport(report);
+        setOpen(false);
         return;
       }
       if (feed) {
@@ -209,21 +224,15 @@ export default function TopNotification() {
           <div className="flex items-center gap-8"><button type="button" onClick={markAllRead} className="flex shrink-0 items-center gap-2 text-sm font-medium text-[#0688f0]"><CheckCheck className="size-6 text-black" />Đọc tất cả</button><button type="button" onClick={() => setOpen(false)} aria-label="Đóng thông báo"><X className="size-6" /></button></div>
         </div>
         <div role="tablist" className="flex h-[46px] items-end border-b border-[#e5e5e5] px-6 text-sm font-medium">
-          {(["customer", "internal"] as const).map((value) => <button type="button" role="tab" key={value} aria-selected={audience === value} onClick={() => { setAudience(value); setCategory("all"); }} className={`flex h-[46px] items-center gap-1 border-b-2 px-4 ${audience === value ? "border-[#0688f0] font-semibold" : "border-transparent"}`}>{value === "customer" ? "Khách hàng" : "Nội bộ"}{value === "internal" && (count?.data ?? 0) > 0 && <span className="flex size-[26px] items-center justify-center rounded-full bg-[#dc3e42] text-xs font-normal text-white">{(count?.data ?? 0) > 99 ? "99+" : count?.data}</span>}</button>)}
+          {(["customer", "internal"] as const).map((value) => <button type="button" role="tab" key={value} aria-selected={audience === value} onClick={() => { setAudience(value); setCategory("all"); }} className={`flex h-[46px] items-center gap-1 border-b-2 px-4 ${audience === value ? "border-[#0688f0] font-semibold" : "border-transparent"}`}>{value === "customer" ? "Khách hàng" : "Nội bộ"}{unreadOf[value] > 0 && <span className="flex size-[26px] items-center justify-center rounded-full bg-[#dc3e42] text-xs font-normal text-white">{unreadOf[value] > 99 ? "99+" : unreadOf[value]}</span>}</button>)}
         </div>
         <div className="flex min-h-[64px] flex-wrap items-center gap-2 px-6 py-3">
           {(audience === "customer" ? customerCategories : internalCategories).map(([value, label]) => {
-            const categoryCount =
-              audience === "customer" || value === "interaction" || value === "suggestion"
-                ? 0
-                : Math.min(
-                    items.filter((item) => matchesCategory(item.Notification, value)).length,
-                    99
-                  );
-            return <button type="button" key={value} onClick={() => setCategory(value)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium leading-5 ${category === value ? "bg-[#0a0a0a] text-white" : "bg-[#f5f5f5] text-[#0a0a0a]"}`}>{label}<span className="ml-1">({categoryCount}{audience === "internal" && hasMore ? "+" : ""})</span></button>;
+            const categoryCount = Math.min(items.filter((item) => matches(item.Notification, audience, value)).length, 99);
+            return <button type="button" key={value} onClick={() => setCategory(value)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium leading-5 ${category === value ? "bg-[#0a0a0a] text-white" : "bg-[#f5f5f5] text-[#0a0a0a]"}`}>{label}<span className="ml-1">({categoryCount}{hasMore && value !== "suggestion" ? "+" : ""})</span></button>;
           })}
         </div>
-        <div className="max-h-[min(896px,calc(var(--app-vh100)-226px))] min-h-[200px] overflow-y-auto" onScroll={(event) => { const target = event.currentTarget; if (audience === "internal" && hasMore && !isLoading && target.scrollHeight - target.scrollTop <= target.clientHeight + 16) setOpts((previous) => ({ ...previous, pageIndex: previous.pageIndex + 1 })); }}>
+        <div className="max-h-[min(896px,calc(var(--app-vh100)-226px))] min-h-[200px] overflow-y-auto" onScroll={(event) => { const target = event.currentTarget; if (category !== "suggestion" && hasMore && !isLoading && target.scrollHeight - target.scrollTop <= target.clientHeight + 16) setOpts((previous) => ({ ...previous, pageIndex: previous.pageIndex + 1 })); }}>
           {visible.map((item) => {
             const { Icon, color } = iconFor(item.Notification);
             const unread = item.Status === 0;
@@ -246,15 +255,17 @@ export default function TopNotification() {
               </button>
             );
           })}
-          {audience === "customer" && <p className="p-6 text-center text-sm text-[#737373]">Chưa có dữ liệu Khách hàng. API tương tác và gợi ý chưa được cung cấp.</p>}
-          {audience === "internal" && error && <button type="button" onClick={() => void refreshItems()} className="w-full p-6 text-center text-sm font-medium text-[#0688f0]">Không tải được thông báo. Thử lại</button>}
-          {audience === "internal" && !error && isLoading && visible.length === 0 && <p className="p-6 text-center text-sm text-[#737373]">Đang tải thông báo...</p>}
-          {audience === "internal" && !error && !isLoading && visible.length === 0 && hasMore && <button type="button" onClick={() => setOpts((previous) => ({ ...previous, pageIndex: previous.pageIndex + 1 }))} className="w-full p-6 text-center text-sm font-medium text-[#0688f0]">Tải thêm thông báo</button>}
-          {audience === "internal" && !error && !isLoading && visible.length === 0 && !hasMore && <p className="p-6 text-center text-sm text-[#737373]">Không có thông báo</p>}
+          {/* shortcut: chưa có nguồn dữ liệu Gợi ý, nối vào khi có quy tắc ghép khách với BĐS. */}
+          {category === "suggestion" && <p className="p-6 text-center text-sm text-[#737373]">Chưa có gợi ý nào</p>}
+          {category !== "suggestion" && error && <button type="button" onClick={() => void refreshItems()} className="w-full p-6 text-center text-sm font-medium text-[#0688f0]">Không tải được thông báo. Thử lại</button>}
+          {category !== "suggestion" && !error && isLoading && visible.length === 0 && <p className="p-6 text-center text-sm text-[#737373]">Đang tải thông báo...</p>}
+          {category !== "suggestion" && !error && !isLoading && visible.length === 0 && hasMore && <button type="button" onClick={() => setOpts((previous) => ({ ...previous, pageIndex: previous.pageIndex + 1 }))} className="w-full p-6 text-center text-sm font-medium text-[#0688f0]">Tải thêm thông báo</button>}
+          {category !== "suggestion" && !error && !isLoading && visible.length === 0 && !hasMore && <p className="p-6 text-center text-sm text-[#737373]">Không có thông báo</p>}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
     {selected && <NotificationDetailDialog {...selected} onClose={() => setSelected(undefined)} />}
+    {selectedReport && <ReportNotificationDialog report={selectedReport} onClose={() => setSelectedReport(undefined)} />}
     {selectedFeed && <FeedModalPreview isModalOpen data={selectedFeed.feed} moderationNotification={selectedFeed.notification} handleCancel={() => { setSelectedFeed(undefined); void mutate(feedApi.mutateKey); }} onSubmit={() => undefined} />}
   </>;
 }

@@ -52,18 +52,14 @@ const MediaGallery = ({ images, videoUrl }: Props) => {
 
   const mediaItems: MediaItem[] = [
     ...images,
-    ...(videoUrl
-      ? [
-          {
-            uid: "video",
-            name: "video",
-            url: videoUrl,
-            isVideo: true,
-            type: "video/mp4",
-            status: "done" as const,
-          },
-        ]
-      : []),
+    ...(videoUrl?.split("|") ?? []).filter(Boolean).map((url) => ({
+      uid: url,
+      name: "video",
+      url,
+      isVideo: true,
+      type: "video/mp4",
+      status: "done" as const,
+    })),
   ];
 
   if (mediaItems.length === 0) {

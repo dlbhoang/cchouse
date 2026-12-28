@@ -25,6 +25,11 @@ const notiApi = {
   getById(id: number) {
     return axiosClient.get<any, ISingleData<INotiResponse>>(`${url}/${id}`);
   },
+  /** API bản cũ bỏ qua ScheduleDate và gửi ngay, nên phải hỏi trước khi cho hẹn giờ. */
+  async supportsSchedule() {
+    const { data } = await notiApi.get({ pageIndex: 1, pageSize: 1 });
+    return !!data?.[0] && "SentDate" in data[0];
+  },
   add(data: INotiRequest) {
     return axiosClient.post<any, ISingleData<INotiResponse>>(url, data);
   },

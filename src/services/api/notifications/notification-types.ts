@@ -11,7 +11,7 @@ export function isBirthdayNotification(notification: INotiResponse) {
   );
 }
 
-export type NotificationCategory = "review" | "leave" | "activity" | "warning";
+export type NotificationCategory = "review" | "leave" | "activity" | "warning" | "interaction";
 
 export function getNotificationCategory(
   notification: Pick<INotiResponse, "Title" | "Description" | "ReferenceTypeName">,
@@ -20,6 +20,8 @@ export function getNotificationCategory(
 
   if (referenceType === "LeaveRequest") return "leave";
   if (referenceType === "ReportSpam") return "warning";
+  // API gửi loại này khi khách lưu tin; ReferenceId = "mã tin,mã khách".
+  if (referenceType === "UserWebsiteAcc") return "interaction";
   if (["Feed", "Property", "Consignment", "ApartmentUnit"].includes(referenceType)) {
     return "review";
   }

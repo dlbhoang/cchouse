@@ -36,16 +36,15 @@ type ValidationConfig = {
 
 type UploadType =
   | "Property"
+  | "Customer"
   | "Apartment"
   | "ApartmentUnit"
   | "User"
   | "UserPaper"
   | "Document"
-  | "Notifications"
-  | "ConfigAddress"
+  | "Notification"
   | "Feed"
-  | "News"
-  | "Website/Feed";
+  | "News";
 
 type UploadResult = {
   newFiles: FormData;
@@ -319,6 +318,11 @@ const handleFilesV2 = async ({
   console.log(images);
 
   const compressPromises = images.map((e) => {
+    // Đã tải lên lúc chọn ảnh: dùng lại, tải lần nữa sẽ mất watermark và để lại file thừa.
+    if (e.status !== "error" && e.response?.data?.length) {
+      keepImages.push(...processFiles([e]));
+      return Promise.resolve(null);
+    }
     if (e.originFileObj) {
       if (compress) return compressImage(e.originFileObj as File);
       filesData.append("files", e.originFileObj as File);
@@ -350,10 +354,12 @@ const handleFilesV2 = async ({
 
 const uploadImages = async (
   images: IMyUploadFile[],
-  type: UploadType
+  type: UploadType,
+  watermark = false
 ): Promise<string[]> => {
   const files = await handleFilesV2({ images, type, compress: true });
   if (files.newFiles.has("files")) {
+    files.newFiles.append("Watermark", String(watermark));
     files.newFiles.append("TableName", type);
     const result = await utilsApi.upload(files.newFiles);
     if (result?.data) {

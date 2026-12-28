@@ -1,13 +1,13 @@
 "use client";
 import { Avatar, Button, Card, QRCode, Spin, Tabs, Typography } from "antd";
 import { Camera } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import FeedFilter from "@/lib/components/admin/feed/filter";
 import FeedTable from "@/lib/components/admin/feed/table";
 import FeedStatusTabs from "@/lib/components/admin/feed/statusTabs";
 import UseWebsiteDetail from "@/lib/components/admin/userWebsite/detail";
+import UserWebsiteEditModal from "@/lib/components/admin/userWebsite/edit-modal";
 import { baseFilter } from "@/lib/core/configs/appConst";
-import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import type { ICountItem } from "@/lib/interfaces/base/ICountStatus";
 import type { IFeedFilter } from "@/lib/interfaces/filter/ISearchOptions";
 import feedApi from "@/services/api/feed/feedApi";
@@ -24,6 +24,8 @@ const UserWebsiteDetailPage = ({ id }: Props) => {
   const [status, setStatus] = useState<ICountItem[]>([]);
   const [data, setData] = useState<IUserWebsiteResponse>();
   const [activeTab, setActiveTab] = useState("info");
+  const [editing, setEditing] = useState(false);
+  const { data: cart, error: cartError, isLoading: cartLoading } = userWebsiteApi.useGetSaveFeeds(Number(id));
   const [feedOptions, setFeedOptions] = useState<IFeedFilter>({
     ...baseFilter,
     Status: 1,
@@ -39,23 +41,23 @@ const UserWebsiteDetailPage = ({ id }: Props) => {
     ).toString()
   );
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (id) {
-        const [feedResult, userResult] = await Promise.all([
-          feedApi.countStatusWebsite({
-            ...baseFilter,
-            UserId: Number(id),
-          }),
-          userWebsiteApi.getById(Number(id)),
-        ]);
-        setStatus(feedResult.data);
-        setData(userResult.data);
-      }
-    };
-
-    fetchData();
+  const fetchData = useCallback(async () => {
+    if (id) {
+      const [feedResult, userResult] = await Promise.all([
+        feedApi.countStatusWebsite({
+          ...baseFilter,
+          UserId: Number(id),
+        }),
+        userWebsiteApi.getById(Number(id)),
+      ]);
+      setStatus(feedResult.data);
+      setData(userResult.data);
+    }
   }, [id]);
+
+  useEffect(() => {
+    void fetchData();
+  }, [fetchData]);
 
   return (
     <main className="user-website-detail-page">
@@ -96,7 +98,7 @@ const UserWebsiteDetailPage = ({ id }: Props) => {
                 <p><span className={data.IsActive ? "is-active" : ""}>{data.IsActive ? "Hoạt động" : data.StatusName}</span></p>
                 {data.CreatedDate && <p>Ngày đăng ký: <strong>{new Date(data.CreatedDate).toLocaleDateString("vi-VN")}</strong></p>}
               </div>
-              <Button className="user-website-profile-edit" href={`${AppRoutes.userWebsite.url}/${id}`}>
+              <Button className="user-website-profile-edit" onClick={() => setEditing(true)}>
                 Chỉnh sửa
               </Button>
             </div>
@@ -110,9 +112,7 @@ const UserWebsiteDetailPage = ({ id }: Props) => {
               { key: "info", label: "Thông tin cá nhân" },
               {
                 key: "cart",
-                label: status.some((item) => item.Id === 7)
-                  ? `Giỏ hàng (${status.find((item) => item.Id === 7)?.Count ?? 0})`
-                  : "Giỏ hàng",
+                label: cart ? `Giỏ hàng (${cart.data.length})` : "Giỏ hàng",
               },
               { key: "feed", label: "Tin đăng" },
             ]}
@@ -120,8 +120,20 @@ const UserWebsiteDetailPage = ({ id }: Props) => {
 
           {activeTab === "info" && <UseWebsiteDetail data={data} />}
           {activeTab === "cart" && (
-            <Card variant="borderless" className="user-website-empty-card">Chưa có dữ liệu giỏ hàng.</Card>
+            <Card variant="borderless" className={cart?.data.length ? "user-website-feed-card" : "user-website-empty-card"}>
+              {cartError ? "Không tải được giỏ hàng. Vui lòng tải lại trang." : cart && !cart.data.length ? "Giỏ hàng chưa có tin đăng nào." : (
+                // API giới hạn 20 tin mỗi giỏ nên không phân trang.
+                <FeedTable
+                  loading={cartLoading}
+                  total={cart?.data.length ?? 0}
+                  searchOptions={{ ...baseFilter, pageIndex: 1, pageSize: 20 } as IFeedFilter}
+                  layout="member"
+                  data={cart?.data ?? []}
+                />
+              )}
+            </Card>
           )}
+          {editing && <UserWebsiteEditModal data={data} onClose={() => setEditing(false)} onSaved={() => void fetchData()} />}
           {activeTab === "feed" && (
             <Card variant="borderless" className="user-website-feed-card">
               <FeedFilter

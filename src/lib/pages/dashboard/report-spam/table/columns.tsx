@@ -13,8 +13,10 @@ const { Text } = Typography;
 
 export const columns = ({
   handlePreviewFeed,
+  handleProcess,
 }: {
   handlePreviewFeed: (feedId: number) => void;
+  handleProcess: (report: IReportSpamResponse) => void;
 }): ColumnsType<IReportSpamResponse> => [
   {
     title: "Mã tin đăng",
@@ -68,17 +70,10 @@ export const columns = ({
   {
     title: "Thao tác",
     dataIndex: "Id",
-    render: (val, record) => {
-      return (
-        <Button
-          icon={<Check size={16} />}
-          onClick={() => {
-            console.log(val);
-          }}
-        >
-          Đã xử lý
-        </Button>
-      );
-    },
+    render: (_, record) => (
+      <Button icon={<Check size={16} />} onClick={() => handleProcess(record)}>
+        {record.Status === 0 ? "Xử lý" : "Xem xử lý"}
+      </Button>
+    ),
   },
 ];

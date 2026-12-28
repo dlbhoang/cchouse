@@ -69,7 +69,8 @@ const ApartmentUnitForm = ({ model }: Props) => {
       if (Array.isArray(item.Images)) {
         item.Images = await fileServices.uploadImages(
           item.Images,
-          "ApartmentUnit"
+          "ApartmentUnit",
+          true
         );
       }
 

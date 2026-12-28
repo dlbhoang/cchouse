@@ -19,6 +19,8 @@ export interface INotiRequest {
   AttachFiles?: any[];
 
   SendToUsers?: number[];
+  /** Giờ hẹn gửi theo giờ máy chủ (VN), không kèm múi giờ; bỏ trống = gửi ngay. */
+  ScheduleDate?: string | null;
 }
 
 export interface INotiResponse extends INotiRequest {
@@ -32,6 +34,7 @@ export interface INotiResponse extends INotiRequest {
   CreatedByRole?: string;
   ApproverName?: string;
   ApprovedDate?: string;
+  SentDate?: string | null;
   Status?: number;
   StatusName?: string;
   CreatedBy: string;
@@ -39,6 +42,10 @@ export interface INotiResponse extends INotiRequest {
   UpdatedBy: string;
   UpdatedDate: string;
 }
+
+/** Đã đặt giờ và chưa gửi (không tính bản nháp). */
+export const isScheduledNoti = (item: INotiResponse) =>
+  item.Status !== ENotiStatus.Draft && !!item.ScheduleDate && !item.SentDate;
 
 export interface INotiUserResponse {
   Status: number;

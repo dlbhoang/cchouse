@@ -15,5 +15,8 @@ interface IReportSpamRequest {
 
 export interface IReportSpamResponse extends IReportSpamRequest {
   SpamTypeNames: string[];
+  Status: number;
+  StatusName: string;
+  Note?: string;
   CreatedDate: string;
 }

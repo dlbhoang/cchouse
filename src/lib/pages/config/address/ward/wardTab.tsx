@@ -72,7 +72,7 @@ const WardTab = ({ districtId }: Props) => {
               height={30}
               // width={200}
               style={{ objectFit: "cover" }}
-              fallback="/api/brand/logo"
+              fallback="/brand/logo"
             />
           )}
           <Typography.Text>{value}</Typography.Text>

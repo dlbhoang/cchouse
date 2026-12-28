@@ -32,7 +32,7 @@ const AddNoti = ({ model, isOpen, onOpenChange }: Props) => {
       if (item.AttachFiles && Array.isArray(item.AttachFiles)) {
         item.AttachFiles = await fileServices.uploadFiles(
           item.AttachFiles,
-          "Notifications"
+          "Notification"
         );
       }
 

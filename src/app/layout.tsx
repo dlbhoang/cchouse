@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   icons: {
-    shortcut: "/api/brand/logo",
+    shortcut: "/brand/logo",
   },
   other: {
     "mobile-web-app-capable": "yes",

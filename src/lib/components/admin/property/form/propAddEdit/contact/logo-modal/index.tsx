@@ -50,7 +50,8 @@ const LogoModal = ({ form, open, onOpenChange }: Props) => {
               form={form}
               name={logoName}
               maxCount={1}
-              model={{ TableName: ETableName.Property }}
+              // không dùng Property: API đòi ảnh tin từ 1280px
+              model={{ TableName: ETableName.Customer }}
               accept="image/*"
             />
           </Space>

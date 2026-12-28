@@ -174,6 +174,8 @@ const PropertyDetailDialog = ({
   const visibleTabs = mapOverlay ? tabs.filter((tab) => tab.id !== "map") : tabs;
   const addressLines = data ? formatPropertyAddress(data).split("\n", 2) : [];
 
+  const videos = (data?.Video ?? "").split("|").filter(Boolean);
+
   return (
     <main className={`property-detail-page property-detail-page--${activeTab}${mapOverlay ? " property-detail-page--map-overlay" : ""}`}>
       {loading ? (
@@ -320,8 +322,8 @@ const PropertyDetailDialog = ({
                 </div>
               </section>
               <section className="property-detail-dialog-section">
-                <div className="property-detail-dialog-media-heading"><h3>Video ({data.Video ? 1 : 0}/1)</h3><button type="button" onClick={() => setMediaHistory("video")}>Lịch sử video</button></div>
-                {data.Video ? <div className="property-detail-dialog-media-item"><video src={data.Video} poster={images[0]?.url} controls preload="metadata" aria-label="Video bất động sản" /><strong>{data.CreatedBy || "—"}</strong><span>{FormatDate(data.CreatedDate)}</span></div> : <p>Chưa có video</p>}
+                <div className="property-detail-dialog-media-heading"><h3>Video ({videos.length}/3)</h3><button type="button" onClick={() => setMediaHistory("video")}>Lịch sử video</button></div>
+                {videos.length ? <div className="property-detail-dialog-media-content property-detail-dialog-media-list">{videos.map(video => <div className="property-detail-dialog-media-item" key={video}><video src={video} poster={images[0]?.url} controls preload="metadata" aria-label="Video bất động sản" /><strong>{data.CreatedBy || "—"}</strong><span>{FormatDate(data.CreatedDate)}</span></div>)}</div> : <p>Chưa có video</p>}
               </section>
             </div>
           )}

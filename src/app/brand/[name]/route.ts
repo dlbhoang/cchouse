@@ -6,9 +6,11 @@ const API = `${process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL}/
 
 export const dynamic = "force-dynamic";
 
+// Không đặt dưới /api: nginx trên máy chủ chuyển /api/* sang API .NET, trừ vài đường dẫn khai báo sẵn.
+
 // Logo và ảnh đăng nhập đổi được ở admin > Cài đặt ảnh. Chưa đổi hoặc API lỗi thì dùng tệp gốc trong public/.
 const BRAND: Record<string, { slot: number; fallback: string }> = {
-  "login-hero": { slot: EBrandSlot.AdminLoginHero, fallback: "/assets/figma-auth/login-hero.jpg" },
+  "login-hero": { slot: EBrandSlot.AdminLoginHero, fallback: "/assets/figma-auth/login-city.jpg" },
   "login-logo-white": { slot: EBrandSlot.AdminLoginLogoWhite, fallback: "/assets/figma-auth/logo-white.png" },
   "login-logo": { slot: EBrandSlot.AdminLogoWide, fallback: "/logo_with_slogan.jpg" },
   "register-logo": { slot: EBrandSlot.AdminLogoWide, fallback: "/assets/figma-auth/logo.png" },

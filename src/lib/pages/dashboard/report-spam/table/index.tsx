@@ -1,5 +1,6 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import ReportNotificationDialog from "@/components/layouts/report-notification-dialog";
 import FeedModalPreview from "@/lib/components/admin/feed/modal/preview";
 import TableBase from "@/lib/components/shared/TableBase";
 import { objToQueryString } from "@/lib/core/utils/app-func";
@@ -20,8 +21,11 @@ const ReportSpamTable = ({ data, totalRow, opts }: Props) => {
   const [openPreview, setOpenPreview] = useState<boolean>(false);
   const [previewData, setPreviewData] = useState<IFeedResponse>();
 
+  const [processing, setProcessing] = useState<IReportSpamResponse>();
+
   const cols = useMemo(() => {
     return columns({
+      handleProcess: setProcessing,
       handlePreviewFeed: async (id) => {
         const res = await feedApi.getById(id);
         if (res.data) {
@@ -40,6 +44,7 @@ const ReportSpamTable = ({ data, totalRow, opts }: Props) => {
 
   return (
     <>
+      {processing && <ReportNotificationDialog report={processing} onClose={() => setProcessing(undefined)} />}
       {previewData && (
         <FeedModalPreview
           readOnly

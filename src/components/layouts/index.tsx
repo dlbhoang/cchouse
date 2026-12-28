@@ -199,7 +199,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
                   className="flex md:hidden"
                 >
                   <Image
-                    src="/api/brand/menu-logo"
+                    src="/brand/menu-logo"
                     alt="cchouse-logo"
                     className="object-cover"
                     width={140}
