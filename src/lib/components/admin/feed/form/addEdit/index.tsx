@@ -874,14 +874,11 @@ const AddEditForm = ({ model, feedId }: Props) => {
                     TransTypeName:
                       property.TransTypeName ||
                       (Number(property.TransType) === 2 ? "Cho thuê" : "Mua bán"),
+                    // Theo ô đang chọn; tên có sẵn trong tin là giá trị trước khi sửa.
                     LocationName:
-                      property.LocationName ||
-                      enumName(enumList.Location, Number(property.Location)) ||
-                      "",
+                      enumName(enumList.Location, Number(property.Location)) ?? "",
                     DirectionName:
-                      property.DirectionName ||
-                      enumName(enumList.Direction, Number(property.Direction)) ||
-                      "",
+                      enumName(enumList.Direction, Number(property.Direction)) ?? "",
                     StatusName: propertyStatus,
                     DisplayPrice:
                       property.HiddenPrice || fullPrice <= 0
