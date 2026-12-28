@@ -12,7 +12,7 @@ export default function Characteristics({ data, enums }: { data: IPropFeedRespon
     values?.map(value => options.find(item => item.Value === value)?.Name).filter(Boolean).join(", ");
   const fields: { label: string; icon: string; value: ReactNode }[] = [
     { label: "Loại BĐS", icon: "imgLiBuilding2", value: data.PropTypeName?.trim() },
-    { label: "Vị trí", icon: "imgLiMapPinHouse", value: data.LocationName?.trim() },
+    { label: "Vị trí", icon: "imgLiMapPinHouse", value: data.LocationName?.trim() && `${data.LocationName.trim()}${data.IsOneWay ? " (1 chiều)" : ""}` },
     { label: "Diện tích", icon: "imgLiRulerDimensionLine", value: data.Area > 0 ? <RenderArea area={data.Area} length={data.Length} width={data.Width} /> : null },
     { label: "Diện tích sàn", icon: "imgLiScaling", value: data.FloorArea > 0 ? `${data.FloorArea} m²` : null },
     { label: "Kết cấu", icon: "imgLiLayers", value: data.Structures?.length || (data.Basement ?? 0) > 0 || (data.Floors ?? 0) > 0 ? CombineStructures(enums.Structures, data) : null },
@@ -24,7 +24,8 @@ export default function Characteristics({ data, enums }: { data: IPropFeedRespon
     { label: "Số phòng", icon: "imgLiBed", value: (data.Bedroom ?? 0) > 0 ? `${data.Bedroom} phòng` : null },
     { label: "Số toilet", icon: "imgLiBath", value: (data.Bathroom ?? 0) > 0 ? `${data.Bathroom} phòng` : null },
     { label: "Trang thiết bị", icon: "imgLiSparkles", value: names(data.Equipments, enums.Equipments) },
-    { label: "Đặc điểm vị trí", icon: "imgLiMilestone", value: data.IsCorner ? data.Location === 2 ? "Căn góc hẻm" : data.Location === 1 ? "Căn góc MT" : "Căn góc" : null },
+    { label: "Đặc điểm vị trí", icon: "imgLiMilestone", value: names(data.LocationFeatures?.filter(value => value <= 4), enums.LocationFeature) || (data.LocationFeatures ? null : data.IsCorner ? data.Location === 2 ? "Căn góc hẻm" : data.Location === 1 ? "Căn góc MT" : "Căn góc" : null) },
+    { label: "Đặc điểm nổi bật", icon: "imgLiSparkles", value: names(data.LocationFeatures?.filter(value => value > 4), enums.LocationFeature) },
   ].filter(field => field.value !== null && field.value !== undefined && field.value !== "");
 
   if (!fields.length) return null;

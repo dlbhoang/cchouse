@@ -31,9 +31,11 @@ import BottomFixed from "@/lib/components/shared/BottomFixed";
 import AppUpload from "@/lib/components/shared/components/app-upload";
 import VideoUpload from "@/lib/components/shared/components/video-upload";
 import MyCard from "@/lib/components/shared/MyCard";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
 import { EquipmentSelect } from "@/lib/components/shared/MySelect/EquipmentSelect";
 import { FeedPricingSelect } from "@/lib/components/shared/MySelect/FeedPricingSelect";
 import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
+import { LocationFeatureGroupSelect } from "@/lib/components/shared/MySelect/Property/LocationFeatureSelect";
 import { StatusUsageSelect } from "@/lib/components/shared/MySelect/Property/StatusUsageSelect";
 import { UtilitySelect } from "@/lib/components/shared/MySelect/UtilitySelect";
 import GoongSearch from "@/lib/components/shared/map/goong-search";
@@ -111,6 +113,9 @@ const normalizeFeedRequest = (data: IFeedRequest): IFeedRequest => ({
   ...data,
   Property: {
     ...data.Property,
+    // Form Chung cư chỉ có ô "Căn góc" (IsCorner).
+    LocationFeatures:
+      Number(data.Property.PropTypeId) === 3 ? undefined : data.Property.LocationFeatures ?? [],
     FullPrice: Number(data.Property.FullPrice),
     DepositPrice:
       data.Property.DepositPrice == null
@@ -351,24 +356,34 @@ const AddEditForm = ({ model, feedId }: Props) => {
                           <LucideInputNumber />
                         </Form.Item>
                       </Col>
-                      <Col xs={12} lg={8} xl={6}>
+                      <Col xs={24} lg={8} xl={6}>
+                        <Form.Item label="Hướng nhà" name={["Property", "Direction"]}>
+                          <DirectionSelect />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} lg={8} xl={6}>
+                        <Form.Item label="Tiện ích" name={["Property", "Utils"]}>
+                          <UtilitySelect mode="multiple" />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} lg={8} xl={6}>
+                        <Form.Item label="Nội thất" name={["Property", "Furniture"]}>
+                          <FurnitureSelect />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} lg={8} xl={6}>
                         <Form.Item label="Tình trạng BĐS" name={["Property", "StatusUsage"]}>
                           <StatusUsageSelect />
                         </Form.Item>
                       </Col>
                       <Col xs={24} lg={8} xl={6}>
+                        <Form.Item label="Đặc điểm nổi bật" name={["Property", "LocationFeatures"]}>
+                          <LocationFeatureGroupSelect group="highlight" />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} lg={8} xl={6}>
                         <Form.Item label="Trang thiết bị" name={["Property", "Equipments"]}>
                           <EquipmentSelect mode="multiple" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={24} lg={12}>
-                        <Form.Item label="Tiện ích" name={["Property", "Utils"]}>
-                          <UtilitySelect mode="multiple" />
-                        </Form.Item>
-                      </Col>
-                      <Col xs={24} lg={12}>
-                        <Form.Item label="Nội thất" name={["Property", "Furniture"]}>
-                          <FurnitureSelect />
                         </Form.Item>
                       </Col>
                     </Row>

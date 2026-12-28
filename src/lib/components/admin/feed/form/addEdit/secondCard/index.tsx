@@ -4,9 +4,11 @@ import {Checkbox, Col, Form, FormInstance, Row, Typography} from "antd";
 import { useEffect, useState } from "react";
 
 import MyCard from "@/lib/components/shared/MyCard";
+import { AdvStructures } from "@/lib/components/shared/MyFormItem/AdvStructures";
 import { EquipmentSelect } from "@/lib/components/shared/MySelect/EquipmentSelect";
 import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
 import { UtilitySelect } from "@/lib/components/shared/MySelect/UtilitySelect";
+import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
 import { StatusUsageSelect } from "@/lib/components/shared/MySelect/Property/StatusUsageSelect";
 import PriceAutoComplete from "@/lib/components/shared/PriceAutoComplete";
 import { ETransType } from "@/lib/core/enum";
@@ -108,6 +110,39 @@ const SecondCard = ({ form }: Props) => {
             <Col xs={12} lg={8} xl={6}>
               <Form.Item label="Số toilet" name={["Property", "Bathroom"]}>
                 <LucideInputNumber />
+              </Form.Item>
+            </Col>
+          </>
+        )}
+
+        {!isApartment && (
+          <>
+            <Col xs={24} lg={8} xl={6}>
+              <Form.Item
+                label="Kết cấu"
+                name="AdvStructures"
+                required
+                rules={[
+                  ({ getFieldValue }) => ({
+                    validator() {
+                      if (Number(getFieldValue(["Property", "Floors"])) >= 0) {
+                        return Promise.resolve();
+                      }
+                      return Promise.reject(new Error("Kết cấu không để trống!"));
+                    },
+                  }),
+                ]}
+              >
+                <AdvStructures form={form} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} lg={8} xl={6}>
+              <Form.Item
+                label="Pháp lý Nhà, Đất"
+                name={["Property", "Laws"]}
+                rules={[{ required: true }]}
+              >
+                <LawSelect onlyMain />
               </Form.Item>
             </Col>
           </>

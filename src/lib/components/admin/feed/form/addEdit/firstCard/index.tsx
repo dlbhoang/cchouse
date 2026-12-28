@@ -1,3 +1,4 @@
+import { LocationFeatureGroupSelect } from "@/lib/components/shared/MySelect/Property/LocationFeatureSelect";
 import {
   Checkbox,
   Col,
@@ -13,7 +14,6 @@ import FloorAutoComplete from "@/lib/components/shared/components/FloorAutoCompl
 
 import MyCard from "@/lib/components/shared/MyCard";
 import { AdvAddress } from "@/lib/components/shared/MyFormItem/AdvAddress";
-import { AdvStructures } from "@/lib/components/shared/MyFormItem/AdvStructures";
 import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
 import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
 import { LocationSelect } from "@/lib/components/shared/MySelect/LocationSelect";
@@ -211,11 +211,6 @@ const ApartmentUnitItem = ({ form }: Props) => {
 };
 
 const FirstCard = ({ form }: Props) => {
-  const showAddressNumberWatch = Form.useWatch(
-    ["Property", "ShowAddressNumber"],
-    form
-  );
-
   const propTypeWatch: number = Form.useWatch(["Property", "PropTypeId"]);
 
   if (propTypeWatch === 3) return <ApartmentUnitItem form={form} />;
@@ -244,10 +239,10 @@ const FirstCard = ({ form }: Props) => {
                 <Typography.Text>Vị trí</Typography.Text>
                 <Form.Item
                   noStyle
-                  name={["Property", "IsCorner"]}
+                  name={["Property", "IsOneWay"]}
                   valuePropName="checked"
                 >
-                  <Checkbox>Căn góc</Checkbox>
+                  <Checkbox>1 chiều</Checkbox>
                 </Form.Item>
               </div>
             }
@@ -258,16 +253,24 @@ const FirstCard = ({ form }: Props) => {
           </Form.Item>
         </Col>
 
-        <Col xs={24} lg={16} xl={12}>
+        <Col xs={24} lg={24} xl={12}>
+          <Form.Item label="Đặc điểm vị trí" name={["Property", "LocationFeatures"]}>
+            <LocationFeatureGroupSelect group="position" />
+          </Form.Item>
+        </Col>
+
+        <Col xs={24}>
           <Form.Item
             label={
               <div className="form-item-checkbox">
                 Địa chỉ
-                <Tag>
-                  {showAddressNumberWatch
-                    ? "Cho phép hiện số nhà"
-                    : "Không hiển thị số nhà"}
-                </Tag>
+                <Form.Item
+                  noStyle
+                  name={["Property", "ShowAddressNumber"]}
+                  valuePropName="checked"
+                >
+                  <Checkbox>Hiển thị số nhà khi đăng tin</Checkbox>
+                </Form.Item>
               </div>
             }
             name="CustomAddress"
@@ -290,40 +293,6 @@ const FirstCard = ({ form }: Props) => {
             ]}
           >
             <AdvAddress form={form} useNewStreetIds />
-          </Form.Item>
-        </Col>
-        <Col xs={24} lg={8} xl={6}>
-          <Form.Item label="Hướng" name={["Property", "Direction"]}>
-            <DirectionSelect />
-          </Form.Item>
-        </Col>
-        <Col xs={24} lg={8} xl={6}>
-          <Form.Item
-            label="Pháp lý Nhà, Đất"
-            name={["Property", "Laws"]}
-            rules={[{ required: true }]}
-          >
-            <LawSelect onlyMain />
-          </Form.Item>
-        </Col>
-
-        <Col lg={16} xs={24} xl={12}>
-          <Form.Item
-            label="Kết cấu"
-            name="AdvStructures"
-            required
-            rules={[
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (Number(getFieldValue(["Property", "Floors"])) >= 0) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(new Error("Kết cấu không để trống!"));
-                },
-              }),
-            ]}
-          >
-            <AdvStructures form={form} />
           </Form.Item>
         </Col>
       </Row>

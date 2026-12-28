@@ -41,6 +41,13 @@ test('corner location respects the persisted flag and street location', () => {
   assert.match(render({ IsCorner: true, Location: 2 }), /Căn góc hẻm/);
   assert.doesNotMatch(render({ IsCorner: false, Location: 2 }), /Đặc điểm vị trí/);
 });
+test('stored features replace the corner fallback and split into two rows', () => {
+  const html = render({ LocationName: 'Hẻm', IsOneWay: true, IsCorner: true, Location: 2, LocationFeatures: [2, 3, 6] });
+  assert.match(html, /Hẻm \(1 chiều\)/);
+  assert.match(html, /Căn góc hẻm, Có hẻm sau/);
+  assert.match(html, /Đặc điểm nổi bật.*Khu compound/);
+  assert.doesNotMatch(render({ IsCorner: true, Location: 2, LocationFeatures: [] }), /Đặc điểm vị trí/);
+});
 test('missing values produce no blank rows or disclosure', () => {
   const html = render({ PropTypeName: '  ', LocationName: '', DirectionName: '', Furniture: ' ', Area: 0, FloorArea: 0, Structures: [], Floors: 0, Basement: 0, Utils: [9999], Equipments: [], Bedroom: 0, Bathroom: 0 });
   assert.equal(html, '');

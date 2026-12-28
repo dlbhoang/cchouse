@@ -8,6 +8,9 @@ export interface IPropFeedRequest extends Omit<IPropAddressBase, "Laws"> {
   Price: number;
   HiddenPrice: boolean;
   IsCorner: boolean;
+  IsOneWay?: boolean;
+  /** Đặc điểm vị trí / nổi bật; không gửi = API chỉ dùng IsCorner. */
+  LocationFeatures?: number[];
   PaymentMethod: number;
   TransType: number;
   ShowAddressNumber: boolean;
