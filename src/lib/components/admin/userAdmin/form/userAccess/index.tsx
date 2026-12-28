@@ -28,6 +28,8 @@ const HCM_PROVINCE_ID = 1;
 type Props = {
   form: FormInstance;
   isCreatePage?: boolean;
+  /** Hồ sơ cũ thiếu công việc, lương, du lịch vẫn phải lưu được. */
+  isEdit?: boolean;
   workTime?: IWorkTime;
 };
 
@@ -51,7 +53,7 @@ const departmentProps = {
   getValueProps: (value?: string) => ({ value: value || undefined }),
   normalize: (value?: string) => value ?? "",
 };
-const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TIME }: Props) => {
+const UserAccessForm = ({ form, isCreatePage = false, isEdit = false, workTime = DEFAULT_WORK_TIME }: Props) => {
   const accessColResponsive = isCreatePage
     ? { xl: 6, lg: 12, xs: 12 }
     : colResponsive;
@@ -135,7 +137,7 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
               name="Position"
               rules={[
                 {
-                  required: true,
+                  required: !isEdit,
                   whitespace: true,
                   message: "Vui lòng chọn công việc phụ trách",
                 },
@@ -168,7 +170,7 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
             <Form.Item
               label="Lương cơ bản"
               name="Salary"
-              rules={[{ required: true, message: "Vui lòng nhập lương cơ bản" }]}
+              rules={[{ required: !isEdit, message: "Vui lòng nhập lương cơ bản" }]}
             >
               <PriceAutoComplete placeholder="0" />
             </Form.Item>
@@ -198,7 +200,7 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
             <Form.Item
               label="Du lịch"
               name="TravelBenefit"
-              rules={[{ required: true, message: "Vui lòng chọn chế độ du lịch" }]}
+              rules={[{ required: !isEdit, message: "Vui lòng chọn chế độ du lịch" }]}
             >
               <Radio.Group>
                 <Radio value>Có</Radio>
