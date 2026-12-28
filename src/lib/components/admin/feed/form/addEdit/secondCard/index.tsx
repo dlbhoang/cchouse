@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 
 import MyCard from "@/lib/components/shared/MyCard";
 import { AdvStructures } from "@/lib/components/shared/MyFormItem/AdvStructures";
+import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
 import { EquipmentSelect } from "@/lib/components/shared/MySelect/EquipmentSelect";
 import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
 import { UtilitySelect } from "@/lib/components/shared/MySelect/UtilitySelect";
+import { LocationFeatureGroupSelect } from "@/lib/components/shared/MySelect/Property/LocationFeatureSelect";
 import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
 import { StatusUsageSelect } from "@/lib/components/shared/MySelect/Property/StatusUsageSelect";
 import PriceAutoComplete from "@/lib/components/shared/PriceAutoComplete";
@@ -54,6 +56,54 @@ const SecondCard = ({ form }: Props) => {
       }
     >
       <Row gutter={12}>
+        {isApartment && (
+          <>
+            <Col xs={12} lg={6} xl={3}>
+              <Form.Item label="Số phòng" name={["Property", "Bedroom"]}>
+                <LucideInputNumber />
+              </Form.Item>
+            </Col>
+            <Col xs={12} lg={6} xl={3}>
+              <Form.Item label="Số toilet" name={["Property", "Bathroom"]}>
+                <LucideInputNumber />
+              </Form.Item>
+            </Col>
+            <Col xs={24} lg={12} xl={6}>
+              <Form.Item label="Hướng cửa" name={["Property", "Direction"]}>
+                <DirectionSelect />
+              </Form.Item>
+            </Col>
+            <Col xs={24} lg={12} xl={6}>
+              <Form.Item label="Hướng ban công" name={["Property", "BalconyDirection"]}>
+                <DirectionSelect />
+              </Form.Item>
+            </Col>
+            <Col xs={24} lg={12} xl={6}>
+              <Form.Item
+                label="Pháp lý Nhà, Đất"
+                name={["Property", "Laws"]}
+                rules={[{ required: true }]}
+              >
+                <LawSelect onlyMain />
+              </Form.Item>
+            </Col>
+            <Col xs={24} xl={12}>
+              <Form.Item label="Đặc điểm nổi bật" name={["Property", "LocationFeatures"]}>
+                <LocationFeatureGroupSelect group="highlight" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} lg={12} xl={6}>
+              <Form.Item label="Nội thất" name={["Property", "Furniture"]}>
+                <FurnitureSelect />
+              </Form.Item>
+            </Col>
+            <Col xs={24} lg={12} xl={6}>
+              <Form.Item label="Tình trạng BĐS" name={["Property", "StatusUsage"]}>
+                <StatusUsageSelect />
+              </Form.Item>
+            </Col>
+          </>
+        )}
         {!isApartment && (
           <>
             <Col xs={12} lg={8} xl={6}>
@@ -68,7 +118,7 @@ const SecondCard = ({ form }: Props) => {
             </Col>
           </>
         )}
-        <Col xs={12} lg={8} xl={6}>
+        <Col xs={isApartment ? 24 : 12} lg={isApartment ? 12 : 8} xl={isApartment ? 12 : 6}>
           <Form.Item
             label={
               <Typography.Text>
@@ -83,7 +133,10 @@ const SecondCard = ({ form }: Props) => {
               },
             ]}
           >
-            <LucideInputNumber formatter={FormatNumber} />
+            <LucideInputNumber
+              formatter={FormatNumber}
+              style={isApartment ? { width: "100%" } : undefined}
+            />
           </Form.Item>
         </Col>
         {!isApartment && (
@@ -99,20 +152,6 @@ const SecondCard = ({ form }: Props) => {
               <LucideInputNumber formatter={FormatNumber} />
             </Form.Item>
           </Col>
-        )}
-        {isApartment && (
-          <>
-            <Col xs={12} lg={8} xl={6}>
-              <Form.Item label="Số phòng" name={["Property", "Bedroom"]}>
-                <LucideInputNumber />
-              </Form.Item>
-            </Col>
-            <Col xs={12} lg={8} xl={6}>
-              <Form.Item label="Số toilet" name={["Property", "Bathroom"]}>
-                <LucideInputNumber />
-              </Form.Item>
-            </Col>
-          </>
         )}
 
         {!isApartment && (
@@ -194,30 +233,15 @@ const SecondCard = ({ form }: Props) => {
         )}
         {isApartment && (
           <>
-            <Col xs={24} lg={8}>
-              <Form.Item
-                label="Đặc điểm nổi bật"
-                name={["Property", "Equipments"]}
-              >
-                <EquipmentSelect mode="multiple" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} lg={8}>
+            {/* Figma không có hai ô này; giữ lại để không mất dữ liệu đang nhập. */}
+            <Col xs={24} lg={12}>
               <Form.Item label="Tiện ích" name={["Property", "Utils"]}>
                 <UtilitySelect mode="multiple" />
               </Form.Item>
             </Col>
-            <Col xs={24} lg={8}>
-              <Form.Item label="Nội thất" name={["Property", "Furniture"]}>
-                <FurnitureSelect />
-              </Form.Item>
-            </Col>
-            <Col xs={12} lg={8}>
-              <Form.Item
-                label="Tình trạng BĐS"
-                name={["Property", "StatusUsage"]}
-              >
-                <StatusUsageSelect />
+            <Col xs={24} lg={12}>
+              <Form.Item label="Trang thiết bị" name={["Property", "Equipments"]}>
+                <EquipmentSelect mode="multiple" />
               </Form.Item>
             </Col>
           </>

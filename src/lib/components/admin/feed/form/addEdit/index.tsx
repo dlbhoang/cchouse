@@ -113,9 +113,7 @@ const normalizeFeedRequest = (data: IFeedRequest): IFeedRequest => ({
   ...data,
   Property: {
     ...data.Property,
-    // Form Chung cư chỉ có ô "Căn góc" (IsCorner).
-    LocationFeatures:
-      Number(data.Property.PropTypeId) === 3 ? undefined : data.Property.LocationFeatures ?? [],
+    LocationFeatures: data.Property.LocationFeatures ?? [],
     FullPrice: Number(data.Property.FullPrice),
     DepositPrice:
       data.Property.DepositPrice == null

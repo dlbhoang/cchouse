@@ -14,8 +14,6 @@ import FloorAutoComplete from "@/lib/components/shared/components/FloorAutoCompl
 
 import MyCard from "@/lib/components/shared/MyCard";
 import { AdvAddress } from "@/lib/components/shared/MyFormItem/AdvAddress";
-import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelect";
-import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
 import { LocationSelect } from "@/lib/components/shared/MySelect/LocationSelect";
 import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
 import { ApartmentUnitTypeSelect } from "@/lib/components/shared/MySelect/apartment-unit-type";
@@ -48,28 +46,30 @@ const ApartmentUnitItem = ({ form }: Props) => {
             />
           </Form.Item>
         </Col>
-
         <Col xs={24} lg={12} xl={6}>
           <Form.Item
-            label={
-              <div className="form-item-checkbox">
-                <Typography.Text>Vị trí</Typography.Text>
-                <Form.Item
-                  noStyle
-                  name={["Property", "IsCorner"]}
-                  valuePropName="checked"
-                >
-                  <Checkbox>Căn góc</Checkbox>
-                </Form.Item>
-              </div>
-            }
+            label="Loại hình"
+            name={["Property", "ApartmentUnitType"]}
+            rules={[{ required: true }]}
+          >
+            <ApartmentUnitTypeSelect />
+          </Form.Item>
+        </Col>
+        <Col xs={24} lg={12} xl={6}>
+          <Form.Item
+            label="Vị trí"
             name={["Property", "Location"]}
             rules={[{ required: true, message: "Vị trí không để trống!" }]}
           >
             <LocationSelect />
           </Form.Item>
         </Col>
-        <Col xs={24} lg={12} xl={12}>
+        <Col xs={24} lg={12} xl={6}>
+          <Form.Item label="Đặc điểm vị trí" name={["Property", "LocationFeatures"]}>
+            <LocationFeatureGroupSelect group="position" />
+          </Form.Item>
+        </Col>
+        <Col xs={24} xl={12}>
           <Form.Item
             label="Tên chung cư"
             name={["Property", "ApartmentName"]}
@@ -114,7 +114,31 @@ const ApartmentUnitItem = ({ form }: Props) => {
             />
           </Form.Item>
         </Col>
-        <Col xs={24} lg={16} xl={12}>
+        <Col xs={12} lg={8} xl={3}>
+          <Form.Item label="Tháp / Block" name={["Property", "Block"]}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col xs={12} lg={8} xl={3}>
+          <Form.Item
+            label="Tầng số"
+            name={["Property", "FloorNumber"]}
+            required
+            rules={[{ required: true }]}
+          >
+            <FloorAutoComplete placeholder="Tầng" />
+          </Form.Item>
+        </Col>
+        <Col xs={24} lg={8} xl={6}>
+          <Form.Item
+            label="Mã căn hộ"
+            name={["Property", "Code"]}
+            rules={[{ required: true }]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col xs={24}>
           <Form.Item
             label={
               <div className="form-item-checkbox">
@@ -146,63 +170,6 @@ const ApartmentUnitItem = ({ form }: Props) => {
             ]}
           >
             <AdvAddress form={form} useNewStreetIds />
-          </Form.Item>
-        </Col>
-        <Col xs={24} lg={12} xl={6}>
-          <Form.Item
-            label="Loại hình"
-            name={["Property", "ApartmentUnitType"]}
-            rules={[{ required: true }]}
-          >
-            <ApartmentUnitTypeSelect />
-          </Form.Item>
-        </Col>
-        <Col xs={24} lg={12} xl={6}>
-          <Form.Item
-            label="Mã căn hộ"
-            name={["Property", "Code"]}
-            rules={[{ required: true }]}
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-
-        <Col xs={24} lg={12} xl={6}>
-          <Form.Item label="Tháp / Block" name={["Property", "Block"]}>
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col xs={24} lg={8} xl={6}>
-          <Form.Item
-            label="Pháp lý Nhà, Đất"
-            name={["Property", "Laws"]}
-            rules={[{ required: true }]}
-          >
-            <LawSelect onlyMain />
-          </Form.Item>
-        </Col>
-        <Col xs={24} lg={8} xl={6}>
-          <Form.Item label="Hướng cửa" name={["Property", "Direction"]}>
-            <DirectionSelect />
-          </Form.Item>
-        </Col>
-        <Col xs={24} lg={8} xl={6}>
-          <Form.Item
-            label="Hướng ban công"
-            name={["Property", "BalconyDirection"]}
-          >
-            <DirectionSelect />
-          </Form.Item>
-        </Col>
-
-        <Col xs={24} lg={8} xl={6}>
-          <Form.Item
-            label="Tầng số"
-            name={["Property", "FloorNumber"]}
-            required
-            rules={[{ required: true }]}
-          >
-            <FloorAutoComplete placeholder="Tầng" />
           </Form.Item>
         </Col>
       </Row>

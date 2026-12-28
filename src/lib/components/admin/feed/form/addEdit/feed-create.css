@@ -107,6 +107,9 @@
   color: #a1a1aa;
 }
 
+/* antd cho Select trong Form.Item rộng 100%, che mất ô nhập giá. */
+.feed-create-page .ant-space-compact > .ant-select { flex: none; width: 84px; }
+
 .feed-create-page .feed-create-days-item .ant-select-disabled .ant-select-selector {
   background: #fff;
   color: #0a0a0a;
