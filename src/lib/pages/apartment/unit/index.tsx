@@ -11,6 +11,7 @@ import { ETransType } from "@/lib/core/enum";
 import TitlePage from "@/lib/core/layout/components/TitlePage";
 import { objToQueryString } from "@/lib/core/utils/app-func";
 import type { IApartmentUnitOpts } from "@/services/api/apartment/unit/IApartmentUnit";
+import PropVerifyLockAlert from "../../property-verify/lock-alert";
 
 type Props = {
   searchParams: { [key: string]: string | string[] | undefined };
@@ -44,6 +45,7 @@ const ApartmentUnitPage = ({ searchParams }: Props) => {
   return (
     opts && (
       <Card>
+        <PropVerifyLockAlert />
         <ApartmentUnitFilter onSubmit={handleFilter} model={opts} />
         <TitlePage
           title={

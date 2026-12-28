@@ -42,6 +42,11 @@ export const navigationData: NavigationItem[] = [
         description: 'Bản đồ bất động sản',
       },
       {
+        title: AppRoutes.propVerify.name,
+        url: AppRoutes.propVerify.url,
+        description: 'Gọi lại chủ nhà của nguồn mình nhập',
+      },
+      {
         title: 'Quy hoạch',
         url: '#',
         description: 'Bản vẽ quy hoạch bất động sản',

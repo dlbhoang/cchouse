@@ -67,6 +67,7 @@ export const AppRoutes = {
 
   // Property group
   property: { url: `${admin}/property`, name: 'Bất động sản' },
+  propVerify: { url: `${admin}/property-verify`, name: 'Xác minh lại nguồn' },
   propTemp: {
     url: `${admin}/propTemp`,
     name: 'BĐS ngoài',
