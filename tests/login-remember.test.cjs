@@ -11,7 +11,7 @@ test('login form never writes the password to browser storage', () => {
 });
 
 test('login form rewrites legacy entries so only the email is kept', () => {
-  assert.match(src, /localStorage\.setItem\(rememberedLoginKey, JSON\.stringify\(\{ email: values\.email/);
+  assert.match(src, /localStorage\.setItem\(\s*rememberedLoginKey,\s*JSON\.stringify\(\{ email: values\.email \?\? '' \}\)\s*\)/);
 });
 
 test('checkbox label says it remembers the email, not the password', () => {

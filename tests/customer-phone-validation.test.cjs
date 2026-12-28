@@ -65,17 +65,22 @@ test("Vietnamese mobile validation rejects placeholders and invalid prefixes", (
   );
 });
 
-test("legacy property edits keep phone tags optional and skip create-only format validation", () => {
+test("legacy property edits keep phone tags optional", () => {
   const contactSource = fs.readFileSync(
     path.join(__dirname, "../src/lib/components/admin/property/form/propAddEdit/contact/index.tsx"),
-    "utf8",
-  );
-  const backendSource = fs.readFileSync(
-    path.join(__dirname, "../../cchouse_api_core_v2/cchouse.Domain/DTOs/Property/Validators/PropValidator.cs"),
     "utf8",
   );
 
   assert.match(contactSource, /required=\{isNewProperty\}/);
   assert.match(contactSource, /validatePhoneNumbers=\{isNewProperty\}/);
-  assert.match(backendSource, /\.When\(x => x\.Id <= 0\);/);
+});
+
+const apiValidator = path.join(
+  __dirname,
+  "../../cchouse_api_core_v2/cchouse.Domain/DTOs/Property/Validators/PropValidator.cs",
+);
+test("the API skips create-only format validation for legacy property edits", {
+  skip: !fs.existsSync(apiValidator) && "needs cchouse_api_core_v2 next to this repo",
+}, () => {
+  assert.match(fs.readFileSync(apiValidator, "utf8"), /\.When\(x => x\.Id <= 0\);/);
 });
