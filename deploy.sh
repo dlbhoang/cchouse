@@ -28,7 +28,7 @@ set -Eeuo pipefail
 
 ADMIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$ADMIN/.." && pwd)"
-API="${API_SRC:-$ROOT/cchouse_api_core_v2}"   # API_SRC: build API từ worktree khác
+API="${API_SRC:-$ROOT/cchouse_api_verify}"   # bản đang chạy trên máy test; API_SRC: build API từ worktree khác
 AGENT="$ROOT/livekit-agent"
 
 # File tuỳ chọn, CHỈ chứa biến không bí mật (ADMIN_DOMAIN, HOST, ...).
