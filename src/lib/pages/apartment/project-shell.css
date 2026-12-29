@@ -31,3 +31,10 @@
   font-weight: 700;
   line-height: 32px;
 }
+
+/* Chừa chỗ cho nút chat nổi ở góc phải dưới, để cuộn hết trang không che nút lưu. */
+@media (min-width: 768px) {
+  .project-page {
+    padding-bottom: 56px;
+  }
+}
