@@ -39,6 +39,7 @@ import { adminDesignVariables } from "@/lib/core/configs/admin-design";
 import "@/lib/styles/admin-design.css";
 import AntProvider from "@/lib/components/AntProvider";
 import CheckPermission from "@/services/auth/common";
+import { canOpenPage } from "./navigation/page-access";
 
 const PropCompare = dynamic(
   () => import("@/lib/core/layout/components/PropCompare"),
@@ -139,6 +140,13 @@ const RootLayout = ({ children, session }: LayoutProps) => {
     Number(sessionUser?.Permission ?? 0),
     2
   );
+  const accessDenied =
+    (isUserAdminRoute && !hasUserAdminPermission) ||
+    !canOpenPage(
+      pathname ?? "",
+      Number(sessionUser?.RoleId ?? 0),
+      Number(sessionUser?.Permission ?? 0)
+    );
 
   const isMobile = useIsMobile();
   useEffect(() => {
@@ -154,7 +162,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
   }, [sessionUser?.MustChangePassword, sessionUser?.mustChangePassword]);
 
   useEffect(() => {
-    if (!isUserAdminRoute || hasUserAdminPermission) {
+    if (!accessDenied) {
       permissionDeniedNotifiedRef.current = false;
       return;
     }
@@ -166,16 +174,19 @@ const RootLayout = ({ children, session }: LayoutProps) => {
       router.replace(AppRoutes.property.url);
     }, 300);
     return () => window.clearTimeout(redirectTimer);
-  }, [hasUserAdminPermission, isUserAdminRoute, router]);
+  }, [accessDenied, router]);
   const { getCountOld, listCompare, visible } = usePropStore();
   useEffect(() => {
-    init({ userId: sessionUser?.Id });
+    init({
+      userId: sessionUser?.Id,
+      readRoles: CheckPermission(Number(sessionUser?.Permission ?? 0), 3), // manage_role
+    });
     getCountOld();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (isUserAdminRoute && !hasUserAdminPermission) {
+  if (accessDenied) {
     return null;
   }
 

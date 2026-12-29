@@ -35,9 +35,19 @@ const PropertyCheckAddress = ({ form, model, transType, onDuplicatesChange }: Pr
   const addressNumberValue = currentNumber || oldNumber;
   const subAddressValue = Form.useWatch(["PropAddress", "SubAddress"], form);
 
+  // Đang sửa mà địa chỉ chưa đổi thì không tra, để mở trang sửa không bật hộp thoại trùng.
+  const saved = model?.PropAddress;
+  const same = (value: unknown, ...options: unknown[]) => options.some((x) => String(x ?? "") === String(value ?? ""));
+  const unchanged = Boolean(model?.Id && saved
+    && same(districtValue, saved.DistrictId, saved.OldDistrictId)
+    && same(wardValue, saved.WardId, saved.OldWardId)
+    && same(streetValue, saved.StreetId, saved.OldStreetId)
+    && same(addressNumberValue, saved.AddressNumber, saved.OldAddressNumber)
+    && same(subAddressValue, saved.SubAddress));
+
   useEffect(() => {
     let active = true;
-    if (districtValue && wardValue && streetValue && addressNumberValue) {
+    if (!unchanged && districtValue && wardValue && streetValue && addressNumberValue) {
       onDuplicatesChange?.([]);
       propertyApi.checkAddress({
         pageIndex: 1, pageSize: 100, TransType: transType, PropertyId: model?.Id,
@@ -61,7 +71,7 @@ const PropertyCheckAddress = ({ form, model, transType, onDuplicatesChange }: Pr
       setOpenModalExist(false);
     }
     return () => { active = false; };
-  }, [wardValue, streetValue, addressNumberValue, districtValue, model?.Id, transType, subAddressValue, onDuplicatesChange]);
+  }, [wardValue, streetValue, addressNumberValue, districtValue, unchanged, model?.Id, transType, subAddressValue, onDuplicatesChange]);
 
   const onCopy = async (id: number) => {
     const res = await propertyApi.getById(id);
