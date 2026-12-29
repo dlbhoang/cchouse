@@ -15,7 +15,8 @@ import {
 import { loadUnreadOnLoad } from '@/services/api/notifications/unread-on-load';
 import userAdminApi from '@/services/api/userAdmin/userAdminApi';
 
-type Props = { userId: number | string; roleId?: number };
+/** hold: popup sinh nhật, lịch nghỉ chưa xong, chờ để không đè nhau. */
+type Props = { userId: number | string; roleId?: number; hold: boolean };
 
 const birthdayRunKey = 'cchouse-birthday-notifications-last-run';
 
@@ -35,14 +36,13 @@ function isLeapYear(year: number) {
   return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }
 
-export default function NewNotificationPopup({ userId, roleId }: Props) {
+export default function NewNotificationPopup({ userId, roleId, hold }: Props) {
   const [notification, setNotification] = useState<INotiUserResponse>();
   const checkedRef = useRef(false);
 
   useEffect(() => {
     if (!userId || checkedRef.current) return;
     checkedRef.current = true;
-    let popupDelay: number | undefined;
 
     const loadNewNotification = async () => {
       try {
@@ -134,23 +134,10 @@ export default function NewNotificationPopup({ userId, roleId }: Props) {
 
         const response = await loadUnreadOnLoad(userId);
         const unread = response.data ?? [];
-        const hasUnreadBirthday = unread.some((item) =>
-          isBirthdayNotification(item.Notification)
-        );
         const sorted = [...unread]
           .filter((item) => !isBirthdayNotification(item.Notification))
           .sort((a, b) => b.Notification.Id - a.Notification.Id);
-        if (sorted[0]) {
-          if (hasUnreadBirthday) {
-            // Let the dedicated birthday dialog complete before showing a second popup.
-            popupDelay = window.setTimeout(
-              () => setNotification(sorted[0]),
-              5200
-            );
-          } else {
-            setNotification(sorted[0]);
-          }
-        }
+        setNotification(sorted[0]);
       } catch {
         // The regular notification bell remains available if this request fails.
         // Still start the shared request so the birthday popup is not left waiting.
@@ -159,18 +146,15 @@ export default function NewNotificationPopup({ userId, roleId }: Props) {
     };
 
     void loadNewNotification();
-    return () => {
-      if (popupDelay !== undefined) window.clearTimeout(popupDelay);
-    };
   }, [roleId, userId]);
 
   useEffect(() => {
-    if (!notification) return;
+    if (!notification || hold) return;
     const timeout = window.setTimeout(() => setNotification(undefined), 5000);
     return () => window.clearTimeout(timeout);
-  }, [notification]);
+  }, [notification, hold]);
 
-  if (!notification) return null;
+  if (!notification || hold) return null;
 
   const item = notification.Notification;
   const title =

@@ -2,7 +2,7 @@
 
 import dayjs from "dayjs";
 import { Calendar } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -19,28 +19,39 @@ const DateBlock = ({ label, date }: { label: string; date: dayjs.Dayjs }) => (
   </div>
 );
 
-export default function HolidayNoticePopup({ userId }: { userId: number | string }) {
-  const notice = holidayApi.useNotice().data?.data;
+const todayKey = (id: number) => `${id}:${dayjs().format("YYYY-MM-DD")}`;
+
+function isDismissed(key: string, id: number) {
+  try {
+    return localStorage.getItem(key) === todayKey(id) || sessionStorage.getItem(key) === String(id);
+  } catch {
+    // Trình duyệt chặn bộ nhớ: popup hiện mỗi lần tải trang.
+    return false;
+  }
+}
+
+export default function HolidayNoticePopup({ userId, onDone }: { userId: number | string; onDone: () => void }) {
+  const { data, isLoading } = holidayApi.useNotice();
+  const notice = data?.data;
   const [hideToday, setHideToday] = useState(false);
   const [closed, setClosed] = useState(false);
 
-  if (!notice || closed) return null;
-
   const key = storageKey(userId);
-  const today = `${notice.Id}:${dayjs().format("YYYY-MM-DD")}`;
-  try {
-    if (localStorage.getItem(key) === today || sessionStorage.getItem(key) === String(notice.Id)) return null;
-  } catch {
-    // Trình duyệt chặn bộ nhớ: popup hiện mỗi lần tải trang.
-  }
+  const visible = !!notice && !closed && !isDismissed(key, notice.Id);
+
+  useEffect(() => {
+    if (!isLoading && !visible) onDone();
+  }, [isLoading, visible, onDone]);
+
+  if (!notice || !visible) return null;
 
   const close = () => {
     setClosed(true);
     try {
       sessionStorage.setItem(key, String(notice.Id));
-      if (hideToday) localStorage.setItem(key, today);
+      if (hideToday) localStorage.setItem(key, todayKey(notice.Id));
     } catch {
-      // Như trên.
+      // Như isDismissed.
     }
   };
 
