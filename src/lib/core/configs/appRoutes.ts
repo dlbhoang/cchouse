@@ -75,6 +75,7 @@ export const AppRoutes = {
   apartment: { url: `${admin}/apartment`, name: 'Danh sách dự án' },
   apartmentUnit: { url: `${admin}/apartment/unit`, name: 'Quản lý chung cư' },
 
+  unitCompare: { url: `${admin}/apartment/unit/compare`, name: 'So sánh căn hộ' },
   propCompare: {
     url: `${admin}/property/propCompare`,
     name: 'So sánh bất động sản',

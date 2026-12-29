@@ -153,7 +153,7 @@ const units = Array.from({ length: 68 }, (_, index) => {
     Id: index + 1, Code, Block, FloorNumber, Area, Bedroom, Bathroom, DirectionName, TransType: 1, Status: 1, StatusName: "Đang bán",
     ApartmentUnitType: (index % 3) + 1, ApartmentUnitTypeName: ["Chung cư / Căn hộ", "Duplex", "Penthouse"][index % 3], Note: index % 2 ? "" : "Ghi chú mẫu", UserAdminId: 1,
     MainImage: { Path: "/images/feed-detail/samples/photo-1.png" }, Apartment: projects[index % 5], CreatedBy: "Nhân viên mẫu", CreatedDate: date,
-    Contact: { Name: "Khách hàng mẫu", Phone: ["0900000000"], DisplayPrice, TypeName, IsHidePhone: false, NoBroker: index % 5 === 4 },
+    Contact: { Name: "Khách hàng mẫu", Phone: ["0900000000"], DisplayPrice, Price: parseFloat(DisplayPrice), PaymentMethod: 1, TypeName, IsHidePhone: false, NoBroker: index % 5 === 4 },
   };
 });
 
@@ -1086,7 +1086,7 @@ export function getAdminUiFixture(path: string, query: URLSearchParams): unknown
     return list(enumList.StatusBase.map(status => ({ Id: status.Value, Count: empty ? 0 : rows.filter(row => row.Status === status.Value).length })));
   }
   if (/^feedadmin\/\d+$/.test(route)) return { data: feeds.find((row) => row.Id === Number(route.split("/")[1])) ?? feeds[0] };
-  if (route === "proptype") return list(["Nhà phố", "Biệt thự", "Chung cư", "Nhà hàng", "Tòa nhà", "Khách sạn", "Đất dự án"].map((Name, index) => ({ Id: index + 1, Name, IsActive: true })));
+  if (route === "proptype") return list(["Nhà phố", "Biệt thự", "Chung cư", "Nhà hàng", "Tòa nhà", "Khách sạn", "Đất dự án", "Đất trống", "Kho xưởng", "Bệnh viện", "Trường học"].map((Name, index) => ({ Id: index + 1, Name, IsActive: true })));
   if (route === "sim") return list([{ Id: 1, Phone: "0900000000", Name: "Số điện thoại mẫu", Status: 1 }]);
   if (route === "utils/config") return { data: { DateForCountOldProp: 90, RuleUrl: "" } };
   if (route === "me/countunreadnoti") return { data: empty ? 0 : 1 };

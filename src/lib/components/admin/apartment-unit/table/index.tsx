@@ -17,6 +17,8 @@ import meApi from "@/services/api/meApi";
 import { fileServices } from "@/services/api/services/fileServices";
 import ContactModal from "../modal/contactModal";
 import HistoryModel from "../modal/historyModal";
+import { usePropStore } from "@/lib/stored/PropStored";
+import { compareItems } from "@/lib/stored/PropStored/CompareSlice";
 import columns from "./columns";
 
 type Props = {
@@ -36,10 +38,13 @@ export const ApartmentUnitTable = ({ data, total, loading, error, opts, onPageIn
   const [openContact, setOpenContact] = useState<boolean>(false);
   const [openHistory, setOpenHistory] = useState<boolean>(false);
 
+  const { listCompare, toggleCompare } = usePropStore();
   const { data: saveData } = meApi.useGetSaveApartmentUnits();
 
   const cols: ColumnsType<IApartmentUnitResponse> = columns({
     savedIds: saveData?.data.map((e) => e.Id) ?? [],
+    comparedIds: compareItems(listCompare, true).map((e) => e.Id),
+    onCompare: toggleCompare,
     userSession: session?.user,
     handleOpenImages: async (id: number) => {
       const result = await apartmentUnitApi.images(id, {
@@ -94,7 +99,7 @@ export const ApartmentUnitTable = ({ data, total, loading, error, opts, onPageIn
             scrollX="100%"
             scrollY="max(240px, calc(var(--app-vh100) - 460px))"
             useCustomPagination
-            mobileCards
+            mobileCards={1001} // 10 cột không vừa máy tính bảng dọc, bản vẽ không cho cuộn ngang
             onPageIndexChange={onPageIndexChange}
           />
         )}

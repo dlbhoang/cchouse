@@ -2,24 +2,123 @@
 
 import { ArrowLeft, MapPin, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import RenderArea from "@/lib/components/shared/CustomRender/RenderArea";
 import { appConst } from "@/lib/core/configs/appConst";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import type { IPropResponse } from "@/lib/interfaces/Property/IProp";
 import { usePropStore } from "@/lib/stored/PropStored";
+import { compareItems } from "@/lib/stored/PropStored/CompareSlice";
+import apartmentUnitApi from "@/services/api/apartment/unit/apartmentUnitApi";
+import type { IApartmentUnitResponse } from "@/services/api/apartment/unit/IApartmentUnit";
 import propertyApi from "@/services/api/property/propertyApi";
 
-type ComparisonProperty = IPropResponse & { comparisonImage: string };
+type Row<T> = { label: string; render: (item: T) => ReactNode };
+type ComparisonColumn = { id: number; code: string; image: string; detailUrl: string; cells: ReactNode[] };
 
-const PropComparePage = () => {
+const Price = ({ value, perSquareMeter }: { value?: string; perSquareMeter?: string }) => (
+  <div className="comparison-price">
+    <strong>{value || "—"}</strong>
+    {perSquareMeter && <span>{perSquareMeter.trim().startsWith("~") ? perSquareMeter : `~${perSquareMeter}`}</span>}
+  </div>
+);
+
+const Ward = ({ ward, old }: { ward?: string; old?: string }) => (
+  <div className="comparison-location">
+    <span>{ward || "—"}</span>
+    {old && <small>{old}</small>}
+  </div>
+);
+
+const oldAddress = (...parts: (string | undefined)[]) => {
+  const text = parts.filter(Boolean).join(", ");
+  return !text || text.includes("(cũ)") ? text : `${text} (cũ)`;
+};
+
+const propertyRows: Row<IPropResponse>[] = [
+  { label: "Giá bán", render: (property) => <Price value={property.DisplayPrice} perSquareMeter={property.PricePerSquareMeter} /> },
+  { label: "Loại BĐS", render: (property) => property.PropAddress.PropTypeName || "—" },
+  { label: "Vị trí", render: (property) => property.PropAddress.LocationName || "—" },
+  {
+    label: "Diện tích",
+    render: (property) => <RenderArea area={property.Area} width={property.Width} length={property.Length} />,
+  },
+  {
+    label: "Phường / Xã",
+    render: ({ PropAddress: address }) => (
+      <Ward ward={address.WardName} old={oldAddress(address.OldWardName, address.OldDistrictName) || address.DistrictName} />
+    ),
+  },
+  { label: "Đường", render: (property) => property.PropAddress.StreetName || "—" },
+  { label: "Kết cấu", render: (property) => property.CustomDisplayStructures || "—" },
+  { label: "Video", render: (property) => (property.Video ? "Có" : "Không") },
+  {
+    label: "Bản đồ",
+    render: (property) => (
+      <Link className="comparison-map-link" href={`${AppRoutes.map.url}?PropertyId=${property.Id}`}>
+        <MapPin size={16} aria-hidden="true" />
+        Xem vị trí
+      </Link>
+    ),
+  },
+];
+
+const unitRows: Row<IApartmentUnitResponse>[] = [
+  { label: "Giá", render: (unit) => <Price value={unit.Contact.DisplayPrice} /> },
+  { label: "Tên chung cư", render: (unit) => unit.Apartment.Name || "—" },
+  { label: "Loại hình", render: (unit) => unit.ApartmentUnitTypeName || "—" },
+  { label: "Block / Tầng", render: (unit) => `${unit.Block || "—"} / ${unit.FloorNumber || "—"}` },
+  { label: "Diện tích", render: (unit) => (unit.Area ? <RenderArea area={unit.Area} /> : "—") },
+  { label: "Số phòng", render: (unit) => unit.Bedroom ?? "—" },
+  { label: "Số toilet", render: (unit) => unit.Bathroom ?? "—" },
+  { label: "Hướng cửa", render: (unit) => unit.DirectionName || "—" },
+  {
+    label: "Phường / Xã",
+    render: ({ Apartment: project }) =>
+      project.NewWardName ? (
+        <Ward ward={project.NewWardName} old={oldAddress(project.WardName, project.DistrictName)} />
+      ) : (
+        <Ward ward={project.WardName} old={project.DistrictName} />
+      ),
+  },
+  { label: "Đường", render: (unit) => unit.Apartment.StreetName || "—" },
+  { label: "Video", render: (unit) => (unit.Video ? "Có" : "Không") },
+];
+
+const loadProperty = async (id: number): Promise<ComparisonColumn> => {
+  const { data } = await propertyApi.getById(id);
+  return {
+    id,
+    code: String(id),
+    image: data.MainImage?.Path || appConst.PROP_FALLBACK_IMAGE,
+    detailUrl: `${AppRoutes.property.url}/${id}?TransType=${data.TransType}`,
+    cells: propertyRows.map((row) => row.render(data)),
+  };
+};
+
+const loadUnit = async (id: number): Promise<ComparisonColumn> => {
+  const { data } = await apartmentUnitApi.getById(id);
+  return {
+    id,
+    code: data.Code,
+    image: data.MainImage?.Path || appConst.PROP_FALLBACK_IMAGE,
+    detailUrl: `${AppRoutes.apartmentUnit.url}/${id}`,
+    cells: unitRows.map((row) => row.render(data)),
+  };
+};
+
+const PropComparePage = ({ isUnit = false }: { isUnit?: boolean }) => {
   const router = useRouter();
-  const { listCompare, toggleCompare } = usePropStore();
-  const [data, setData] = useState<ComparisonProperty[]>([]);
+  const { listCompare: allCompare, toggleCompare } = usePropStore();
+  const listCompare = useMemo(() => compareItems(allCompare, isUnit), [allCompare, isUnit]);
+  const [data, setData] = useState<ComparisonColumn[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const listUrl = isUnit ? AppRoutes.apartmentUnit.url : AppRoutes.property.url;
+  const labels = (isUnit ? unitRows : propertyRows).map((row) => row.label);
 
   useEffect(() => {
     let active = true;
@@ -35,16 +134,7 @@ const PropComparePage = () => {
       setIsLoading(true);
       setLoadError("");
       try {
-        const results = await Promise.all(
-          listCompare.map(async (item) => {
-            const propertyResult = await propertyApi.getById(item.Id);
-            return {
-              ...propertyResult.data,
-              comparisonImage:
-                propertyResult.data.MainImage?.Path || appConst.PROP_FALLBACK_IMAGE,
-            };
-          }),
-        );
+        const results = await Promise.all(listCompare.map((item) => (isUnit ? loadUnit : loadProperty)(item.Id)));
         if (active) setData(results);
       } catch (error) {
         if (active) {
@@ -59,81 +149,26 @@ const PropComparePage = () => {
     return () => {
       active = false;
     };
-  }, [listCompare]);
-
-  const rows: { label: string; render: (property: IPropResponse) => ReactNode }[] = [
-    {
-      label: "Giá bán",
-      render: (property) => (
-        <div className="comparison-price">
-          <strong>{property.DisplayPrice || "—"}</strong>
-          {property.PricePerSquareMeter && (
-            <span>
-              {property.PricePerSquareMeter.trim().startsWith("~")
-                ? property.PricePerSquareMeter
-                : `~${property.PricePerSquareMeter}`}
-            </span>
-          )}
-        </div>
-      ),
-    },
-    { label: "Loại BĐS", render: (property) => property.PropAddress.PropTypeName || "—" },
-    { label: "Vị trí", render: (property) => property.PropAddress.LocationName || "—" },
-    {
-      label: "Diện tích",
-      render: (property) => <RenderArea area={property.Area} width={property.Width} length={property.Length} />,
-    },
-    {
-      label: "Phường / Xã",
-      render: (property) => {
-        const oldAddress = [property.PropAddress.OldWardName, property.PropAddress.OldDistrictName].filter(Boolean).join(", ");
-        const district = oldAddress
-          ? oldAddress.includes("(cũ)") ? oldAddress : `${oldAddress} (cũ)`
-          : property.PropAddress.DistrictName;
-        return (
-          <div className="comparison-location">
-            <span>{property.PropAddress.WardName || "—"}</span>
-            {district && <small>{district}</small>}
-          </div>
-        );
-      },
-    },
-    { label: "Đường", render: (property) => property.PropAddress.StreetName || "—" },
-    { label: "Kết cấu", render: (property) => property.CustomDisplayStructures || "—" },
-    { label: "Video", render: (property) => (property.Video ? "Có" : "Không") },
-    {
-      label: "Bản đồ",
-      render: (property) => (
-        <button
-          type="button"
-          className="comparison-map-link"
-          onClick={() => router.push(`${AppRoutes.map.url}?PropertyId=${property.Id}`)}
-        >
-          <MapPin size={16} aria-hidden="true" />
-          Xem vị trí
-        </button>
-      ),
-    },
-  ];
+  }, [listCompare, isUnit]);
 
   return (
     <main className="property-comparison-page">
       <header className="comparison-heading">
-        <button type="button" className="comparison-back" onClick={() => router.push(AppRoutes.property.url)} aria-label="Quay lại danh sách bất động sản">
+        <button type="button" className="comparison-back" onClick={() => router.push(listUrl)} aria-label="Quay lại danh sách bất động sản">
           <ArrowLeft size={20} />
         </button>
         <div>
-          <h1>So sánh bất động sản</h1>
+          <h1>{isUnit ? AppRoutes.unitCompare.name : "So sánh bất động sản"}</h1>
           <p>
-            <span>Mua bán BĐS</span>
+            <span>{isUnit ? AppRoutes.apartmentUnit.name : "Mua bán BĐS"}</span>
             <span aria-hidden="true">/</span>
-            So sánh BĐS
+            {isUnit ? AppRoutes.unitCompare.name : "So sánh BĐS"}
           </p>
         </div>
       </header>
 
       <section className="comparison-content" aria-labelledby="comparison-count">
-        <h2 id="comparison-count">Có {listCompare.length} BĐS được chọn để so sánh:</h2>
+        <h2 id="comparison-count">Có {listCompare.length} {isUnit ? "căn hộ" : "BĐS"} được chọn để so sánh:</h2>
         {isLoading ? (
           <div className="comparison-message" role="status">Đang tải thông tin bất động sản...</div>
         ) : loadError ? (
@@ -141,24 +176,24 @@ const PropComparePage = () => {
         ) : data.length === 0 ? (
           <div className="comparison-message">
             Chưa có bất động sản nào được chọn.
-            <button type="button" onClick={() => router.push(AppRoutes.property.url)}>Quay lại danh sách</button>
+            <button type="button" onClick={() => router.push(listUrl)}>Quay lại danh sách</button>
           </div>
         ) : (
           <div className="comparison-table-scroll">
             <table className="comparison-table">
               <colgroup>
                 <col className="comparison-label-column" />
-                {data.map((property) => <col key={property.Id} className="comparison-property-column" />)}
+                {data.map((property) => <col key={property.id} className="comparison-property-column" />)}
               </colgroup>
               <thead>
                 <tr>
-                  <th scope="col">Bất động sản</th>
+                  <th scope="col">{isUnit ? "Căn hộ" : "Bất động sản"}</th>
                   {data.map((property, propertyIndex) => (
-                    <th scope="col" key={property.Id} className="comparison-property-heading">
+                    <th scope="col" key={property.id} className="comparison-property-heading">
                       <div className="comparison-image-wrap">
                         <Image
-                          src={property.comparisonImage}
-                          alt={`Bất động sản ${property.Id}`}
+                          src={property.image}
+                          alt={`${isUnit ? "Căn hộ" : "Bất động sản"} ${property.code}`}
                           width={200}
                           height={150}
                           className="comparison-image"
@@ -168,37 +203,37 @@ const PropComparePage = () => {
                         <button
                           type="button"
                           className="comparison-remove"
-                          aria-label={`Bỏ bất động sản ${property.Id} khỏi danh sách so sánh`}
+                          aria-label={`Bỏ ${isUnit ? "căn hộ" : "bất động sản"} ${property.code} khỏi danh sách so sánh`}
                           onClick={() => {
-                            const item = listCompare.find((candidate) => candidate.Id === property.Id);
+                            const item = listCompare.find((candidate) => candidate.Id === property.id);
                             if (item) toggleCompare(item);
                           }}
                         >
                           <X size={14} />
                         </button>
                       </div>
-                      <span className="comparison-property-code">Mã: {property.Id}</span>
+                      <span className="comparison-property-code">Mã: {property.code}</span>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row">{row.label}</th>
+                {labels.map((label, index) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
                     {data.map((property) => (
-                      <td key={property.Id}>{row.render(property)}</td>
+                      <td key={property.id}>{property.cells[index]}</td>
                     ))}
                   </tr>
                 ))}
                 <tr className="comparison-actions-row">
                   <th scope="row" aria-label="Thao tác" />
                   {data.map((property) => (
-                    <td key={property.Id}>
+                    <td key={property.id}>
                       <button
                         type="button"
                         className="comparison-detail-button"
-                        onClick={() => router.push(`${AppRoutes.property.url}/${property.Id}?TransType=${property.TransType}`)}
+                        onClick={() => router.push(property.detailUrl)}
                       >
                         Xem chi tiết
                       </button>

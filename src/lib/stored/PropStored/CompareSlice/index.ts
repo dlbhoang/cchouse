@@ -5,6 +5,10 @@ import { IPropCompare } from "@/lib/interfaces/Property/IPropCompare";
 
 import { isComparablePrice } from "./price-range";
 
+/** Danh sách so sánh của một loại: căn hộ hoặc nhà phố. */
+export const compareItems = (list: IPropCompare[], isUnit = false) =>
+  list.filter((x) => Boolean(x.IsUnit) === isUnit);
+
 type State = {
   listCompare: IPropCompare[];
   visible: boolean;
@@ -12,7 +16,7 @@ type State = {
 
 type Action = {
   toggleCompare: (item: IPropCompare) => void;
-  reset: () => void;
+  reset: (isUnit?: boolean) => void;
   closeCompare: () => void;
 };
 
@@ -22,12 +26,13 @@ export const CompareSlice: StateCreator<ICompareSlice> = (set, get) => ({
   listCompare: [],
   visible: false,
   toggleCompare: (item) => {
-    const current = get().listCompare;
+    const all = get().listCompare;
+    const current = compareItems(all, item.IsUnit);
     if (current.some((x) => x.Id === item.Id)) {
-      const listCompare = current.filter((x) => x.Id !== item.Id);
+      const listCompare = all.filter((x) => x.Id !== item.Id || Boolean(x.IsUnit) !== Boolean(item.IsUnit));
       set({
         listCompare,
-        visible: listCompare.length > 0,
+        visible: compareItems(listCompare, item.IsUnit).length > 0,
       });
       NotiBase("success", "Bỏ lưu so sánh thành công!");
     } else if (current.length > 4) {
@@ -46,10 +51,10 @@ export const CompareSlice: StateCreator<ICompareSlice> = (set, get) => ({
         visible: true,
       });
     } else {
-      set({ listCompare: [...current, item], visible: true });
+      set({ listCompare: [...all, item], visible: true });
       NotiBase("success", "Lưu thành công!");
     }
   },
-  reset: () => set({ listCompare: [], visible: false }),
+  reset: (isUnit = false) => set({ listCompare: compareItems(get().listCompare, !isUnit), visible: false }),
   closeCompare: () => set({ visible: false }),
 });

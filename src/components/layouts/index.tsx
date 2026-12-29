@@ -24,6 +24,7 @@ import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { ETransType } from "@/lib/core/enum";
 import { useIsMobile } from "@/lib/hooks/use-mobile";
 import { useAdminContext, usePropStore } from "../../lib/stored";
+import { compareItems } from "@/lib/stored/PropStored/CompareSlice";
 import { ApartmentUnitCarts } from "./apartment-unit-carts";
 import { AppSidebar } from "./app-sidebar";
 import { CustomerWishlist } from "./customer-wishlist";
@@ -178,6 +179,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
     return () => window.clearTimeout(redirectTimer);
   }, [hasUserAdminPermission, isUserAdminRoute, router]);
   const { getCountOld, listCompare, visible } = usePropStore();
+  const isUnitList = pathname === AppRoutes.apartmentUnit.url;
   useEffect(() => {
     init({ userId: sessionUser?.Id });
     getCountOld();
@@ -282,9 +284,9 @@ const RootLayout = ({ children, session }: LayoutProps) => {
             }}
           />
 
-          {visible && listCompare.length > 0 && pathname === AppRoutes.property.url && (
+          {visible && [AppRoutes.property.url, AppRoutes.apartmentUnit.url].includes(pathname ?? "") && compareItems(listCompare, isUnitList).length > 0 && (
             <BottomFixed>
-              <PropCompare />
+              <PropCompare isUnit={isUnitList} />
             </BottomFixed>
           )}
         </SidebarInset>

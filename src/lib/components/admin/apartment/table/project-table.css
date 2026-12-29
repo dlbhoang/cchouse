@@ -144,9 +144,6 @@
   white-space: normal;
 }
 
-/* 10 cột không đủ chỗ ở máy tính bảng dọc: cho cuộn ngang trong bảng. antd đặt min-width bằng style nên cần !important. */
-@media (min-width: 768px) and (max-width: 1000px) {
-  .admin-design-shell .property-table-shell.unit-table .ant-table table {
-    min-width: 900px !important;
-  }
+.unit-table .lucide-phone {
+  fill: currentColor;
 }

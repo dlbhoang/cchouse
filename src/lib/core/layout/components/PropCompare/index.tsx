@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import type { IPropCompare } from "@/lib/interfaces/Property/IPropCompare";
 import { usePropStore } from "@/lib/stored/PropStored";
+import { compareItems } from "@/lib/stored/PropStored/CompareSlice";
 
 const MAX_COMPARE_ITEMS = 5;
 
@@ -52,9 +53,10 @@ const EmptyCompareSlot = () => (
   </div>
 );
 
-const PropCompare = () => {
+const PropCompare = ({ isUnit = false }: { isUnit?: boolean }) => {
   const router = useRouter();
-  const { listCompare, toggleCompare, reset, closeCompare } = usePropStore();
+  const { listCompare: allCompare, toggleCompare, reset, closeCompare } = usePropStore();
+  const listCompare = compareItems(allCompare, isUnit);
 
   return (
     <div className="property-compare-root">
@@ -77,7 +79,7 @@ const PropCompare = () => {
               type="button"
               variant="destructive"
               className="property-compare-clear"
-              onClick={reset}
+              onClick={() => reset(isUnit)}
             >
               Xoá tất cả
             </Button>
@@ -86,7 +88,7 @@ const PropCompare = () => {
               className="property-compare-submit"
               onClick={() => {
                 closeCompare();
-                router.push(AppRoutes.propCompare.url);
+                router.push(isUnit ? AppRoutes.unitCompare.url : AppRoutes.propCompare.url);
               }}
             >
               So sánh

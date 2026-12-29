@@ -1,7 +1,7 @@
 import { sendGTMEvent } from "@next/third-parties/google";
 import { Tag, Tooltip } from "antd";
 import type { ColumnsType } from "antd/lib/table";
-import { CopyIcon, HistoryIcon, ImageIcon, ShoppingCartIcon, Trash2, VideoIcon } from "lucide-react";
+import { CirclePlusIcon, CopyIcon, HistoryIcon, ImageIcon, ShoppingCartIcon, Trash2, VideoIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { mutate } from "swr";
@@ -18,16 +18,22 @@ import { CopyApartmentUnit } from "@/lib/core/utils/actionCopy";
 import apartmentUnitApi from "@/services/api/apartment/unit/apartmentUnitApi";
 import type { IApartmentUnitResponse } from "@/services/api/apartment/unit/IApartmentUnit";
 import meApi from "@/services/api/meApi";
+import type { IPropCompare } from "@/lib/interfaces/Property/IPropCompare";
 import type { IUserLogged } from "@/types/next-auth";
 
 type Props = {
   savedIds: number[];
+  comparedIds: number[];
+  onCompare: (item: IPropCompare) => void;
   userSession?: IUserLogged;
   handleOpenImages: (id: number) => void;
   handleOpenVideo: (val: string) => void;
   handleOpenContact: (id: number) => void;
   handleOpenHistory: (id: number) => void;
 };
+
+// EPaymentMethod: tỷ, triệu, triệu USD, USD; cùng tỷ giá với API.
+const TO_VND: Record<number, number> = { 1: 1e9, 2: 1e6, 3: 23e9, 4: 23e3 };
 
 const Line = ({ label, children }: { label: string; children: ReactNode }) => (
   <div>
@@ -39,6 +45,8 @@ const Line = ({ label, children }: { label: string; children: ReactNode }) => (
 // Bề rộng theo % để bảng luôn vừa khung (Figma: không cuộn ngang).
 const columns = ({
   savedIds,
+  comparedIds,
+  onCompare,
   userSession,
   handleOpenImages,
   handleOpenVideo,
@@ -105,7 +113,7 @@ const columns = ({
     {
       title: "Địa chỉ",
       key: "Address",
-      width: "17%",
+      width: "15%",
       render: (_, record) => <ProjectAddress row={record.Apartment} />,
     },
     {
@@ -159,7 +167,7 @@ const columns = ({
       key: "Action",
       title: "Hành động",
       align: "center",
-      width: "8%",
+      width: "10%",
       render: (_, record) => (
         <>
           {record.StatusName === "Chờ xoá" ? (
@@ -205,6 +213,26 @@ const columns = ({
                   }}
                 >
                   <CopyIcon className="size-4" />
+                </Button>
+              </Tooltip>
+              <Tooltip title={comparedIds.includes(record.Id) ? "Bỏ khỏi so sánh" : "So sánh"}>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  className="rounded-full"
+                  aria-label={comparedIds.includes(record.Id) ? "Bỏ căn hộ khỏi so sánh" : "So sánh căn hộ"}
+                  onClick={() =>
+                    onCompare({
+                      Id: record.Id,
+                      IsUnit: true,
+                      Image: record.MainImage?.Path || appConst.PROP_FALLBACK_IMAGE,
+                      PriceVnd: record.Contact.Price * (TO_VND[record.Contact.PaymentMethod] ?? 1),
+                      DisplayPrice: record.Contact.DisplayPrice,
+                      DisplayAddress: `${record.Code} - ${record.Apartment.Name}`,
+                    })
+                  }
+                >
+                  <CirclePlusIcon className={comparedIds.includes(record.Id) ? "text-blue-500 fill-blue-100" : undefined} />
                 </Button>
               </Tooltip>
             </span>
