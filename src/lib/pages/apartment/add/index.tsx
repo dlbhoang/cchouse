@@ -1,20 +1,12 @@
 "use client";
-import { Card, Col, Row } from "antd";
-
 import ApartmentForm from "@/lib/components/admin/apartment/form";
-import TitlePage from "@/lib/core/layout/components/TitlePage";
+import { AppRoutes } from "@/lib/core/configs/appRoutes";
+import ProjectShell from "../project-shell";
 
-const AddApartmentPage = () => {
-  return (
-    <Row justify="center">
-      <Col xs={24} lg={18}>
-        <Card>
-          <TitlePage title="Thêm chung cư / căn hộ" />
-          <ApartmentForm mode="step" />
-        </Card>
-      </Col>
-    </Row>
-  );
-};
+const AddApartmentPage = () => (
+  <ProjectShell crumb="Thêm mới" title="Thêm mới dự án" backUrl={AppRoutes.apartment.url}>
+    <ApartmentForm />
+  </ProjectShell>
+);
 
 export default AddApartmentPage;

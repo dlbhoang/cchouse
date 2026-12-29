@@ -42,6 +42,11 @@ export const navigationData: NavigationItem[] = [
         description: 'Bản đồ bất động sản',
       },
       {
+        title: AppRoutes.propVerify.name,
+        url: AppRoutes.propVerify.url,
+        description: 'Gọi lại chủ nhà của nguồn mình nhập',
+      },
+      {
         title: 'Quy hoạch',
         url: '#',
         description: 'Bản vẽ quy hoạch bất động sản',
@@ -65,9 +70,9 @@ export const navigationData: NavigationItem[] = [
         description: 'Danh sách căn hộ cho thuê',
       },
       {
-        title: 'Danh sách chung cư',
+        title: AppRoutes.apartment.name,
         url: AppRoutes.apartment.url,
-        description: 'Danh sách chung cư',
+        description: AppRoutes.apartment.name,
         acceptedRoles: MANAGER_ROLES,
       },
     ],
@@ -249,6 +254,11 @@ export const navigationData: NavigationItem[] = [
         title: 'Thông báo',
         url: AppRoutes.notifications.url,
         description: 'Quản lý thông báo hệ thống',
+      },
+      {
+        title: AppRoutes.holiday.name,
+        url: AppRoutes.holiday.url,
+        description: 'Nhập lịch nghỉ lễ và nội dung thông báo cho nhân viên',
       },
     ],
   },

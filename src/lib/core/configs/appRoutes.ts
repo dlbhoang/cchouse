@@ -67,13 +67,15 @@ export const AppRoutes = {
 
   // Property group
   property: { url: `${admin}/property`, name: 'Bất động sản' },
+  propVerify: { url: `${admin}/property-verify`, name: 'Xác minh lại nguồn' },
   propTemp: {
     url: `${admin}/propTemp`,
     name: 'BĐS ngoài',
   },
-  apartment: { url: `${admin}/apartment`, name: 'Danh sách chung cư' },
+  apartment: { url: `${admin}/apartment`, name: 'Danh sách dự án' },
   apartmentUnit: { url: `${admin}/apartment/unit`, name: 'Quản lý chung cư' },
 
+  unitCompare: { url: `${admin}/apartment/unit/compare`, name: 'So sánh căn hộ' },
   propCompare: {
     url: `${admin}/property/propCompare`,
     name: 'So sánh bất động sản',
@@ -98,6 +100,7 @@ export const AppRoutes = {
   },
   branch: { url: `${admin}/config/branch`, name: 'Chi nhánh' },
   notifications: { url: `${admin}/config/notifications`, name: 'Thông báo' },
+  holiday: { url: `${admin}/config/holiday`, name: 'Lịch nghỉ lễ' },
   document: { url: `${admin}/config/document`, name: 'Văn bản' },
   propType: { url: `${admin}/config/propType`, name: 'Loại bất động sản' },
   structure: { url: `${admin}/config/structure`, name: 'Kết cấu' },

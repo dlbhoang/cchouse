@@ -40,10 +40,12 @@ type State = {
   // Who the lookups were loaded for and when, so a reload in the same tab can reuse them.
   loadedFor?: string;
   loadedAt?: number;
+  /** Chỉ người quản lý chức vụ mới đọc được danh sách chức vụ; người khác gọi sẽ bị API từ chối. */
+  readRoles?: boolean;
 };
 
 type Action = {
-  init: (opts?: { userId?: number | string; force?: boolean }) => Promise<void>;
+  init: (opts?: { userId?: number | string; force?: boolean; readRoles?: boolean }) => Promise<void>;
   setCollapsed: (val: boolean) => void;
   setSmallScreen: (val: boolean) => void;
 };
@@ -104,7 +106,7 @@ export const useAdminContext = create(
       propType: [],
       listUserAdmin: [],
 
-      init: ({ userId, force = false } = {}) => {
+      init: ({ userId, force = false, readRoles = get().readRoles } = {}) => {
         if (initPromise) return initPromise;
         const state0 = get();
         const user = userId != null ? String(userId) : state0.loadedFor;
@@ -120,6 +122,7 @@ export const useAdminContext = create(
 
         set(() => ({
           loading: true,
+          readRoles,
         }));
 
         initPromise = (async () => {
@@ -136,7 +139,7 @@ export const useAdminContext = create(
           ] = await Promise.allSettled([
             branchApi.get(opts),
             userAdminApi.getUserAdminPublic(true),
-            roleApi.get(opts),
+            readRoles ? roleApi.get(opts) : undefined,
             provinceApi.get(opts),
             // District selectors filter by ProvinceId on the client. Fetch the complete
             // district catalog so older districts beyond the first global page remain searchable.

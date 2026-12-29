@@ -23,6 +23,7 @@ type Props = {
   locationFeatureName: string;
   multipleFeatures?: boolean;
   mapMode?: boolean;
+  hideFeatures?: boolean;
 };
 export const LocationSelectCustom = ({
   form,
@@ -30,6 +31,7 @@ export const LocationSelectCustom = ({
   locationFeatureName,
   multipleFeatures = false,
   mapMode = false,
+  hideFeatures = false,
 }: Props) => {
   const { enumList } = useAdminContext();
 
@@ -74,7 +76,7 @@ export const LocationSelectCustom = ({
     </Form.Item>
   );
 
-  const featureFields = multipleFeatures ? (
+  const featureFields = hideFeatures ? null : multipleFeatures ? (
     <>
       {propertySection(
         <>

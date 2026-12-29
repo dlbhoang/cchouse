@@ -1,124 +1,82 @@
-import { Button, Space, Typography } from "antd";
-import { ColumnsType } from "antd/lib/table";
-import { SquarePenIcon, Trash2Icon } from "lucide-react";
+import type { ColumnsType } from "antd/lib/table";
+import { Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { mutate } from "swr";
-import BtnConfirm from "@/lib/components/shared/BtnConfirm";
-import RenderArea from "@/lib/components/shared/CustomRender/RenderArea";
-import { AppRoutes } from "@/lib/core/configs/appRoutes";
-import apartmentApi from "@/services/api/apartment/apartmentApi";
-import { IApartmentResponse } from "@/services/api/apartment/IApartment";
 
-const { Text } = Typography;
+import BtnConfirm from "@/lib/components/shared/BtnConfirm";
+import { AppRoutes } from "@/lib/core/configs/appRoutes";
+import type { AddressOpts } from "@/lib/interfaces/filter/ISearchOptions";
+import type { IApartmentResponse } from "@/services/api/apartment/IApartment";
+import { ProjectAddress } from "./address-cell";
 
 type Props = {
-  handleRequestModal: (item: IApartmentResponse) => void;
+  opts: AddressOpts;
+  onDelete: (id: number) => Promise<void>;
 };
 
-const columns = ({
-  handleRequestModal,
-}: Props): ColumnsType<IApartmentResponse> => {
-  const url = `${AppRoutes.apartment.url}`;
-  return [
-    {
-      title: "STT",
-      dataIndex: "Id",
-      align: "center",
-      render(value) {
-        return (
-          <Space direction="vertical">
-            <Text>{value}</Text>
-          </Space>
-        );
-      },
-    },
-    {
-      title: "Tên chung cư / căn hộ",
-      dataIndex: "Name",
-      render(value) {
-        return (
-          <Space direction="vertical">
-            <Text>{value}</Text>
-          </Space>
-        );
-      },
-    },
-    {
-      title: "Số nhà",
-      dataIndex: "AddressNumber",
-      render(value) {
-        return (
-          <Space direction="vertical">
-            <Text>{value}</Text>
-          </Space>
-        );
-      },
-    },
-    {
-      title: "Đường",
-      dataIndex: "StreetName",
-      render(value) {
-        return (
-          <Space direction="vertical">
-            <Text>{value}</Text>
-          </Space>
-        );
-      },
-    },
-    {
-      title: "Phường / Xã",
-      dataIndex: "WardName",
-      render(value) {
-        return (
-          <Space direction="vertical">
-            <Text>{value}</Text>
-          </Space>
-        );
-      },
-    },
-    {
-      title: "Quận / Huyện",
-      dataIndex: "DistrictName",
-      render(value, record) {
-        return (
-          <Space direction="vertical">
-            <Link href={`${url}/${record.Id}`}>
-              <Text>{value}</Text>
-            </Link>
-          </Space>
-        );
-      },
-    },
-    {
-      title: "Diện tích ",
-      dataIndex: "Area",
-      render: (value, record) => <RenderArea area={value} />,
-    },
-    {
-      key: "action",
-      title: "Thao tác",
-      render: (value, record) => {
-        return (
-          <Space>
-            <Button
-              type="link"
-              onClick={() => handleRequestModal(record)}
-              icon={<SquarePenIcon className="size-4" />}
-            />
-            <BtnConfirm
-              type="icon"
-              btnType="link"
-              icon={<Trash2Icon className="size-4" />}
-              onOkClick={async () => {
-                await apartmentApi.delete(record.Id ?? 0);
-                mutate(apartmentApi.mutateKey);
-              }}
-            />
-          </Space>
-        );
-      },
-    },
-  ];
-};
+// Bề rộng theo % để bảng luôn vừa khung (Figma: không cuộn ngang).
+const columns = ({ opts, onDelete }: Props): ColumnsType<IApartmentResponse> => [
+  {
+    title: "STT",
+    key: "STT",
+    width: 48,
+    align: "center",
+    render: (_, __, index) => (opts.pageIndex - 1) * opts.pageSize + index + 1,
+  },
+  {
+    title: "Tên dự án",
+    dataIndex: "Name",
+    width: "16%",
+    render: (value, row) => <Link href={`${AppRoutes.apartment.url}/${row.Id}`} className="project-name">{value}</Link>,
+  },
+  {
+    title: "Địa chỉ",
+    key: "Address",
+    width: "20%",
+    render: (_, row) => <ProjectAddress row={row} />,
+  },
+  {
+    title: "Loại hình",
+    dataIndex: "DisplayTypes",
+    width: "12%",
+    render: (value?: string[]) => value?.join(", ") || "—",
+  },
+  { title: "Pháp lý", dataIndex: "LawName", width: "10%", render: (value) => value || "—" },
+  { title: "Chủ đầu tư", dataIndex: "Investor", width: "12%", render: (value) => value || "—" },
+  {
+    title: "Quỹ căn trực thuộc",
+    key: "Units",
+    width: "16%",
+    render: (_, row) =>
+      row.SellCount || row.RentCount ? (
+        <span className="project-units">
+          <span className="project-unit project-unit--sell">{row.SellCount} Bán</span>
+          <span className="project-unit project-unit--rent">{row.RentCount} Thuê</span>
+        </span>
+      ) : (
+        <i className="project-old-address">Chưa có căn (0)</i>
+      ),
+  },
+  {
+    title: "Hành động",
+    key: "action",
+    width: "9%",
+    align: "center",
+    render: (_, row) => (
+      <span className="project-actions">
+        <Link href={`${AppRoutes.apartment.url}/${row.Id}/edit`} aria-label={`Sửa ${row.Name}`} title="Sửa">
+          <Pencil size={16} />
+        </Link>
+        <BtnConfirm
+          type="icon"
+          btnType="text"
+          size="small"
+          title={`Xoá dự án ${row.Name}?`}
+          icon={<Trash2 size={16} aria-label={`Xoá ${row.Name}`} />}
+          onOkClick={() => onDelete(row.Id ?? 0)}
+        />
+      </span>
+    ),
+  },
+];
 
 export default columns;

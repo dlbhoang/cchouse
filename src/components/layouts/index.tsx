@@ -24,6 +24,7 @@ import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { ETransType } from "@/lib/core/enum";
 import { useIsMobile } from "@/lib/hooks/use-mobile";
 import { useAdminContext, usePropStore } from "../../lib/stored";
+import { compareItems } from "@/lib/stored/PropStored/CompareSlice";
 import { ApartmentUnitCarts } from "./apartment-unit-carts";
 import { AppSidebar } from "./app-sidebar";
 import { CustomerWishlist } from "./customer-wishlist";
@@ -39,6 +40,7 @@ import { adminDesignVariables } from "@/lib/core/configs/admin-design";
 import "@/lib/styles/admin-design.css";
 import AntProvider from "@/lib/components/AntProvider";
 import CheckPermission from "@/services/auth/common";
+import { canOpenPage } from "./navigation/page-access";
 
 const PropCompare = dynamic(
   () => import("@/lib/core/layout/components/PropCompare"),
@@ -50,6 +52,10 @@ const NewNotificationPopup = dynamic(
 );
 const BirthdayNotificationPopup = dynamic(
   () => import("./birthday-notification-popup"),
+  { ssr: false }
+);
+const HolidayNoticePopup = dynamic(
+  () => import("./holiday-notice-popup"),
   { ssr: false }
 );
 const ChatWidget = dynamic(
@@ -91,13 +97,19 @@ const getPageLayout = (pathname: string | null) => {
     pathname === AppRoutes.property.url ||
     pathname?.startsWith(`${AppRoutes.property.url}/`);
 
+  // Các trang dự án; /admin/apartment/unit là màn khác.
+  const isProjectPage = /^\/(add|\d+(\/edit)?)$/.test(pathname?.split(AppRoutes.apartment.url)[1] ?? "");
+
   if (
     isPropertyPage ||
+    isProjectPage ||
     [
       AppRoutes.news.url,
       AppRoutes.addressManager.url,
       AppRoutes.agencyManager.url,
       AppRoutes.department.url,
+      AppRoutes.apartment.url,
+      AppRoutes.apartmentUnit.url,
     ].includes(pathname ?? "")
   ) {
     return {
@@ -139,6 +151,13 @@ const RootLayout = ({ children, session }: LayoutProps) => {
     Number(sessionUser?.Permission ?? 0),
     2
   );
+  const accessDenied =
+    (isUserAdminRoute && !hasUserAdminPermission) ||
+    !canOpenPage(
+      pathname ?? "",
+      Number(sessionUser?.RoleId ?? 0),
+      Number(sessionUser?.Permission ?? 0)
+    );
 
   const isMobile = useIsMobile();
   useEffect(() => {
@@ -154,7 +173,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
   }, [sessionUser?.MustChangePassword, sessionUser?.mustChangePassword]);
 
   useEffect(() => {
-    if (!isUserAdminRoute || hasUserAdminPermission) {
+    if (!accessDenied) {
       permissionDeniedNotifiedRef.current = false;
       return;
     }
@@ -166,16 +185,20 @@ const RootLayout = ({ children, session }: LayoutProps) => {
       router.replace(AppRoutes.property.url);
     }, 300);
     return () => window.clearTimeout(redirectTimer);
-  }, [hasUserAdminPermission, isUserAdminRoute, router]);
+  }, [accessDenied, router]);
   const { getCountOld, listCompare, visible } = usePropStore();
+  const isUnitList = pathname === AppRoutes.apartmentUnit.url;
   useEffect(() => {
-    init({ userId: sessionUser?.Id });
+    init({
+      userId: sessionUser?.Id,
+      readRoles: CheckPermission(Number(sessionUser?.Permission ?? 0), 3), // manage_role
+    });
     getCountOld();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (isUserAdminRoute && !hasUserAdminPermission) {
+  if (accessDenied) {
     return null;
   }
 
@@ -240,6 +263,7 @@ const RootLayout = ({ children, session }: LayoutProps) => {
                 roleId={Number(session.user.RoleId)}
               />
               <BirthdayNotificationPopup userId={session.user.Id} />
+              <HolidayNoticePopup userId={session.user.Id} />
               <ChatWidget />
             </>
           )}
@@ -271,9 +295,9 @@ const RootLayout = ({ children, session }: LayoutProps) => {
             }}
           />
 
-          {visible && listCompare.length > 0 && pathname === AppRoutes.property.url && (
+          {visible && [AppRoutes.property.url, AppRoutes.apartmentUnit.url].includes(pathname ?? "") && compareItems(listCompare, isUnitList).length > 0 && (
             <BottomFixed>
-              <PropCompare />
+              <PropCompare isUnit={isUnitList} />
             </BottomFixed>
           )}
         </SidebarInset>

@@ -11,6 +11,7 @@ import { IMyUploadFile } from "@/lib/interfaces/custom/IMyUploadFile";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { IPropResponse } from "@/lib/interfaces/Property/IProp";
 import { usePropStore } from "@/lib/stored/PropStored";
+import { compareItems } from "@/lib/stored/PropStored/CompareSlice";
 import imagesApi from "@/services/api/imagesApi";
 import propertyApi from "@/services/api/property/propertyApi";
 import { fileServices } from "@/services/api/services/fileServices";
@@ -54,7 +55,8 @@ export const PropertyTable = ({
       : propertyApi.useGet(searchOptions);
 
   const { data: session } = useSession();
-  const { listCompare, toggleCompare } = usePropStore();
+  const { listCompare: allCompare, toggleCompare } = usePropStore();
+  const listCompare = compareItems(allCompare);
   const [isMobile, setIsMobile] = useState(false);
   const [images, setImages] = useState<IMyUploadFile[]>([]);
   const [openImages, setOpenImages] = useState<boolean>(false);

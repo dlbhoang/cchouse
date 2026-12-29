@@ -3,6 +3,7 @@ import useSWR from "swr";
 import { IListData, ISingleData } from "@/lib/interfaces/base/IResponseBase";
 import { axiosClient } from "../../api_config";
 
+import type { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { IQuickUpdate } from "../../base";
 import { ETableName } from "@/lib/core/enum";
 import { IFileUploadResponse } from "../../imagesApi";
@@ -15,11 +16,20 @@ import {
 const url = "ApartmentUnit";
 
 const apartmentUnitApi = {
-  mutateKey: url,
-  useGet(params: IApartmentUnitOpts) {
-    return useSWR([url, params], async ([route, query]) => {
+  // useGet dùng khoá mảng [url, params] nên phải khớp theo phần tử đầu.
+  mutateKey: (key: unknown) => Array.isArray(key) && key[0] === url,
+  /** Nhận tên trường của bộ lọc nhà phố, đổi sang tên API căn hộ đọc. */
+  useGet(params: IPropAdminOpts) {
+    return useSWR([url, params] as const, async ([route, { Direction, PropTypeIds, Legal, UserAdminId, Status, ...query }]) => {
       return axiosClient.get<any, IListData<IApartmentUnitResponse>>(route, {
-        params: { ...query, Status: query.Status?.toString() ?? 1 },
+        params: {
+          ...query,
+          Directions: Direction?.toString(),
+          UnitTypeIds: PropTypeIds?.toString(),
+          Law: Legal,
+          CreateUserId: UserAdminId,
+          Status: Status?.toString() ?? 1,
+        },
       });
     });
   },

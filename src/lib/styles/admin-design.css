@@ -544,6 +544,18 @@
   .admin-design-shell .property-table-shell .ant-table-tbody > tr:not(.ant-table-measure-row) > td { padding: 8px; font-size: 13px; line-height: 18px; }
 }
 
+/* Máy tính bảng dọc: một hàng không đủ chỗ cho các ô lọc, tách ô tìm kiếm và các ô chọn ra nhiều hàng. */
+@media (min-width: 768px) and (max-width: 1000px) {
+  .admin-design-shell .property-filter-list-card:not(.project-filter) .property-filter-search-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 126px 36px !important;
+    height: auto;
+    row-gap: 10px !important;
+  }
+  .admin-design-shell .property-filter-list-card:not(.project-filter) .property-search-combo { grid-column: 2 / -1; }
+  .admin-design-shell .property-filter-list-card .property-filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; height: auto; row-gap: 10px !important; }
+  .admin-design-shell .property-filter-list-card .property-filter-row > * { width: 100% !important; max-width: none; }
+}
+
 @media (min-width: 1281px) {
   .admin-design-shell .property-page-content { padding: 16px; }
   .admin-design-shell .property-filter-list-card { padding: 23px 16px !important; gap: 16px !important; }

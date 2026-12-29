@@ -19,6 +19,10 @@ export interface AddressOpts extends ISearchOptions {
   WardId?: number | string;
   StreetId?: number | string;
   Direction?: number | number[];
+  // Lọc danh sách dự án.
+  ProjectStatus?: number | string;
+  ProjectType?: number | string;
+  ProjectLaw?: number | string;
 }
 
 export interface IRecruitmentOpts extends ISearchOptions {

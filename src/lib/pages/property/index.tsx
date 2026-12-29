@@ -9,6 +9,7 @@ import { ETransType } from "@/lib/core/enum";
 import { objToQueryString } from "@/lib/core/utils/app-func";
 import type { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import propertyApi from "@/services/api/property/propertyApi";
+import PropVerifyLockAlert from "../property-verify/lock-alert";
 import { buildFilterSummary } from "./filter-summary";
 
 type Props = {
@@ -132,6 +133,7 @@ const PropertyPage = ({ transType }: Props) => {
     searchOptions && (
       <>
         <div className="property-page-content">
+          <PropVerifyLockAlert />
           <PropertyFilter onSubmit={handleFilter} model={searchOptions} />
 
               <div className="property-page-header">

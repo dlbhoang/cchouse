@@ -1,63 +1,73 @@
 "use client";
-/* eslint-disable no-self-compare */
-// import type { DatePickerProps } from 'antd';
-import { Card } from "antd";
-import { usePathname, useRouter } from "next/navigation";
 
-import ApartmentUnitFilter from "@/lib/components/admin/apartment-unit/filter";
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMemo } from "react";
+
 import { ApartmentUnitTable } from "@/lib/components/admin/apartment-unit/table";
+import PropertyFilter from "@/lib/components/admin/property/filter";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { ETransType } from "@/lib/core/enum";
-import TitlePage from "@/lib/core/layout/components/TitlePage";
 import { objToQueryString } from "@/lib/core/utils/app-func";
-import type { IApartmentUnitOpts } from "@/services/api/apartment/unit/IApartmentUnit";
+import type { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
+import apartmentUnitApi from "@/services/api/apartment/unit/apartmentUnitApi";
+import { buildFilterSummary } from "../../property/filter-summary";
+import PropVerifyLockAlert from "../../property-verify/lock-alert";
 
-type Props = {
-  searchParams: { [key: string]: string | string[] | undefined };
-};
+const addUrl = `${AppRoutes.apartmentUnit.url}/add`;
 
-const ApartmentUnitPage = ({ searchParams }: Props) => {
+const ApartmentUnitPage = () => {
   const router = useRouter();
   const pathname = usePathname();
+  const query = useSearchParams();
 
-  const TransType = Number(searchParams?.TransType) || ETransType.sell;
-  const opts = {
-    ...searchParams,
-    TransType,
-    ProvinceId: 1,
-  } as any as IApartmentUnitOpts;
+  const opts = useMemo(
+    () => ({
+      ...Object.fromEntries(query?.entries() ?? []),
+      TransType: Number(query?.get("TransType")) || ETransType.sell,
+      pageIndex: Number(query?.get("pageIndex")) || 1,
+      pageSize: Number(query?.get("pageSize")) || 10,
+    }) as unknown as IPropAdminOpts,
+    [query]
+  );
+  const { data, isLoading, error } = apartmentUnitApi.useGet(opts);
 
-  const handleFilter = (values: IApartmentUnitOpts) => {
-    router.push(`${pathname}?${objToQueryString(values)}`);
-  };
-
-  const handlePageIndexChange = (pageIndex: number, pageSize: number) => {
-    router.push(
-      `${pathname}?${objToQueryString({
-        ...opts,
-        pageIndex,
-        pageSize,
-      })}`
-    );
-  };
+  const goTo = (next: IPropAdminOpts) => router.push(`${pathname}?${objToQueryString(next)}`);
 
   return (
-    opts && (
-      <Card>
-        <ApartmentUnitFilter onSubmit={handleFilter} model={opts} />
-        <TitlePage
-          title={
-            Number(TransType) === ETransType.sell
-              ? `${AppRoutes.apartmentUnit.name} bán`
-              : `${AppRoutes.apartmentUnit.name} thuê`
-          }
-        />
-        <ApartmentUnitTable
-          opts={opts}
-          onPageIndexChange={handlePageIndexChange}
-        />
-      </Card>
-    )
+    <div className="property-page-content">
+      <PropVerifyLockAlert />
+      <PropertyFilter unitMode model={opts} onSubmit={goTo} />
+
+      <div className="property-page-header">
+        <div>
+          <div className="property-page-title-row">
+            <h1>{AppRoutes.apartmentUnit.name} {opts.TransType === ETransType.sell ? "bán" : "thuê"}</h1>
+            <Link href={addUrl} className="property-add-icon-button" aria-label="Thêm mới căn hộ" title="Thêm mới">
+              <Plus size={16} />
+            </Link>
+          </div>
+          <p>
+            Hiện có <b>{data?.totalRow ?? 0}</b> chung cư được tìm kiếm theo:{" "}
+            <span>{buildFilterSummary(opts, opts.TransType ?? ETransType.sell)}</span>
+          </p>
+        </div>
+        <Link href={addUrl} className="property-add-button">
+          <Plus size={16} />
+          Thêm mới
+        </Link>
+      </div>
+
+      <ApartmentUnitTable
+        data={data?.data ?? []}
+        total={data?.totalRow ?? 0}
+        loading={isLoading}
+        error={Boolean(error)}
+        opts={opts}
+        onPageIndexChange={(pageIndex, pageSize) => goTo({ ...opts, pageIndex, pageSize })}
+      />
+    </div>
   );
 };
 
