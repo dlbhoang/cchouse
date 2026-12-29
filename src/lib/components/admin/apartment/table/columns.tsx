@@ -7,6 +7,7 @@ import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import type { AddressOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import type { IApartmentResponse } from "@/services/api/apartment/IApartment";
 import { ProjectAddress } from "./address-cell";
+import { ClampCell } from "./clamp-cell";
 
 type Props = {
   opts: AddressOpts;
@@ -26,7 +27,11 @@ const columns = ({ opts, onDelete }: Props): ColumnsType<IApartmentResponse> => 
     title: "Tên dự án",
     dataIndex: "Name",
     width: "16%",
-    render: (value, row) => <Link href={`${AppRoutes.apartment.url}/${row.Id}`} className="project-name">{value}</Link>,
+    render: (value, row) => (
+      <ClampCell>
+        <Link href={`${AppRoutes.apartment.url}/${row.Id}`} className="project-name">{value}</Link>
+      </ClampCell>
+    ),
   },
   {
     title: "Địa chỉ",
@@ -38,13 +43,10 @@ const columns = ({ opts, onDelete }: Props): ColumnsType<IApartmentResponse> => 
     title: "Loại hình",
     dataIndex: "DisplayTypes",
     width: "12%",
-    render: (value?: string[]) => {
-      const types = value?.join(", ");
-      return types ? <span className="line-clamp-2" title={types}>{types}</span> : "—";
-    },
+    render: (value?: string[]) => <ClampCell>{value?.join(", ") || "—"}</ClampCell>,
   },
   { title: "Pháp lý", dataIndex: "LawName", width: "10%", render: (value) => value || "—" },
-  { title: "Chủ đầu tư", dataIndex: "Investor", width: "12%", render: (value) => value || "—" },
+  { title: "Chủ đầu tư", dataIndex: "Investor", width: "12%", render: (value) => <ClampCell>{value || "—"}</ClampCell> },
   {
     title: "Quỹ căn trực thuộc",
     key: "Units",

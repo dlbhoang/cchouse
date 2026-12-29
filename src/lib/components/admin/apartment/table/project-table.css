@@ -31,6 +31,17 @@
   width: 260px;
 }
 
+.project-more {
+  color: #0688f0;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.project-more:hover {
+  text-decoration: underline;
+}
+
 .project-name {
   color: inherit;
   font-weight: 600;
