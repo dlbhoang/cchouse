@@ -306,7 +306,7 @@ export const parseNote = (text: string): ParsedNote => {
     ?? (province && !/thủ đức/i.test(province[1]) ? province[1].trim() : undefined);
 
   // Số nhà + tên đường viết hoa ("123/4 Nguyễn Trãi"), hoặc "đường Lê Lợi" không có số nhà.
-  const street = rest.match(/(?<![\p{L}\d/])(\d+[A-Za-z]?(?:\/\d+[A-Za-z]?)*)\s+(?:[Đđ]ường\s+)?(\p{Lu}\p{Ll}*(?:[ \t]+\p{Lu}\p{Ll}*){0,4})/u)
+  const street = rest.match(/(?<![\p{L}\d/])(\d+[A-Za-z]?(?:\/[A-Za-z]?\d+[A-Za-z]?)*)\s+(?:[Đđ]ường\s+)?(\p{Lu}\p{Ll}*(?:[ \t]+\p{Lu}\p{Ll}*){0,4})/u)
     ?? rest.match(/(?<!\p{L})()(?:[Đđ]ường|[Đđ]\.)\s*(\p{Lu}\p{Ll}*(?:[ \t]+\p{Lu}\p{Ll}*){0,4})/u);
   if (street) {
     if (street[1]) result.addressNumber = street[1].toUpperCase();

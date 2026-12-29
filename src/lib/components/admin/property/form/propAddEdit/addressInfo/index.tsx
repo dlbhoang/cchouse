@@ -23,7 +23,7 @@ type Props = {
   onDuplicatesChange?: (duplicates: IPropCheckAddress[]) => void;
 };
 const addressField = <K extends keyof IPropRequest["PropAddress"]>(name: K): ["PropAddress", K] => ["PropAddress", name];
-const addressNumberPattern = /^\d+[A-Z]?(?:\/\d+[A-Z]?)*(?:-\d+[A-Z]?(?:\/\d+[A-Z]?)*)?$/;
+const addressNumberPattern = /^[A-Z]?\d+[A-Z]?(?:\/[A-Z]?\d+[A-Z]?)*(?:-[A-Z]?\d+[A-Z]?(?:\/[A-Z]?\d+[A-Z]?)*)?$/;
 const addressNumberRules = (required: boolean) => [
   ...(required ? [{ required: true, message: "Vui lòng nhập số nhà." }] : []),
   {
@@ -66,6 +66,9 @@ const PropAddressInfo = ({ form, model, showInlineMap, onOpenMap, onDuplicatesCh
     if (form.getFieldValue(addressField("HasOfficialAddress")) === undefined)
       form.setFieldValue(addressField("HasOfficialAddress"), true);
   }, [after, form]);
+
+  // Ô quận ẩn còn giữ quận sau sáp nhập; quay về địa chỉ cũ phải trả lại để tra trùng và lưu đúng.
+  const restoreOldDistrict = () => form.setFieldValue(addressField("DistrictId"), form.getFieldValue(addressField("OldDistrictId")));
 
   const updateSecondStreet = async (value?: string | number) => {
     form.setFieldsValue({
@@ -134,6 +137,7 @@ const PropAddressInfo = ({ form, model, showInlineMap, onOpenMap, onDuplicatesCh
       {!model?.Id && <><Switch checked={after} onChange={(checked) => {
         // Bỏ mã phường / đường cũ để ô "sau sáp nhập" không hiện nhầm.
         if (checked) form.setFieldsValue({ PropAddress: { ...form.getFieldValue("PropAddress"), WardId: undefined, StreetId: undefined } });
+        if (!checked) restoreOldDistrict();
         setAfter(checked);
       }} aria-label="Nhập từ địa chỉ sau sáp nhập" /><Typography.Text>Nhập từ địa chỉ sau sáp nhập</Typography.Text></>}
     </Space>
@@ -150,6 +154,7 @@ const PropAddressInfo = ({ form, model, showInlineMap, onOpenMap, onDuplicatesCh
           },
         });
       }
+      if (!checked) restoreOldDistrict();
       setAfter(checked);
     }} aria-label="Nhập địa chỉ sau sáp nhập" /><Typography.Text>Nhập địa chỉ sau sáp nhập</Typography.Text></Space>}
     <Row gutter={12} className="address-primary">

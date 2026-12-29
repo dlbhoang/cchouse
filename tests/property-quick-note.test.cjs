@@ -52,6 +52,12 @@ test("parses old-style address parts", () => {
   assert.equal(r.province, "Hồ Chí Minh");
 });
 
+test("keeps a letter before the digits after a slash", () => {
+  const r = parseNote("Bán nhà 212/C68 Nguyễn Trãi, Q1");
+  assert.equal(r.addressNumber, "212/C68");
+  assert.equal(r.street, "Nguyễn Trãi");
+});
+
 test("parses spelled-out address with street keyword", () => {
   const r = parseNote("nhà hẻm đường Lê Văn Sỹ, phường Tân Định, quận Bình Thạnh. Xa lộ Hà Nội gần");
   assert.equal(r.addressNumber, undefined);

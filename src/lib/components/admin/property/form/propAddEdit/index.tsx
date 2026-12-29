@@ -313,10 +313,11 @@ const PropAddEdit = ({
         CustomerPhone: phones,
         PropAddress: {
           ...item.PropAddress,
-          // Ở chế độ địa chỉ cũ, form chỉ có ô Old*; backend đọc WardId/StreetId/AddressNumber.
+          // Ở chế độ địa chỉ cũ, form chỉ có ô Old*; backend đọc DistrictId/WardId/StreetId/AddressNumber.
           ...(item.PropAddress?.IsNewAddress
             ? {}
             : {
+                DistrictId: item.PropAddress?.OldDistrictId as number,
                 WardId: item.PropAddress?.OldWardId as number,
                 StreetId: item.PropAddress?.OldStreetId ?? undefined,
                 AddressNumber: item.PropAddress?.OldAddressNumber ?? undefined,

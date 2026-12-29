@@ -234,6 +234,20 @@ test('property detail keeps current districts and marks the former address', () 
   );
 });
 
+test('house numbers accept a letter before the digits of any part', () => {
+  const source = fs.readFileSync('src/lib/components/admin/property/form/propAddEdit/addressInfo/index.tsx', 'utf8');
+  const pattern = vm.runInNewContext(source.match(/const addressNumberPattern = (\/.*\/);/)[1]);
+  for (const value of ['212/C68', 'C68/12', '235A', '12/3B-14/5', '2']) assert.match(value, pattern);
+  for (const value of ['ABC', '212/', '212/C', '12 34', 'E2E-77DE7F2C']) assert.doesNotMatch(value, pattern);
+});
+
+test('old address mode sends the old district together with the old ward', () => {
+  const editor = fs.readFileSync('src/lib/components/admin/property/form/propAddEdit/index.tsx', 'utf8');
+  assert.match(editor, /DistrictId: item\.PropAddress\?\.OldDistrictId as number,\s*WardId: item\.PropAddress\?\.OldWardId as number/);
+  const address = fs.readFileSync('src/lib/components/admin/property/form/propAddEdit/addressInfo/index.tsx', 'utf8');
+  assert.equal(address.match(/if \(!checked\) restoreOldDistrict\(\);/g)?.length, 2);
+});
+
 test('switching to merged address copies house number from the old field', () => {
   const addressSource = fs.readFileSync(
     'src/lib/components/admin/property/form/propAddEdit/addressInfo/index.tsx',
