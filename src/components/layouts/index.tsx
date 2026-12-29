@@ -129,6 +129,9 @@ const getPageLayout = (pathname: string | null) => {
 const RootLayout = ({ children, session }: LayoutProps) => {
   const sessionUser = session?.user as any;
   const [serverConfigOpen, setServerConfigOpen] = useState(false);
+  // Popup lúc vào trang hiện lần lượt: sinh nhật, lịch nghỉ, thông báo mới.
+  const [birthdayDone, setBirthdayDone] = useState(false);
+  const [holidayDone, setHolidayDone] = useState(false);
   const [mustChangePassword, setMustChangePassword] = useState(
     Boolean(
       sessionUser?.MustChangePassword ?? sessionUser?.mustChangePassword
@@ -261,9 +264,10 @@ const RootLayout = ({ children, session }: LayoutProps) => {
               <NewNotificationPopup
                 userId={session.user.Id}
                 roleId={Number(session.user.RoleId)}
+                hold={!holidayDone}
               />
-              <BirthdayNotificationPopup userId={session.user.Id} />
-              <HolidayNoticePopup userId={session.user.Id} />
+              <BirthdayNotificationPopup userId={session.user.Id} onDone={() => setBirthdayDone(true)} />
+              {birthdayDone && <HolidayNoticePopup userId={session.user.Id} onDone={() => setHolidayDone(true)} />}
               <ChatWidget />
             </>
           )}

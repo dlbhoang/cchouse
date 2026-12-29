@@ -7,10 +7,10 @@ import type { INotiUserResponse } from '@/services/api/notifications/INoti';
 import { isBirthdayNotification } from '@/services/api/notifications/notification-types';
 import { waitUnreadOnLoad } from '@/services/api/notifications/unread-on-load';
 
-type Props = { userId: number | string };
+type Props = { userId: number | string; onDone: () => void };
 
 // Each birthday notice (ReferenceId is per person and day) shows once per
-// browser: auto-closing or pressing X both count as seen.
+// browser: auto-closing counts as seen, and pressing X closes and marks all of them.
 const seenStorageKey = (userId: number | string) => `cchouse-birthday-popup-seen:${userId}`;
 const AUTO_CLOSE_MS = 3000;
 const SIGNATURE = 'Trân trọng, Ban Lãnh Đạo & Đồng Nghiệp';
@@ -24,10 +24,10 @@ function readSeen(userId: number | string): string[] {
   }
 }
 
-function markSeen(userId: number | string, key: string) {
+function markSeen(userId: number | string, keys: string[]) {
   try {
-    const seen = readSeen(userId).filter((item) => item !== key);
-    window.localStorage.setItem(seenStorageKey(userId), JSON.stringify([...seen, key].slice(-200)));
+    const seen = readSeen(userId).filter((item) => !keys.includes(item));
+    window.localStorage.setItem(seenStorageKey(userId), JSON.stringify([...seen, ...keys].slice(-200)));
   } catch {
     // Storage may be blocked; the popup then just shows once per page load.
   }
@@ -36,10 +36,11 @@ function markSeen(userId: number | string, key: string) {
 const popupKey = (item: INotiUserResponse) =>
   item.Notification.ReferenceId || String(item.Notification.Id);
 
-export default function BirthdayNotificationPopup({ userId }: Props) {
-  const [queue, setQueue] = useState<INotiUserResponse[]>([]);
+export default function BirthdayNotificationPopup({ userId, onDone }: Props) {
+  const [items, setItems] = useState<INotiUserResponse[]>();
+  const [index, setIndex] = useState(0);
   const checkedRef = useRef(false);
-  const notification = queue[0];
+  const notification = items?.[index];
 
   useEffect(() => {
     if (!userId || checkedRef.current) return;
@@ -48,7 +49,7 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
     void waitUnreadOnLoad(userId)
       .then((response) => {
         const seen = new Set(readSeen(userId));
-        setQueue(
+        setItems(
           (response.data ?? [])
             .filter((item) => isBirthdayNotification(item.Notification) && !seen.has(popupKey(item)))
             .sort((a, b) => b.Notification.Id - a.Notification.Id),
@@ -56,17 +57,27 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
       })
       .catch(() => {
         // The notification center remains available if this optional popup fails.
+        setItems([]);
       });
   }, [userId]);
 
   useEffect(() => {
+    if (items && !notification) onDone();
+  }, [items, notification, onDone]);
+
+  useEffect(() => {
     if (!notification) return;
-    markSeen(userId, popupKey(notification));
-    const timer = window.setTimeout(() => setQueue((items) => items.slice(1)), AUTO_CLOSE_MS);
+    markSeen(userId, [popupKey(notification)]);
+    const timer = window.setTimeout(() => setIndex((current) => current + 1), AUTO_CLOSE_MS);
     return () => window.clearTimeout(timer);
   }, [notification, userId]);
 
-  if (!notification) return null;
+  if (!items || !notification) return null;
+
+  const closeAll = () => {
+    markSeen(userId, items.map(popupKey));
+    setIndex(items.length);
+  };
 
   const item = notification.Notification;
   const isUpcoming = item.ReferenceId?.endsWith(':tomorrow') ?? false;
@@ -187,10 +198,15 @@ export default function BirthdayNotificationPopup({ userId }: Props) {
           )}
 
         </div>
+        {items.length > 1 && (
+          <span className="absolute left-3 top-3 z-20 rounded-full bg-black/50 px-2.5 py-0.5 text-xs font-semibold text-white">
+            {index + 1}/{items.length}
+          </span>
+        )}
         <button
           type="button"
           aria-label="Đóng thông báo sinh nhật"
-          onClick={() => setQueue((items) => items.slice(1))}
+          onClick={closeAll}
           className="absolute -right-3 -top-3 z-20 rounded-full bg-white p-2 text-neutral-700 shadow-md transition hover:bg-neutral-100"
         >
           <X size={18} aria-hidden="true" />
