@@ -18,3 +18,7 @@ test('checkbox label says it remembers the email, not the password', () => {
   assert.match(src, /Nhớ email đăng nhập/);
   assert.doesNotMatch(src, /Nhớ mật khẩu/);
 });
+
+test('failed login never calls logout, which would reload the page and wipe the message', () => {
+  assert.doesNotMatch(src, /performLogout|signOut/);
+});

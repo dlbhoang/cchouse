@@ -9,7 +9,6 @@ import { NotiBase } from '@/lib/components/shared/NotiBase';
 import { AppRoutes } from '@/lib/core/configs/appRoutes';
 import { IUserLogin } from '@/lib/interfaces/IUser';
 import { usePropStore } from '@/lib/stored';
-import { performLogout } from '@/services/auth/logout';
 
 const { Text, Link } = Typography;
 const rememberedLoginKey = 'cchouse-remembered-login';
@@ -48,11 +47,11 @@ const parseAuthError = (error: string): string => {
 const hasMustChangePassword = (user?: any) =>
   Boolean(user?.MustChangePassword ?? user?.mustChangePassword ?? false);
 
-const showRejectedAccount = async (error: string, onModeChange: () => void) => {
+// Đăng nhập thất bại nên chưa có phiên: gọi đăng xuất ở đây sẽ bị 401, trang tải lại và mất hộp thoại.
+const showRejectedAccount = (error: string, onModeChange: () => void) => {
   const rejectedPrefix = 'Tài khoản bị từ chối|';
   if (error.startsWith(rejectedPrefix)) {
     const [, reason, rejectedBy, rejectedAt] = error.split('|');
-    await performLogout({ redirect: false });
     LucideModal.info({
       title: 'Tài khoản bị từ chối',
       content: (
@@ -79,7 +78,6 @@ const showRejectedAccount = async (error: string, onModeChange: () => void) => {
     error.toLowerCase().includes('device') ||
     error.toLowerCase().includes('already logged in')
   ) {
-    await performLogout({ redirect: false });
     LucideModal.warning({
       title: 'Tài khoản đang được sử dụng',
       content:
@@ -205,7 +203,7 @@ const LoginForm = ({
           result?.error === 'CredentialsSignin'
             ? await getLoginErrorMessage(values)
             : (result?.error ?? '');
-        const rejected = await showRejectedAccount(loginError, onModeChange);
+        const rejected = showRejectedAccount(loginError, onModeChange);
         if (!rejected) NotiBase('error', parseAuthError(loginError));
         setLoading(false);
       }
