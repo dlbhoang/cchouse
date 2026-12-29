@@ -1422,8 +1422,8 @@
   white-space: nowrap;
 }
 
-.admin-map-page .leaflet-tooltip-right.admin-map-archipelago-label::before {
-  border-right-color: #075b68;
+.admin-map-page .leaflet-tooltip-top.admin-map-archipelago-label::before {
+  border-top-color: #075b68;
 }
 
 .admin-map-page .marker-cluster-small,

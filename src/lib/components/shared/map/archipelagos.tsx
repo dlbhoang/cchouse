@@ -1,42 +1,55 @@
-import { CircleMarker, Pane, Rectangle, Tooltip } from 'react-leaflet';
+import { Fragment, useEffect, useState } from 'react';
+import {
+  CircleMarker,
+  Pane,
+  Polygon,
+  Rectangle,
+  Tooltip,
+  useMap,
+} from 'react-leaflet';
+import shapes from './archipelagos.json';
 
-type MapPosition = [number, number];
+type Point = [number, number];
+type Area = { hull: Point[]; outer: Point[]; shapes: Point[][] };
+type Island = [name: string, lat: number, lng: number];
 
-const vietnameseArchipelagoes: {
+const ARCHIPELAGOS: {
   name: string;
-  islands: MapPosition[];
-  labelAt: MapPosition;
+  /** Đường bao minh hoạ, không phải đường cơ sở chính thức; hình đảo và rạn rút gọn từ OpenStreetMap. */
+  area: Area;
+  /** Tên đặt xen kẽ trái, phải theo thứ tự để hai đảo gần nhau không đè chữ. */
+  islands: Island[];
   /** Vùng biển che tên và đường ranh của nền OSM; không chạm Hải Nam, Palawan, Borneo. */
-  cover: [MapPosition, MapPosition];
+  cover: [[number, number], [number, number]];
 }[] = [
   {
-    name: 'Quần đảo Hoàng Sa (Việt Nam)',
+    name: 'Quần đảo Hoàng Sa',
+    area: shapes.hoangSa as unknown as Area,
     islands: [
-      [16.83, 112.33],
-      [16.67, 112.72],
-      [16.54, 111.6],
-      [16.47, 111.73],
-      [15.78, 111.2],
+      ['Phú Lâm', 16.83, 112.33],
+      ['Linh Côn', 16.67, 112.72],
+      ['Hoàng Sa', 16.54, 111.6],
+      ['Quang Hòa', 16.45, 111.71],
+      ['Tri Tôn', 15.78, 111.2],
     ],
-    labelAt: [16.83, 112.33],
     cover: [
       [14.9, 110.6],
       [17.9, 115.7],
     ],
   },
   {
-    name: 'Quần đảo Trường Sa (Việt Nam)',
+    name: 'Quần đảo Trường Sa',
+    area: shapes.truongSa as unknown as Area,
     islands: [
-      [11.43, 114.36],
-      [11.05, 114.28],
-      [10.38, 114.37],
-      [10.18, 114.37],
-      [9.89, 114.33],
-      [8.86, 112.22],
-      [8.64, 111.92],
-      [7.89, 112.92],
+      ['Song Tử Tây', 11.43, 114.33],
+      ['Thị Tứ', 11.05, 114.28],
+      ['Ba Bình', 10.38, 114.37],
+      ['Nam Yết', 10.18, 114.37],
+      ['Sinh Tồn', 9.89, 114.33],
+      ['Đá Tây', 8.86, 112.22],
+      ['Trường Sa', 8.64, 111.92],
+      ['An Bang', 7.89, 112.92],
     ],
-    labelAt: [11.05, 114.28],
     cover: [
       [7.2, 111.2],
       [12, 116.4],
@@ -44,56 +57,130 @@ const vietnameseArchipelagoes: {
   },
 ];
 
+const ISLAND_NAME_ZOOM = 7;
+
+/** Giữa cạnh trên của đường bao. */
+const labelPosition = ({ outer }: Area): Point => {
+  const lngs = outer.map(([, lng]) => lng);
+  return [
+    Math.max(...outer.map(([lat]) => lat)),
+    (Math.min(...lngs) + Math.max(...lngs)) / 2,
+  ];
+};
+
+/** Màu biển của nền OSM. */
+const seaFill = { stroke: false, fillColor: '#aad3df', fillOpacity: 1 };
+
 /** coverBasemap: bật khi bản đồ hiện nguyên nền OSM, vì nền ghi tên Trung Quốc (西沙区, 南沙区). */
-const Archipelagos = ({ coverBasemap = false }: { coverBasemap?: boolean }) => (
-  <>
-    {coverBasemap && (
-      // 250: trên ô nền (200), dưới ranh giới và ghim (400 trở lên)
-      <Pane name="archipelago-cover" style={{ zIndex: 250 }}>
-        {vietnameseArchipelagoes.map(({ name, cover }) => (
-          <Rectangle
-            key={name}
-            bounds={cover}
+const Archipelagos = ({ coverBasemap = false }: { coverBasemap?: boolean }) => {
+  const map = useMap();
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useEffect(() => {
+    const update = () => setZoom(map.getZoom());
+    map.on('zoomend', update);
+    update();
+    return () => {
+      map.off('zoomend', update);
+    };
+  }, [map]);
+
+  return (
+    <>
+      {coverBasemap && (
+        // 250: trên ô nền (200), dưới ranh giới và ghim (400 trở lên)
+        <Pane name="archipelago-cover" style={{ zIndex: 250 }}>
+          {ARCHIPELAGOS.map(({ name, cover, area }) => (
+            <Fragment key={name}>
+              <Rectangle
+                bounds={cover}
+                interactive={false}
+                pathOptions={seaFill}
+              />
+              <Polygon
+                positions={area.outer}
+                interactive={false}
+                pathOptions={seaFill}
+              />
+            </Fragment>
+          ))}
+        </Pane>
+      )}
+      {ARCHIPELAGOS.map(({ name, area, islands }) => (
+        <Fragment key={name}>
+          <Polygon
+            positions={area.outer}
             interactive={false}
-            // màu biển của nền OSM
-            pathOptions={{
-              stroke: false,
-              fillColor: '#aad3df',
-              fillOpacity: 1,
-            }}
+            pathOptions={{ color: '#2563eb', weight: 1.5, fill: false }}
           />
-        ))}
-      </Pane>
-    )}
-    {vietnameseArchipelagoes.map(({ name, islands, labelAt }) =>
-      islands.map((position) => (
-        <CircleMarker
-          key={position.join()}
-          center={position}
-          radius={4}
-          interactive={false}
-          pathOptions={{
-            color: '#075b68',
-            weight: 1.5,
-            fillColor: '#13b7c5',
-            fillOpacity: 0.95,
-          }}
-        >
-          {position.join() === labelAt.join() && (
+          <Polygon
+            positions={area.hull}
+            interactive={false}
+            pathOptions={{
+              color: '#dc2626',
+              weight: 2,
+              fillColor: '#60a5fa',
+              fillOpacity: 0.2,
+            }}
+          >
             <Tooltip
+              position={labelPosition(area)}
               permanent
-              direction="right"
-              offset={[8, 0]}
+              direction="top"
               opacity={1}
               className="admin-map-archipelago-label"
             >
-              {name}
+              <strong style={{ fontSize: 14, color: '#075b68' }}>
+                {name} (Việt Nam)
+              </strong>
             </Tooltip>
-          )}
-        </CircleMarker>
-      ))
-    )}
-  </>
-);
+          </Polygon>
+          <Polygon
+            positions={area.shapes.map((ring) => [ring])}
+            interactive={false}
+            pathOptions={{
+              color: '#1d4ed8',
+              weight: 1.5,
+              fillColor: '#1d4ed8',
+              fillOpacity: 0.9,
+            }}
+          />
+          {area.hull.map((point) => (
+            <CircleMarker
+              key={point.join()}
+              center={point}
+              radius={zoom < 6 ? 3 : 6}
+              interactive={false}
+              pathOptions={{ stroke: false, fillColor: '#f15a2e', fillOpacity: 1 }}
+            />
+          ))}
+          {zoom >= ISLAND_NAME_ZOOM &&
+            islands.map(([island, lat, lng], index) => (
+              <CircleMarker
+                key={island}
+                center={[lat, lng]}
+                radius={3}
+                interactive={false}
+                pathOptions={{
+                  color: '#fff',
+                  weight: 1,
+                  fillColor: '#1e3a8a',
+                  fillOpacity: 1,
+                }}
+              >
+                <Tooltip
+                  permanent
+                  direction={index % 2 ? 'right' : 'left'}
+                  offset={[index % 2 ? 6 : -6, 0]}
+                  opacity={1}
+                >
+                  {island}
+                </Tooltip>
+              </CircleMarker>
+            ))}
+        </Fragment>
+      ))}
+    </>
+  );
+};
 
 export default Archipelagos;
