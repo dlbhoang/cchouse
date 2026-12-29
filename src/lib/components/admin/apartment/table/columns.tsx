@@ -38,7 +38,10 @@ const columns = ({ opts, onDelete }: Props): ColumnsType<IApartmentResponse> => 
     title: "Loại hình",
     dataIndex: "DisplayTypes",
     width: "12%",
-    render: (value?: string[]) => value?.join(", ") || "—",
+    render: (value?: string[]) => {
+      const types = value?.join(", ");
+      return types ? <span className="line-clamp-2" title={types}>{types}</span> : "—";
+    },
   },
   { title: "Pháp lý", dataIndex: "LawName", width: "10%", render: (value) => value || "—" },
   { title: "Chủ đầu tư", dataIndex: "Investor", width: "12%", render: (value) => value || "—" },
