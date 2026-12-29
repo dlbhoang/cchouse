@@ -83,7 +83,8 @@ export function StaffTab() {
         onChange={(day) => setDate(day.format(DAY))}
       />
       <TableBase
-        data={data?.data ?? []}
+        // TableBase lấy "Id" làm khóa dòng.
+        data={data?.data.map((x) => ({ ...x, Id: x.UserAdminId })) ?? []}
         cols={columns}
         loading={isLoading}
         searchOptions={{ pageIndex: 1, pageSize: 1000 }}

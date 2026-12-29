@@ -57,7 +57,11 @@ test("lookups are fetched once per user and refetched when stale or forced", asy
   }).useAdminContext;
   const perLoad = 9;
 
-  await store.getState().init({ userId: 1 });
+  await store.getState().init({ userId: 0 });
+  assert.equal(calls, perLoad - 1, "no role request without the role permission");
+  calls = 0;
+
+  await store.getState().init({ userId: 1, readRoles: true });
   assert.equal(calls, perLoad);
   await store.getState().init({ userId: 1 });
   assert.equal(calls, perLoad, "fresh cache for the same user is reused");
