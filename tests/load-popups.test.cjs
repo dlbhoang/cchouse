@@ -18,3 +18,7 @@ test('popups open one after another: birthday, holiday, then new notification', 
   assert.match(read('holiday-notice-popup.tsx'), /if \(!isLoading && !visible\) onDone\(\)/);
   assert.match(read('new-notification-popup.tsx'), /if \(!notification \|\| hold\) return null/);
 });
+
+test('birthday popup skips notices from earlier days', () => {
+  assert.match(read('birthday-notification-popup.tsx'), /dayjs\(item\.Notification\.CreatedDate\)\.isSame\(dayjs\(\), 'day'\)/);
+});

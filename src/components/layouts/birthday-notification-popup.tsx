@@ -1,5 +1,6 @@
 'use client';
 
+import dayjs from 'dayjs';
 import { Cake, X } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
@@ -51,7 +52,13 @@ export default function BirthdayNotificationPopup({ userId, onDone }: Props) {
         const seen = new Set(readSeen(userId));
         setItems(
           (response.data ?? [])
-            .filter((item) => isBirthdayNotification(item.Notification) && !seen.has(popupKey(item)))
+            .filter(
+              (item) =>
+                isBirthdayNotification(item.Notification) &&
+                // "Hôm nay", "ngày mai" chỉ đúng trong ngày tạo; lời chúc cũ vẫn còn trong chuông.
+                dayjs(item.Notification.CreatedDate).isSame(dayjs(), 'day') &&
+                !seen.has(popupKey(item)),
+            )
             .sort((a, b) => b.Notification.Id - a.Notification.Id),
         );
       })
