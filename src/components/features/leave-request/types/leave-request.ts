@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import * as z from 'zod';
 
 export const LeaveRequestSchema = z
@@ -21,3 +22,10 @@ export const LeaveRequestSchema = z
   });
 
 export type ILeaveRequest = z.infer<typeof LeaveRequestSchema>;
+
+/** Gửi ngày không kèm giờ: Date tự đổi sang UTC nên 0h giờ Việt Nam thành hôm trước. */
+export const toLeavePayload = (data: ILeaveRequest) => ({
+  ...data,
+  StartDate: dayjs(data.StartDate).format('YYYY-MM-DD'),
+  EndDate: dayjs(data.EndDate).format('YYYY-MM-DD'),
+});

@@ -16,7 +16,7 @@ import { DatePicker } from "@/lib/components/antd-lucide";
 import { useAdminContext } from "@/lib/stored";
 import { calculateDuration } from "@/lib/utils";
 import { axiosClient } from "@/services/api/api_config";
-import { type ILeaveRequest, LeaveRequestSchema } from "../types/leave-request";
+import { type ILeaveRequest, LeaveRequestSchema, toLeavePayload } from "../types/leave-request";
 
 type Props = { isOpen: boolean; onClose: () => void };
 
@@ -44,7 +44,7 @@ export default function LeaveRequestCreate({ isOpen, onClose }: Props) {
   const submit = async (data: ILeaveRequest) => {
     setSubmitError("");
     try {
-      await axiosClient.post(leaveRequestRoutes.base, data);
+      await axiosClient.post(leaveRequestRoutes.base, toLeavePayload(data));
       mutate((key) =>
         typeof key === "string"
           ? key.startsWith(leaveRequestRoutes.base) || key.startsWith(leaveRequestRoutes.count)
