@@ -96,7 +96,8 @@ const AddUserAdminPage = ({ id }: { id?: string }) => {
         values.Avatar as UploadFile[] | undefined,
         IdentityFrontImage,
         IdentityBackImage,
-        values.Images as UploadFile[] | undefined,
+        // Khi sửa, hồ sơ công việc được để trống.
+        ...(isEdit && !values.Images?.length ? [] : [values.Images as UploadFile[] | undefined]),
       ];
       if (!requiredUploads.every(fileServices.areFilesUploaded)) {
         message.error('Vui lòng đợi tải tất cả tệp bắt buộc lên thành công');
@@ -222,6 +223,7 @@ const AddUserAdminPage = ({ id }: { id?: string }) => {
                   form={form}
                   hideAvatar={false}
                   section="employee"
+                  isEdit={isEdit}
                 />
               ),
             },
@@ -241,7 +243,7 @@ const AddUserAdminPage = ({ id }: { id?: string }) => {
               key: 'access',
               label: '3. Thông tin hoạt động / Quyền lợi',
               forceRender: true,
-              children: <UserAccessForm form={form} isCreatePage workTime={workTime} />,
+              children: <UserAccessForm form={form} isCreatePage isEdit={isEdit} workTime={workTime} />,
             },
             {
               key: 'identity',
@@ -268,7 +270,7 @@ const AddUserAdminPage = ({ id }: { id?: string }) => {
                     getValueFromEvent={(event) =>
                       Array.isArray(event) ? event : event?.fileList
                     }
-                    rules={[
+                    rules={isEdit ? [] : [
                       {
                         required: true,
                         type: 'array',

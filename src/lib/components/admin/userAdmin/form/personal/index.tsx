@@ -21,6 +21,7 @@ import { fileServices } from '@/services/api/services/fileServices';
 type Props = {
   form: FormInstance;
   hideAvatar: boolean;
+  isEdit?: boolean;
   section?: 'all' | 'employee' | 'contact' | 'identity' | 'benefits';
 };
 const { Option } = LucideSelect;
@@ -31,7 +32,7 @@ const colResponsive = {
   xs: 24,
 };
 
-const PersonalForm = ({ form, hideAvatar, section = 'all' }: Props) => {
+const PersonalForm = ({ form, hideAvatar, section = 'all', isEdit = false }: Props) => {
   const { enumList } = useAdminContext();
   const sex = enumList.Sex;
 
@@ -486,7 +487,7 @@ const PersonalForm = ({ form, hideAvatar, section = 'all' }: Props) => {
             name="MaritalStatus"
             rules={[
               {
-                required: section === 'employee',
+                required: section === 'employee' && !isEdit,
                 message: 'Vui lòng chọn tình trạng hôn nhân',
               },
             ]}

@@ -18,6 +18,7 @@ import { DEFAULT_WORK_TIME } from "@/lib/core/utils/work-time";
 import type { IWorkTime } from "@/lib/interfaces/base/IBase";
 import { useAdminContext } from "@/lib/stored";
 import { ETransType } from "@/lib/core/enum";
+import departmentApi from "@/services/api/departmentApi";
 import { BrokerFields } from "./BrokerFields";
 import { JOB_RENT, JOB_SALE, jobsOf } from "./broker";
 
@@ -27,6 +28,8 @@ const HCM_PROVINCE_ID = 1;
 type Props = {
   form: FormInstance;
   isCreatePage?: boolean;
+  /** Hồ sơ cũ thiếu công việc, lương, du lịch vẫn phải lưu được. */
+  isEdit?: boolean;
   workTime?: IWorkTime;
 };
 
@@ -45,14 +48,22 @@ const positionProps = {
   getValueProps: (value?: string) => ({ value: value ? value.split(", ") : [] }),
   normalize: (values: string[]) => values.join(", "),
 };
-const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TIME }: Props) => {
+// API giữ giá trị cũ khi nhận null, nên bỏ chọn phải gửi chuỗi rỗng.
+const departmentProps = {
+  getValueProps: (value?: string) => ({ value: value || undefined }),
+  normalize: (value?: string) => value ?? "",
+};
+const UserAccessForm = ({ form, isCreatePage = false, isEdit = false, workTime = DEFAULT_WORK_TIME }: Props) => {
   const accessColResponsive = isCreatePage
     ? { xl: 6, lg: 12, xs: 12 }
     : colResponsive;
   const roleWatch = Form.useWatch("RoleId", form);
   const { roles } = useAdminContext();
+  const { data: departments, isLoading: loadingDepartments } = departmentApi.useGet("", true, 1, 1000);
   const selectedRole = roles.find((role) => role.Id === Number(roleWatch));
-  const isSales = selectedRole?.Name?.toLocaleLowerCase("vi").includes("kinh doanh")
+  // Cùng luật với tblRole.RequiresPracticeCertificate ở API: trợ lý kinh doanh không cần chứng chỉ.
+  const roleName = selectedRole?.Name?.trim().toLocaleLowerCase("vi") ?? "";
+  const isSales = (roleName.includes("kinh doanh") && !roleName.startsWith("trợ lý"))
     || selectedRole?.Code?.toUpperCase() === "NVKD";
   const transTypesWatch: number[] = Form.useWatch(
     ["UserAccess", "TransTypes"],
@@ -84,6 +95,18 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
       </Col>
     );
 
+  const departmentItem = (
+    <Form.Item label="Phòng ban" name="Department" {...departmentProps}>
+      <Select
+        placeholder="Chọn phòng ban"
+        allowClear
+        showSearch
+        loading={loadingDepartments}
+        options={departments?.data.map(({ Name }) => ({ value: Name, label: Name }))}
+      />
+    </Form.Item>
+  );
+
   if (isCreatePage) {
     return (
       <>
@@ -99,6 +122,9 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
           </Col>
           {hiddenAdminRole}
           <Col xl={6} lg={12} xs={24}>
+            {departmentItem}
+          </Col>
+          <Col xl={6} lg={12} xs={24}>
             <Form.Item
               label="Quản lý bởi"
               name="ManagedBy"
@@ -113,7 +139,7 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
               name="Position"
               rules={[
                 {
-                  required: true,
+                  required: !isEdit,
                   whitespace: true,
                   message: "Vui lòng chọn công việc phụ trách",
                 },
@@ -146,7 +172,7 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
             <Form.Item
               label="Lương cơ bản"
               name="Salary"
-              rules={[{ required: true, message: "Vui lòng nhập lương cơ bản" }]}
+              rules={[{ required: !isEdit, message: "Vui lòng nhập lương cơ bản" }]}
             >
               <PriceAutoComplete placeholder="0" />
             </Form.Item>
@@ -176,7 +202,7 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
             <Form.Item
               label="Du lịch"
               name="TravelBenefit"
-              rules={[{ required: true, message: "Vui lòng chọn chế độ du lịch" }]}
+              rules={[{ required: !isEdit, message: "Vui lòng chọn chế độ du lịch" }]}
             >
               <Radio.Group>
                 <Radio value>Có</Radio>
@@ -233,9 +259,7 @@ const UserAccessForm = ({ form, isCreatePage = false, workTime = DEFAULT_WORK_TI
       </Col>
       {hiddenAdminRole}
       <Col {...colResponsive} xs={24}>
-        <Form.Item label="Phòng ban" name="Department" rules={[{ max: 200, message: "Phòng ban tối đa 200 ký tự" }]}>
-          <Input maxLength={200} />
-        </Form.Item>
+        {departmentItem}
       </Col>
       <Col {...colResponsive} xs={24}>
         <Form.Item
