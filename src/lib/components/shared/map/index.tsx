@@ -16,6 +16,7 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
+import Archipelagos from "./archipelagos";
 
 const POSITION_CLASSES = {
   bottomleft: "leaflet-bottom leaflet-left",
@@ -129,6 +130,7 @@ const BaseMap = ({
           <div className="leaflet-control ">{searchItem}</div>
         </div>
       )}
+      <Archipelagos />
       {children}
       <VNMap
         position={position ? L.latLng(position) : undefined}

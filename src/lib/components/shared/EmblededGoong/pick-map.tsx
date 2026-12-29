@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import Archipelagos from "@/lib/components/shared/map/archipelagos";
 
 type Point = { lat: number; lng: number };
 type Props = { position?: Point; onPick: (point: Point) => void };
@@ -21,6 +22,7 @@ export default function PickMap({ position, onPick }: Props) {
   return (
     <MapContainer center={position ?? HCM} zoom={position ? 17 : 12} className="property-location-map__leaflet">
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
+      <Archipelagos coverBasemap />
       <PickLayer position={position} onPick={onPick} />
     </MapContainer>
   );

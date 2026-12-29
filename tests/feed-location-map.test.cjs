@@ -26,6 +26,7 @@ const passthrough = ({children})=>React.createElement('div',null,children);
 const leaflet = {MapContainer:passthrough,Marker:passthrough,Popup:passthrough,Tooltip:passthrough,TileLayer:()=>null,useMap:()=>({})};
 const map = {exports:{},require:name=>{
   if(name==='react-leaflet')return leaflet;
+  if(name.endsWith('/archipelagos'))return {__esModule:true,default:()=>null};
   if(name==='leaflet')return {divIcon:()=>({})};
   if(name==='antd')return {Dropdown:passthrough};
   if(name.endsWith('.css'))return {};

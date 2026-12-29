@@ -4,6 +4,7 @@ import { Dropdown } from "antd";
 import L from "leaflet";
 import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import Archipelagos from "@/lib/components/shared/map/archipelagos";
 import type { IFeedResponse } from "@/services/api/feed/IFeed";
 
 type Props = { data: IFeedResponse; position: {lat: number; lng: number} };
@@ -19,6 +20,7 @@ function MapContent({ data, position }: Props) {
   useEffect(() => { marker.current?.openPopup(); }, []);
   return <>
     <TileLayer key={layer} url={tiles[layer]} attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
+    <Archipelagos coverBasemap />
     <Marker position={position} icon={point} ref={marker} alt="Vị trí bất động sản" title="Xem thông tin bất động sản">
       <Tooltip permanent direction="top" offset={[0,-3]} className="feed-location-price">{p.HiddenPrice ? "Thoả thuận" : p.DisplayPrice || "—"}</Tooltip>
       <Popup className="feed-location-popup" maxWidth={360} minWidth={220} closeButton={false} autoPanPadding={[60,60]}>

@@ -1246,6 +1246,7 @@
   background: #eaf0ed;
 }
 
+.admin-map-page .leaflet-archipelago-cover-pane,
 .admin-map-page .leaflet-tile {
   filter: saturate(0.58) brightness(1.08) contrast(0.94);
 }
