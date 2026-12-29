@@ -1,4 +1,5 @@
-import { Button, Input, Modal, message } from "antd";
+import { Button, Input, Modal, message, Space } from "antd";
+import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { IStreetResponse } from "@/lib/interfaces/ConfigAddress/IConfigAddress";
@@ -12,6 +13,8 @@ type Props = SelectType & {
   /** Quận/huyện cũ: đường cũ chưa gắn phường được liệt kê theo quận. */
   districtId?: string | number | null;
   allowProposal?: boolean;
+  /** Nút + cạnh ô để đề xuất tên đường chưa có trong danh mục. */
+  proposalButton?: boolean;
 };
 
 export const StreetSelect = ({
@@ -22,6 +25,7 @@ export const StreetSelect = ({
   scopeByWard = false,
   districtId,
   allowProposal = false,
+  proposalButton = false,
   onChange,
   ...props
 }: Props) => {
@@ -118,6 +122,12 @@ export const StreetSelect = ({
     }
   };
 
+  const openProposal = () => {
+    setProposalName(searchText.trim());
+    setProposalReason("");
+    setProposalOpen(true);
+  };
+
   const emptyContent = parentVal ? (
     <div className="flex flex-col items-center gap-2 p-2 text-center">
       <span>Danh mục chưa có tên đường phù hợp với phường/xã đã chọn.</span>
@@ -125,11 +135,7 @@ export const StreetSelect = ({
         <Button
           type="link"
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => {
-            setProposalName(searchText.trim());
-            setProposalReason("");
-            setProposalOpen(true);
-          }}
+          onClick={openProposal}
         >
           Đề xuất bổ sung tên đường
         </Button>
@@ -137,8 +143,7 @@ export const StreetSelect = ({
     </div>
   ) : undefined;
 
-  return (
-    <>
+  const select = (
       <SelectBase
         value={value}
         mode={mode}
@@ -155,6 +160,23 @@ export const StreetSelect = ({
         notFoundContent={!loading ? emptyContent : undefined}
         {...props}
       />
+  );
+
+  return (
+    <>
+      {proposalButton ? (
+        <Space.Compact block>
+          {select}
+          <Button
+            icon={<Plus size={16} />}
+            disabled={!parentVal}
+            aria-label="Đề xuất bổ sung tên đường"
+            title={parentVal ? "Đề xuất bổ sung tên đường" : "Chọn phường / xã trước"}
+            className="!h-10 !w-10"
+            onClick={openProposal}
+          />
+        </Space.Compact>
+      ) : select}
       <Modal
         title="Đề xuất bổ sung tên đường"
         open={proposalOpen}

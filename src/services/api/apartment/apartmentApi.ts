@@ -18,6 +18,10 @@ const apartmentApi = {
     });
   },
 
+  useGetById(id: number) {
+    return useSWR([url, id], () => apartmentApi.getById(id));
+  },
+
   getById(id: number) {
     return axiosClient.get<any, ISingleData<IApartmentResponse>>(
       `${url}/${id}`

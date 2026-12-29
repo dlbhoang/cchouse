@@ -1,69 +1,49 @@
-import { Space, Typography } from "antd";
-import { ColumnsType } from "antd/lib/table";
-import { Key } from "react";
-
-import TableNoPaging from "@/lib/components/shared/TableNoPaging";
-import { CombineAddress } from "@/lib/core/utils/myFormat";
-import { IApartmentResponse } from "@/services/api/apartment/IApartment";
-
-const { Text } = Typography;
-const columns: ColumnsType<IApartmentResponse> = [
-  {
-    title: "Tên chung cư / căn hộ",
-    dataIndex: "Name",
-    render(value, row) {
-      return (
-        <Space direction="vertical">
-          <Text strong>{value}</Text>
-          <Text type="secondary">{CombineAddress({ ...row })}</Text>
-        </Space>
-      );
-    },
-  },
-];
+import "@/lib/components/admin/property/table/property-table.css";
+import "./project-table.css";
+import AdminEmptyState from "@/lib/components/shared/AdminEmptyState";
+import TableBase from "@/lib/components/shared/TableBase";
+import type { AddressOpts } from "@/lib/interfaces/filter/ISearchOptions";
+import type { IApartmentResponse } from "@/services/api/apartment/IApartment";
+import columns from "./columns";
 
 type Props = {
   data: IApartmentResponse[];
+  total: number;
   loading: boolean;
-  defaultSelectRow?: Key[] | undefined;
-  onSelect: (id: number) => void;
+  error: boolean;
+  opts: AddressOpts;
+  onPageChange: (pageIndex: number, pageSize: number) => void;
+  onDelete: (id: number) => Promise<void>;
 };
-export const ApartmentTable = ({
-  data,
-  loading,
-  defaultSelectRow,
-  onSelect,
-}: Props) => {
-  const rowSelection = {
-    onChange: (
-      selectedRowKeys: React.Key,
-      selectedRows: IApartmentResponse[]
-    ) => {
-      console.log(
-        `selectedRowKeys: ${String(selectedRowKeys)}`,
-        "selectedRows: ",
-        selectedRows
-      );
-      onSelect(Number(selectedRowKeys));
-    },
-    getCheckboxProps: (record: IApartmentResponse) => ({
-      name: record.Id,
-    }),
-  };
 
-  return (
-    <TableNoPaging
-      rowSelection={
-        {
-          type: "radio",
-          selectedRowKeys: defaultSelectRow,
-          ...rowSelection,
-        } as any
-      }
-      loading={loading}
-      data={data}
-      cols={columns}
-      onRowClick={(row) => onSelect(row.Id ?? 0)}
-    />
-  );
-};
+export const ApartmentTable = ({ data, total, loading, error, opts, onPageChange, onDelete }: Props) => (
+  <div className="property-table-shell project-table">
+    {!loading && !error && data.length === 0 ? (
+      <AdminEmptyState
+        className="property-empty-state"
+        message="Không có kết quả nào phù hợp"
+        illustration={
+          <div className="property-empty-illustration">
+            <img src="/assets/admin/property-empty-documents.svg" alt="" />
+            <img src="/assets/admin/property-empty-search.svg" alt="" />
+          </div>
+        }
+      />
+    ) : (
+      <TableBase
+        bordered={false}
+        tableLayout="fixed"
+        loading={loading}
+        total={total}
+        searchOptions={opts}
+        data={data}
+        cols={columns({ opts, onDelete })}
+        scrollX="100%"
+        scrollY="max(240px, calc(var(--app-vh100) - 400px))"
+        useCustomPagination
+        mobileCards
+        onPageIndexChange={onPageChange}
+      />
+    )}
+  </div>
+);

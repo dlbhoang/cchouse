@@ -1,0 +1,149 @@
+/* Figma "Danh sách DỰ ÁN": bảng vừa khung, không cuộn ngang. */
+.admin-design-shell .property-table-shell.project-table .ant-table table {
+  min-width: 0;
+}
+
+/* Chỉ có một hàng lọc nên bỏ khung ngoài, giữ viền của hàng. */
+.admin-design-shell .property-filter-list-card.project-filter {
+  padding: 0 !important;
+  border: 0;
+  box-shadow: none;
+}
+
+.project-filter .property-filter-search-row {
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 200px) minmax(140px, 200px) 126px 126px !important;
+}
+
+.admin-design-shell .property-table-shell.project-table .ant-table.ant-table-small .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+  padding-inline: 12px;
+}
+
+.project-filter .project-filter-status {
+  width: 100%;
+  height: 40px;
+}
+
+.project-filter .property-filter-search-row .ant-btn {
+  width: 100%;
+}
+
+.project-filter-more {
+  width: 260px;
+}
+
+.project-name {
+  color: inherit;
+  font-weight: 600;
+}
+
+.project-name:hover {
+  color: #0688f0;
+}
+
+.project-old-address {
+  color: #737373;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.project-units {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.project-unit {
+  padding: 4px 16px;
+  border: 1px solid;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.project-unit--sell {
+  border-color: #22c55d;
+  background: #effdf4;
+  color: #16a34a;
+}
+
+.project-unit--rent {
+  border-color: #3c82f6;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.project-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.project-actions > a {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+@media (max-width: 767px) {
+  .project-filter .property-filter-search-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .project-filter .property-search-combo {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1280px) {
+  .project-filter .property-filter-search-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 126px 126px !important;
+  }
+
+  .project-filter .property-search-combo {
+    grid-column: 1 / -1;
+  }
+
+  .admin-design-shell .property-table-shell.project-table .ant-table.ant-table-small :is(.ant-table-thead > tr > th, .ant-table-tbody > tr:not(.ant-table-measure-row) > td) {
+    padding-inline: 6px;
+    white-space: normal;
+  }
+
+  .project-unit {
+    padding-inline: 8px;
+  }
+}
+
+/* Danh sách căn hộ dùng chung khung bảng với dự án. */
+.unit-link {
+  display: block;
+  color: inherit;
+}
+
+.unit-link:hover {
+  color: #0688f0;
+}
+
+.unit-label {
+  color: #737373;
+}
+
+.unit-table b {
+  font-weight: 600;
+}
+
+.unit-media {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.unit-table .unit-tag {
+  margin: 4px 0 0;
+  white-space: normal;
+}
+
+.unit-table .lucide-phone {
+  fill: currentColor;
+}

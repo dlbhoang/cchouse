@@ -10,6 +10,7 @@ import {
   X,
   Search,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAdminContext } from "@/lib/stored";
 import { AdvPropSearch } from "@/lib/components/shared/MyFormItem/AdvPropSearch";
@@ -25,13 +26,15 @@ import { DirectionSelect } from "@/lib/components/shared/MySelect/DirectionSelec
 import { FurnitureSelect } from "@/lib/components/shared/MySelect/FurnitureSelect";
 import { LawSelect } from "@/lib/components/shared/MySelect/Property/LawsSelect";
 import { LocationSelectCustom } from "@/lib/components/shared/MySelect/Property/LocationSelectCustom";
-import { PropTypeSelect } from "@/lib/components/shared/MySelect/Property/PropTypeSelect";
+import { PropTypeCascader } from "@/lib/components/shared/MySelect/Property/PropTypeCascader";
 import { TransStatusSelect } from "@/lib/components/shared/MySelect/Property/TransStatusSelect";
 import { UserAdminSelect } from "@/lib/components/shared/MySelect/UserAdmin/UserAdminSelect";
+import { AppRoutes } from "@/lib/core/configs/appRoutes";
 import { ETransType } from "@/lib/core/enum";
+import { objToQueryString } from "@/lib/core/utils/app-func";
 import { IPropAdminOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import { additionalFilterSummary, hasAdvancedFilters } from "./activeFilters";
-import { HIDDEN_FIELDS } from "./config";
+import { HIDDEN_FIELDS, SHARED_FIELDS } from "./config";
 import "./property-filter.css";
 
 type DesktopViewProps = {
@@ -39,6 +42,7 @@ type DesktopViewProps = {
   model: IPropAdminOpts;
   handleRefresh: () => void;
   mapMode?: boolean;
+  unitMode?: boolean;
 };
 
 export const DesktopView = ({
@@ -46,8 +50,16 @@ export const DesktopView = ({
   model,
   handleRefresh,
   mapMode = false,
+  unitMode = false,
 }: DesktopViewProps) => {
+  const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
+  // Căn hộ và nhà đất là hai danh sách riêng: chọn loại của bên kia thì mở danh sách đó, giữ các ô lọc chung.
+  const switchList = (ids: number[]) => {
+    const url = unitMode ? AppRoutes.property.url : AppRoutes.apartmentUnit.url;
+    const shared = form.getFieldsValue([...SHARED_FIELDS]);
+    router.push(`${url}?${objToQueryString({ ...shared, PropTypeIds: ids })}`);
+  };
   const { enumList, listUserAdmin } = useAdminContext();
   const additionalFilters = additionalFilterSummary(model, {
     Direction: Object.fromEntries(enumList.Direction.map((item) => [item.Value, item.Name])),
@@ -153,6 +165,7 @@ export const DesktopView = ({
               }
               handleRefresh={handleRefresh}
               showVoice={!mapMode}
+              suggest={!unitMode}
               dropdownAlignOffset={!mapMode ? [-13, 1] : undefined}
             />
           </div>
@@ -208,6 +221,7 @@ export const DesktopView = ({
             locationName="Location"
             locationFeatureName={mapMode ? "LocationFeature" : "LocationFeatures"}
             multipleFeatures={!mapMode}
+            hideFeatures={unitMode}
             mapMode={mapMode}
           />
         </Form.Item>
@@ -224,22 +238,18 @@ export const DesktopView = ({
               </FloatingField>
             </Form.Item>
 
-            <Form.Item
-              name="Direction"
-              className="property-field-item property-direction-item"
-            >
-              <DirectionSelect mode="multiple" placeholder="Hướng" />
-            </Form.Item>
+            <div className="property-field-item property-direction-item">
+              <FloatingField label="Hướng">
+                <Form.Item name="Direction" noStyle>
+                  <DirectionSelect mode="multiple" placeholder="Hướng" />
+                </Form.Item>
+              </FloatingField>
+            </div>
 
             <div className="property-field-item property-proptype-item">
-              <FloatingField label="Loại BĐS">
+              <FloatingField label={unitMode ? "Loại chung cư" : "Loại BĐS"} required={unitMode}>
                 <Form.Item name="PropTypeIds" noStyle>
-                  <PropTypeSelect
-                    mode="multiple"
-                    placeholder="Loại BĐS"
-                    showSearch={false}
-                    classNames={{ popup: { root: "property-admin-proptype-dropdown" } }}
-                  />
+                  <PropTypeCascader isUnit={unitMode} onSwitchList={switchList} />
                 </Form.Item>
               </FloatingField>
             </div>
@@ -349,12 +359,14 @@ export const DesktopView = ({
           </div>
 
           <div className="property-filter-drawer-section">
-            <CountRangeFilter
-              form={form}
-              label="Số tầng"
-              nameFrm="FloorFrm"
-              nameTo="FloorTo"
-            />
+            {!unitMode && (
+              <CountRangeFilter
+                form={form}
+                label="Số tầng"
+                nameFrm="FloorFrm"
+                nameTo="FloorTo"
+              />
+            )}
             <CountRangeFilter
               form={form}
               label="Số phòng ngủ"
@@ -400,7 +412,7 @@ export const DesktopView = ({
               </FloatingField>
             </div>
 
-            <div className="property-drawer-form-item">
+            {!unitMode && <div className="property-drawer-form-item">
               <FloatingField label="Nội thất" required={mapMode}>
                 <Form.Item name="FurnitureIds" noStyle>
                   <FurnitureSelect
@@ -411,7 +423,7 @@ export const DesktopView = ({
                   />
                 </Form.Item>
               </FloatingField>
-            </div>
+            </div>}
 
             <div className="property-drawer-form-item">
               <FloatingField label="Nhận diện khách hàng" required>
@@ -457,7 +469,7 @@ export const DesktopView = ({
             </div>
           </div>
 
-          <div className="property-filter-drawer-section property-filter-drawer-checklist">
+          {!unitMode && <div className="property-filter-drawer-section property-filter-drawer-checklist">
             <AuctionCheckbox form={form} />
             <Form.Item
               name="IsMonopoly"
@@ -466,7 +478,7 @@ export const DesktopView = ({
             >
               <Checkbox>Độc quyền</Checkbox>
             </Form.Item>
-          </div>
+          </div>}
         </Flex>
       </LucideModal>
     </Flex>

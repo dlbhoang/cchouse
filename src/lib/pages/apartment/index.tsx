@@ -1,81 +1,88 @@
 "use client";
-import { Card, Col, Input, Row, Typography } from "antd";
-import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMemo } from "react";
 
-// import ParcelLandFilterResponsive from '@/lib/components/admin/parcelLand/filterDrawer';
+import ApartmentFilter from "@/lib/components/admin/apartment/filter";
 import { ApartmentTable } from "@/lib/components/admin/apartment/table";
-import BtnConfirm from "@/lib/components/shared/BtnConfirm";
-import { baseFilter } from "@/lib/core/configs/appConst";
 import { AppRoutes } from "@/lib/core/configs/appRoutes";
-import type { ISearchOptions } from "@/lib/interfaces/filter/ISearchOptions";
+import { objToQueryString } from "@/lib/core/utils/app-func";
+import type { AddressOpts } from "@/lib/interfaces/filter/ISearchOptions";
 import apartmentApi from "@/services/api/apartment/apartmentApi";
+import { apartmentStatuses } from "@/services/api/apartment/IApartment";
 
-import ApartmentDetail from "./detail";
+const addUrl = `${AppRoutes.apartment.url}/add`;
 
-const { Search } = Input;
 const ApartmentPage = () => {
-  const [selected, setSelected] = useState<number>();
-  const [searchOptions, setSearchOptions] = useState<ISearchOptions>({
-    ...baseFilter,
-  });
+  const router = useRouter();
+  const pathname = usePathname();
+  const query = useSearchParams();
 
-  const { data, isLoading, mutate } = apartmentApi.useGet(searchOptions);
+  const opts = useMemo<AddressOpts>(
+    () => ({
+      ...Object.fromEntries(query?.entries() ?? []),
+      pageIndex: Number(query?.get("pageIndex")) || 1,
+      pageSize: Number(query?.get("pageSize")) || 10,
+    }),
+    [query]
+  );
+  const { data, isLoading, error, mutate } = apartmentApi.useGet(opts);
 
-  useEffect(() => {
-    if ((data?.data?.length ?? 0) > 0) {
-      setSelected(data?.data[0].Id);
-    }
-  }, [data]);
+  const goTo = (next: Partial<AddressOpts>) =>
+    router.push(`${pathname}?${objToQueryString(next)}`);
+
+  const summary = [
+    opts.search && `từ khoá “${opts.search}”`,
+    (opts.ProvinceId || opts.DistrictId || opts.WardId || opts.StreetId) && "khu vực đã chọn",
+    apartmentStatuses.find((item) => item.value === Number(opts.ProjectStatus))?.label.toLowerCase(),
+    opts.ProjectType && "loại hình đã chọn",
+    opts.ProjectLaw && "pháp lý đã chọn",
+  ].filter(Boolean).join(", ");
 
   return (
-    <Row gutter={[12, 12]}>
-      <Col md={6}>
-        <Card title={AppRoutes.apartment.name.toUpperCase()}>
-          <Row justify="space-between" gutter={[12, 12]}>
-            <Col span={24}>
-              <Search
-                placeholder="Tìm tên chung cư / căn hộ"
-                onSearch={(val) => {
-                  setSearchOptions({ ...searchOptions, search: val });
-                }}
-              />
-            </Col>
+    <div className="property-page-content">
+      <ApartmentFilter
+        model={opts}
+        onSubmit={(values) => goTo({ ...values, pageSize: opts.pageSize })}
+      />
 
-            <Col span={24}>
-              <span>
-                TÌM ĐƯỢC{" "}
-                <Typography.Text strong>{data?.totalRow ?? 0}</Typography.Text>{" "}
-                KẾT QUẢ
-              </span>
-              <ApartmentTable
-                loading={isLoading}
-                data={data?.data ?? []}
-                defaultSelectRow={[selected ?? 0]}
-                onSelect={setSelected}
-              />
-            </Col>
-          </Row>
-        </Card>
-      </Col>
-      <Col md={18}>
-        <Card
-          title="THÔNG TIN CHI TIẾT"
-          extra={
-            <BtnConfirm
-              type="text"
-              btnText="Xoá"
-              danger
-              onOkClick={async () => {
-                if (selected) await apartmentApi.delete(selected);
-                mutate();
-              }}
-            />
-          }
-        >
-          {selected && <ApartmentDetail id={selected} />}
-        </Card>
-      </Col>
-    </Row>
+      <div className="property-page-header">
+        <div>
+          <div className="property-page-title-row">
+            <h1>{AppRoutes.apartment.name}</h1>
+            <Link href={addUrl} className="property-add-icon-button" aria-label="Thêm dự án" title="Thêm dự án">
+              <Plus size={16} />
+            </Link>
+          </div>
+          <p>
+            Hiện có <b>{data?.totalRow ?? 0}</b> dự án
+            {summary && <> được tìm kiếm theo: <span>{summary}</span></>}
+          </p>
+        </div>
+        <Link href={addUrl} className="property-add-button">
+          <Plus size={16} />
+          Thêm dự án
+        </Link>
+      </div>
+
+      <div>
+        <ApartmentTable
+          data={data?.data ?? []}
+          total={data?.totalRow ?? 0}
+          loading={isLoading}
+          error={Boolean(error)}
+          opts={opts}
+          onPageChange={(pageIndex, pageSize) => goTo({ ...opts, pageIndex, pageSize })}
+          onDelete={async (id) => {
+            await apartmentApi.delete(id);
+            // Xoá dòng cuối của trang thì lùi một trang, không để trang trống.
+            if (data?.data.length === 1 && opts.pageIndex > 1) goTo({ ...opts, pageIndex: opts.pageIndex - 1 });
+            else await mutate();
+          }}
+        />
+      </div>
+    </div>
   );
 };
 

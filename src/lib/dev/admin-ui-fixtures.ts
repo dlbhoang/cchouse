@@ -121,6 +121,42 @@ const properties = Array.from({ length: 68 }, (_, index) => {
   };
 });
 
+const projects = Array.from({ length: 68 }, (_, index) => {
+  const [Name, AddressNumber, StreetName, NewWardName, WardName, DistrictName, DisplayType, LawName, Investor, SellCount, RentCount] = ([
+    ["HaDo Centrosa Garden", "200", "Đường 3/2", "Phường Hòa Hưng", "Phường 12", "Quận 10", "Chung cư / Căn hộ", "Sổ hồng", "Sở Xây dựng TP.HCM", 12, 15],
+    ["LANDMARK 1 VINHOMES CENTRAL PARK", "208", "Nguyễn Hữu Cảnh", "Phường Thạnh Mỹ Tây", "Phường 22", "Quận Bình Thạnh", "Chung cư / Căn hộ", "Sổ hồng", "Vingroup", 12, 5],
+    ["Chung cư Tây Thạnh", "402 Lô E", "Đường C4", "Phường Tây Thạnh", "Phường Tây Thạnh", "Quận Tân Phú", "Chung cư / Căn hộ", "Sổ hồng", "Công ty CPĐT Tây Thạnh", 0, 0],
+    ["KINGSTON RESIDENCE PHÚ NHUẬN", "223", "Hoàng Văn Thụ", "Phường Đức Nhuận", "Phường 8", "Quận Phú Nhuận", "Khu phức hợp", "Sổ hồng", "Novaland", 4, 2],
+    ["CAO ỐC PHÚ HOÀNG ANH", "Phân khu số 9", "Nguyễn Hữu Thọ", undefined, "Xã Phước Kiển", "Huyện Nhà Bè", "Chung cư / Căn hộ", "", "", 2, 0],
+  ] as const)[index % 5];
+  return {
+    Id: index + 1, Name, AddressNumber, StreetName, NewWardName, WardName, DistrictName, ProvinceName: "Hồ Chí Minh",
+    NewProvinceName: NewWardName && "Hồ Chí Minh", ProvinceId: 1, DistrictId: 1, WardId: 101, StreetId: 1, Types: [3], DisplayTypes: [DisplayType],
+    LawName, Investor, SellCount, RentCount, Law: LawName ? 1 : null, Status: (index % 2) + 1, Location: 2, IsOneWay: index % 2 === 1, Area: 26339,
+    Description: "Dự án mẫu nằm gần trung tâm.\n\nPhía Đông: tiếp giáp sông.\nPhía Tây: giáp trục đường chính.", Dimension: "4 block, mỗi block 20 tầng",
+    Utilities: [1], DisplayUtilities: ["Sân vườn", "Bãi đậu xe"], DisplayAddress: `${AddressNumber} ${StreetName}, ${WardName}, ${DistrictName}, Hồ Chí Minh`,
+    InvestorContacts: index % 5 === 1 ? ["Anh Duy - 0900000001", "Anh Duy - 0900000002", "Chị Minh - 0900000003"] : Investor ? [Investor] : [],
+    CreatedBy: "Nhân viên mẫu", CreatedDate: date, ...(index % 5 === 1 ? { Lat: 10.794512, Lng: 106.721934, PlaceId: "osm:pin" } : {}),
+    Images: ["photo-1.png", "photo-2.png", "photo-3.png"].map((file) => `/images/feed-detail/samples/${file}`), LawImages: [], Video: "/images/feed-detail/samples/video.mp4",
+  };
+});
+
+const units = Array.from({ length: 68 }, (_, index) => {
+  const [Code, DisplayPrice, Block, FloorNumber, Area, Bedroom, Bathroom, DirectionName, TypeName] = ([
+    ["I4-30.05", "12 Tỷ", "IRIS4-I4", "30", 78.2, 2, 2, "Tây Nam", "Tiêu dùng"],
+    ["K03-11", "4.25 Tỷ", "1", "3", 40, undefined, undefined, "Nam", "Đầu tư"],
+    ["20.04", "14 Tỷ", "IRIS 3-I3", "20", 99.6, 2, 3, "Tây Nam", "Môi giới"],
+    ["606", "5.5 Tỷ", "1", "7", 41.64, undefined, undefined, "", "Đại diện"],
+    ["20.1", "9.5 Tỷ", "A", "20", 129.2, 4, 4, "Tây Nam", "Ngân hàng"],
+  ] as const)[index % 5];
+  return {
+    Id: index + 1, Code, Block, FloorNumber, Area, Bedroom, Bathroom, DirectionName, TransType: 1, Status: 1, StatusName: "Đang bán",
+    ApartmentUnitType: (index % 3) + 1, ApartmentUnitTypeName: ["Chung cư / Căn hộ", "Duplex", "Penthouse"][index % 3], Note: index % 2 ? "" : "Ghi chú mẫu", UserAdminId: 1,
+    MainImage: { Path: "/images/feed-detail/samples/photo-1.png" }, Apartment: projects[index % 5], CreatedBy: "Nhân viên mẫu", CreatedDate: date,
+    Contact: { Name: "Khách hàng mẫu", Phone: ["0900000000"], DisplayPrice, Price: parseFloat(DisplayPrice), PaymentMethod: 1, TypeName, IsHidePhone: false, NoBroker: index % 5 === 4 },
+  };
+});
+
 const newsTypes = ["Phong thủy", "Thiết kế - Nội thất", "Bất động sản", "Tài chính", "Pháp lý nhà đất"]
   .map((Name, index) => ({ Id: index + 1, Name, NewsCount: [11, 215, 21, 3, 0][index] }));
 const news = Array.from({ length: 68 }, (_, index) => ({
@@ -1050,7 +1086,7 @@ export function getAdminUiFixture(path: string, query: URLSearchParams): unknown
     return list(enumList.StatusBase.map(status => ({ Id: status.Value, Count: empty ? 0 : rows.filter(row => row.Status === status.Value).length })));
   }
   if (/^feedadmin\/\d+$/.test(route)) return { data: feeds.find((row) => row.Id === Number(route.split("/")[1])) ?? feeds[0] };
-  if (route === "proptype") return list(["Nhà phố", "Biệt thự", "Chung cư", "Nhà hàng", "Tòa nhà", "Khách sạn", "Đất dự án"].map((Name, index) => ({ Id: index + 1, Name, IsActive: true })));
+  if (route === "proptype") return list(["Nhà phố", "Biệt thự", "Chung cư", "Nhà hàng", "Tòa nhà", "Khách sạn", "Đất dự án", "Đất trống", "Kho xưởng", "Bệnh viện", "Trường học"].map((Name, index) => ({ Id: index + 1, Name, IsActive: true })));
   if (route === "sim") return list([{ Id: 1, Phone: "0900000000", Name: "Số điện thoại mẫu", Status: 1 }]);
   if (route === "utils/config") return { data: { DateForCountOldProp: 90, RuleUrl: "" } };
   if (route === "me/countunreadnoti") return { data: empty ? 0 : 1 };
@@ -1094,6 +1130,29 @@ export function getAdminUiFixture(path: string, query: URLSearchParams): unknown
     return { data: { IsAllowed: Boolean(property), Prop: property && { Id: property.Id, TransType: property.TransType } } };
   }
   if (/^property\/\d+$/.test(route)) return { data: properties.find((p) => p.Id === Number(route.split("/")[1])) ?? properties[0] };
+  if (route === "apartmentunit") {
+    const types = query.get("UnitTypeIds")?.split(",").filter(Boolean);
+    return page(types?.length ? units.filter((row) => types.includes(String(row.ApartmentUnitType))) : units);
+  }
+  if (/^apartmentunit\/\d+$/.test(route)) return { data: units[Number(route.split("/")[1]) - 1] };
+  if (route === "holidayschedule") return list(empty ? [] : [
+    { Id: 1, Name: "Lễ Quốc khánh 2/9", StartDate: "2026-09-01T00:00:00", EndDate: "2026-09-02T00:00:00", HolidayType: "Nghỉ lễ", IsActive: true },
+    { Id: 2, Name: "Tết Dương lịch", StartDate: "2027-01-01T00:00:00", EndDate: null, HolidayType: "Nghỉ Tết", IsActive: true },
+    { Id: 3, Name: "Tết Nguyên đán", StartDate: "2027-02-05T00:00:00", EndDate: "2027-02-11T00:00:00", HolidayType: "Nghỉ Tết", IsActive: false },
+  ].map((row) => ({
+    ...row, ReminderContent: "Bàn giao hồ sơ đang xử lý.\nYêu cầu gửi trong kỳ nghỉ sẽ được xử lý từ ngày đi làm lại.", ReminderDays: [30, 15, 7, 1],
+    ResponsibleUserId: staff[0].Id, ResponsibleUserName: staff[0].Name, DocumentId: null, IsHandled: false, Note: "", SentReminderCount: 0,
+  })));
+  if (route === "holidayschedule/notice") return { data: empty ? null : {
+    Id: 1, Name: "Lễ Quốc khánh 2/9", StartDate: "2026-09-01T00:00:00", EndDate: "2026-09-02T00:00:00",
+    Content: "Hoàn tất và bàn giao hồ sơ, công việc đang xử lý trước 17:00 ngày 31/08/2026.\nLịch trực: Phòng CSKH trực hotline 08:00 - 17:00 trong thời gian nghỉ.\nYêu cầu gửi trong thời gian nghỉ sẽ được xử lý từ ngày đi làm lại.",
+    ContactName: "Người liên hệ mẫu", ContactPhone: "0900000000",
+  } };
+  if (route === "apartment") {
+    const search = (query.get("search") ?? "").toLowerCase();
+    return page(projects.filter((row) => row.Name.toLowerCase().includes(search) && (!query.get("ProjectStatus") || row.Status === Number(query.get("ProjectStatus")))));
+  }
+  if (/^apartment\/\d+$/.test(route)) return { data: projects[Number(route.split("/")[1]) - 1] };
   if (route === "news") {
     const selected = query.get("NewsTypeIds")?.split(",").filter(Boolean);
     return page(selected?.length ? news.filter((row) => selected.includes(String(row.NewsTypeId))) : news, 68);

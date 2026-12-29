@@ -31,8 +31,8 @@ interface IListData<T> {
   showPagination?: boolean;
   scrollY?: number | string;
   scrollX?: number | string;
-  /** Điện thoại: hiện mỗi dòng thành thẻ thay vì bảng cuộn ngang. */
-  mobileCards?: boolean;
+  /** Điện thoại: hiện mỗi dòng thành thẻ thay vì bảng cuộn ngang. Truyền số để đổi bề rộng bắt đầu dùng bảng (mặc định 768). */
+  mobileCards?: boolean | number;
 }
 
 function TableBase<T>({
@@ -55,7 +55,7 @@ function TableBase<T>({
   ...props
 }: IListData<T>) {
   const router = useRouter();
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile(typeof mobileCards === "number" ? mobileCards : undefined);
   const pathname = usePathname();
   const [timedOut, setTimedOut] = useState(false);
 

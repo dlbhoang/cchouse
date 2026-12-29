@@ -11,9 +11,11 @@ type Props = {
   model: IPropAdminOpts;
   onSubmit: (values: IPropAdminOpts) => void;
   mapMode?: boolean;
+  /** Danh sách căn hộ: đổi "Loại BĐS" thành "Loại chung cư", ẩn các ô API căn hộ không có. */
+  unitMode?: boolean;
 };
 
-const PropertyFilter = ({ model, onSubmit, mapMode = false }: Props) => {
+const PropertyFilter = ({ model, onSubmit, mapMode = false, unitMode = false }: Props) => {
   const { smallScreen } = useAdminContext();
   const { form, handleRefresh } = usePropertyFilter(model, onSubmit, mapMode);
 
@@ -35,13 +37,14 @@ const PropertyFilter = ({ model, onSubmit, mapMode = false }: Props) => {
       }}
     >
       {smallScreen ? (
-        <MobileView form={form} model={model} handleRefresh={handleRefresh} mapMode={mapMode} />
+        <MobileView form={form} model={model} handleRefresh={handleRefresh} mapMode={mapMode} unitMode={unitMode} />
       ) : (
         <DesktopView
           form={form}
           model={model}
           handleRefresh={handleRefresh}
           mapMode={mapMode}
+          unitMode={unitMode}
         />
       )}
     </Form>

@@ -1,0 +1,40 @@
+/* Khung riêng: .property-editor ép nhãn nằm trên ô, khác bản vẽ dự án. */
+.project-page {
+  --editor-brand: var(--admin-brand, #0688f0);
+  width: 100%;
+  color: #0a0a0a;
+  font-family: Inter, var(--default-font-family, system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.project-page > nav {
+  color: #737373;
+}
+
+.project-page > nav span {
+  padding: 0 8px;
+}
+
+.project-page > nav b {
+  color: #0a0a0a;
+  font-weight: 400;
+}
+
+.project-page > h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 14px;
+  color: #131142;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+/* Chừa chỗ cho nút chat nổi ở góc phải dưới, để cuộn hết trang không che nút lưu. */
+@media (min-width: 768px) {
+  .project-page {
+    padding-bottom: 56px;
+  }
+}

@@ -3,7 +3,7 @@ import { useAdminContext } from "@/lib/stored";
 import { SelectProps } from "antd";
 import SelectBase from "./base/SelectBase";
 
-export const ApartmentUnitTypeSelect = ({ ...props }: SelectProps) => {
+export const ApartmentUnitTypeSelect = (props: SelectProps) => {
   const { enumList } = useAdminContext();
   return (
     <SelectBase

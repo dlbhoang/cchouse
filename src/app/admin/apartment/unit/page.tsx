@@ -12,7 +12,7 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const sParams = await searchParams;
-  const transType = Number(sParams.TransType) ?? ETransType.sell;
+  const transType = Number(sParams.TransType) || ETransType.sell;
   const title =
     transType === ETransType.sell
       ? `${AppRoutes.apartmentUnit.name} bán`
@@ -21,12 +21,11 @@ export async function generateMetadata({
   return { title };
 }
 
-export default async function Page({ searchParams }: Props) {
-  const sParams = await searchParams;
+export default function Page() {
   return (
     <>
-      <FloatBtn href={`${AppRoutes.apartmentUnit.url}/add`} />
-      <ApartmentUnitPage searchParams={sParams} />
+      <FloatBtn showAddButton={false} />
+      <ApartmentUnitPage />
     </>
   );
 }
