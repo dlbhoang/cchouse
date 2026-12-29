@@ -41,15 +41,6 @@ type ReminderFormValues = Omit<
   RemindTime?: Dayjs;
 };
 
-const leadTimeOptions = [
-  { value: 0, label: 'Đúng ngày diễn ra' },
-  { value: 1, label: '1 ngày trước' },
-  { value: 2, label: '2 ngày trước' },
-  { value: 3, label: '3 ngày trước' },
-  { value: 7, label: '1 tuần trước' },
-  { value: 14, label: '2 tuần trước' },
-  { value: 21, label: '3 tuần trước' },
-];
 const repeatOptions = [
   { value: 'None', label: 'Không lặp' },
   { value: 'Weekly', label: 'Mỗi tuần' },
@@ -102,12 +93,7 @@ export default function AdminRemindersPage() {
     // Chọn nhanh là nhắc đúng giờ đó; để mốc "1 ngày trước" thì vừa lưu đã báo.
     form.setFieldValue('ReminderDaysBefore', [0]);
   };
-  const pickOtherTime = () => {
-    setQuickTime(OTHER_TIME);
-    if (!editingId && leadDays.length === 1 && leadDays[0] === 0) {
-      form.setFieldValue('ReminderDaysBefore', [14, 1, 0]);
-    }
-  };
+  const pickOtherTime = () => setQuickTime(OTHER_TIME);
   const [customAmount, setCustomAmount] = useState<number | null>(null);
   const [customUnit, setCustomUnit] = useState<1 | 7>(1);
   const addCustomLead = () => {
@@ -166,7 +152,8 @@ export default function AdminRemindersPage() {
       RepeatType: record.RepeatType ?? (record.IsYearly ? 'Yearly' : 'None'),
       IsBirthday: record.IsBirthday,
       OnlyMe: record.OnlyMe ?? false,
-      ReminderDaysBefore: record.ReminderDaysBefore ?? [],
+      // Luôn nhắc đúng ngày giờ đã chọn; các mốc khác là nhắc thêm trước đó.
+      ReminderDaysBefore: [...new Set([...(record.ReminderDaysBefore ?? []), 0])],
       IsActive: record.IsActive,
       RemindTime: toTime(record.RemindTime ?? '08:00'),
     });
@@ -564,25 +551,13 @@ export default function AdminRemindersPage() {
           <Form.Item label="Lặp lại" name="RepeatType">
             <Select options={repeatOptions} disabled={birthday} />
           </Form.Item>
-          <Form.Item
-            label="Gửi nhắc trong ứng dụng trước"
-            name="ReminderDaysBefore"
-            rules={[{ type: 'array' }]}
-          >
-            <Select
-              mode="multiple"
-              options={leadTimeOptions}
-              labelRender={({ value }) => leadLabel(Number(value))}
-              tagRender={({ value, closable, onClose }) => (
-                <Tag closable={closable} onClose={onClose}>
-                  {leadLabel(Number(value))}
-                </Tag>
-              )}
-              maxCount={10}
-              placeholder="Không gửi nhắc"
-            />
+          <Form.Item name="ReminderDaysBefore" hidden>
+            <Select mode="multiple" />
           </Form.Item>
-          <Form.Item label="Tùy chỉnh mốc nhắc">
+          <Form.Item
+            label="Tùy chỉnh mốc nhắc"
+            extra="Luôn nhắc đúng ngày giờ đã chọn. Thêm mốc ở đây nếu muốn nhắc trước."
+          >
             <Space.Compact block>
               <InputNumber
                 min={1}
@@ -607,6 +582,26 @@ export default function AdminRemindersPage() {
                 Thêm
               </Button>
             </Space.Compact>
+            {leadDays.some((days) => days > 0) && (
+              <Space size={[0, 4]} wrap className="mt-2">
+                {leadDays
+                  .filter((days) => days > 0)
+                  .map((days) => (
+                    <Tag
+                      key={days}
+                      closable
+                      onClose={() =>
+                        form.setFieldValue(
+                          'ReminderDaysBefore',
+                          leadDays.filter((x) => x !== days)
+                        )
+                      }
+                    >
+                      {leadLabel(days)}
+                    </Tag>
+                  ))}
+              </Space>
+            )}
           </Form.Item>
           <Form.Item name="IsActive" valuePropName="checked">
             <Switch checkedChildren="Bật" unCheckedChildren="Tắt" />

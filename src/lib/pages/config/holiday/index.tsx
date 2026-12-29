@@ -13,13 +13,20 @@ import holidayApi, { type IHoliday, type IHolidayRequest } from "@/services/api/
 const typeOptions = ["Nghỉ lễ", "Nghỉ Tết", "Nghỉ khác"].map((value) => ({ value, label: value }));
 const reminderOptions = [30, 15, 7, 3, 1].map((value) => ({ value, label: `${value} ngày` }));
 
-type FormValues = Omit<IHolidayRequest, "StartDate" | "EndDate"> & { Range: [Dayjs, Dayjs] };
+type FormValues = Omit<IHolidayRequest, "StartDate" | "EndDate" | "ReminderDays"> & { Range: [Dayjs, Dayjs]; ReminderDay: number };
 
 const newHoliday: Partial<FormValues> = {
   HolidayType: "Nghỉ lễ",
-  ReminderDays: [30, 15, 7, 1],
+  ReminderDay: 15,
   IsActive: true,
   IsHandled: false,
+};
+
+// API hiện popup cho toàn bộ nhân viên từ 7 ngày trước kỳ nghỉ đến hết kỳ nghỉ.
+const popupHint = (range?: [Dayjs, Dayjs] | null) => {
+  if (!range?.[0] || !range[1]) return "Toàn bộ nhân viên thấy popup từ 7 ngày trước ngày nghỉ đầu tiên.";
+  if (range[1].isBefore(dayjs(), "day")) return "Kỳ nghỉ này đã qua nên popup sẽ không hiện. Vui lòng kiểm tra lại ngày.";
+  return `Toàn bộ nhân viên thấy popup từ ${range[0].subtract(7, "day").format("DD/MM/YYYY")} đến hết ${range[1].format("DD/MM/YYYY")}.`;
 };
 
 const lastDay = (row: IHoliday) => dayjs(row.EndDate ?? row.StartDate);
@@ -33,11 +40,12 @@ const HolidayPage = () => {
 
   const reload = () => Promise.all([mutate(), mutateKey(holidayApi.mutateNoticeKey)]);
 
-  const onSave = async ({ Range: [start, end], ...values }: FormValues) => {
+  const onSave = async ({ Range: [start, end], ReminderDay, ...values }: FormValues) => {
     setBusy(true);
     try {
       await holidayApi.save(editing?.Id, {
         ...values,
+        ReminderDays: [ReminderDay],
         StartDate: start.format("YYYY-MM-DD"),
         EndDate: end.format("YYYY-MM-DD"),
         DocumentId: editing?.DocumentId, // màn này không sửa văn bản liên kết, gửi lại để khỏi mất
@@ -141,7 +149,7 @@ const HolidayPage = () => {
             editing
               ? {
                   Name: editing.Name, HolidayType: editing.HolidayType, Range: [dayjs(editing.StartDate), lastDay(editing)],
-                  ReminderContent: editing.ReminderContent, ReminderDays: editing.ReminderDays, ResponsibleUserId: editing.ResponsibleUserId,
+                  ReminderContent: editing.ReminderContent, ReminderDay: editing.ReminderDays[0], ResponsibleUserId: editing.ResponsibleUserId,
                   IsActive: editing.IsActive, IsHandled: editing.IsHandled, Note: editing.Note,
                 }
               : newHoliday
@@ -151,8 +159,12 @@ const HolidayPage = () => {
             <Input maxLength={250} placeholder="Lễ Quốc khánh 2/9" />
           </Form.Item>
           <div className="grid gap-x-4 sm:grid-cols-2">
-            <Form.Item name="Range" label="Nghỉ từ ngày - đến ngày" rules={[{ required: true, message: "Vui lòng chọn ngày nghỉ" }]}>
-              <DatePicker.RangePicker className="w-full" format="DD/MM/YYYY" placeholder={["Ngày đầu", "Ngày cuối"]} />
+            <Form.Item noStyle shouldUpdate={(prev, next) => prev.Range !== next.Range}>
+              {({ getFieldValue }) => (
+                <Form.Item name="Range" label="Nghỉ từ ngày - đến ngày" extra={popupHint(getFieldValue("Range"))} rules={[{ required: true, message: "Vui lòng chọn ngày nghỉ" }]}>
+                  <DatePicker.RangePicker className="w-full" format="DD/MM/YYYY" placeholder={["Ngày đầu", "Ngày cuối"]} />
+                </Form.Item>
+              )}
             </Form.Item>
             <Form.Item name="HolidayType" label="Loại" rules={[{ required: true, message: "Vui lòng chọn loại" }]}>
               <Select options={typeOptions} />
@@ -175,8 +187,8 @@ const HolidayPage = () => {
             >
               <UserAdminSelect showSearch />
             </Form.Item>
-            <Form.Item name="ReminderDays" label="Nhắc người phụ trách trước" rules={[{ required: true, message: "Vui lòng chọn mốc nhắc" }]}>
-              <Select mode="multiple" options={reminderOptions} />
+            <Form.Item name="ReminderDay" label="Nhắc người phụ trách trước" rules={[{ required: true, message: "Vui lòng chọn mốc nhắc" }]}>
+              <Select options={reminderOptions} />
             </Form.Item>
           </div>
           <Form.Item name="Note" label="Ghi chú nội bộ" extra="Không hiện trên popup.">
@@ -189,7 +201,7 @@ const HolidayPage = () => {
             name="IsActive"
             label="Áp dụng"
             valuePropName="checked"
-            extra="Popup hiện từ 7 ngày trước kỳ nghỉ. Tắt thì không hiện popup và không tính là ngày nghỉ khi xác minh nguồn."
+            extra="Tắt thì không hiện popup và không tính là ngày nghỉ khi xác minh nguồn."
           >
             <Switch />
           </Form.Item>
