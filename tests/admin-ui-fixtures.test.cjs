@@ -33,6 +33,13 @@ test('apartment unit list filters by the parameter the API reads', () => {
   assert.ok(duplex.length > 0 && duplex.every(row => row.ApartmentUnitType === 2));
 });
 
+test('holiday fixtures cover a one-day holiday and an inactive one', () => {
+  const rows = get('HolidaySchedule').data;
+  assert.ok(rows.some(row => row.EndDate === null));
+  assert.ok(rows.some(row => !row.IsActive));
+  assert.ok(rows.every(row => row.ReminderDays.length > 0));
+});
+
 test('fixtures require development and an explicit server opt-in', () => {
   assert.equal(adminUiQaEnabled({ NODE_ENV: 'production', ADMIN_UI_QA: '1' }), false);
   assert.equal(adminUiQaEnabled({ NODE_ENV: 'development' }), false);

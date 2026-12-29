@@ -255,6 +255,11 @@ export const navigationData: NavigationItem[] = [
         url: AppRoutes.notifications.url,
         description: 'Quản lý thông báo hệ thống',
       },
+      {
+        title: AppRoutes.holiday.name,
+        url: AppRoutes.holiday.url,
+        description: 'Nhập lịch nghỉ lễ và nội dung thông báo cho nhân viên',
+      },
     ],
   },
   {

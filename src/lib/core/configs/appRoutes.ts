@@ -99,6 +99,7 @@ export const AppRoutes = {
   },
   branch: { url: `${admin}/config/branch`, name: 'Chi nhánh' },
   notifications: { url: `${admin}/config/notifications`, name: 'Thông báo' },
+  holiday: { url: `${admin}/config/holiday`, name: 'Lịch nghỉ lễ' },
   document: { url: `${admin}/config/document`, name: 'Văn bản' },
   propType: { url: `${admin}/config/propType`, name: 'Loại bất động sản' },
   structure: { url: `${admin}/config/structure`, name: 'Kết cấu' },

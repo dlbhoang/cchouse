@@ -1135,6 +1135,14 @@ export function getAdminUiFixture(path: string, query: URLSearchParams): unknown
     return page(types?.length ? units.filter((row) => types.includes(String(row.ApartmentUnitType))) : units);
   }
   if (/^apartmentunit\/\d+$/.test(route)) return { data: units[Number(route.split("/")[1]) - 1] };
+  if (route === "holidayschedule") return list(empty ? [] : [
+    { Id: 1, Name: "Lễ Quốc khánh 2/9", StartDate: "2026-09-01T00:00:00", EndDate: "2026-09-02T00:00:00", HolidayType: "Nghỉ lễ", IsActive: true },
+    { Id: 2, Name: "Tết Dương lịch", StartDate: "2027-01-01T00:00:00", EndDate: null, HolidayType: "Nghỉ Tết", IsActive: true },
+    { Id: 3, Name: "Tết Nguyên đán", StartDate: "2027-02-05T00:00:00", EndDate: "2027-02-11T00:00:00", HolidayType: "Nghỉ Tết", IsActive: false },
+  ].map((row) => ({
+    ...row, ReminderContent: "Bàn giao hồ sơ đang xử lý.\nYêu cầu gửi trong kỳ nghỉ sẽ được xử lý từ ngày đi làm lại.", ReminderDays: [30, 15, 7, 1],
+    ResponsibleUserId: staff[0].Id, ResponsibleUserName: staff[0].Name, DocumentId: null, IsHandled: false, Note: "", SentReminderCount: 0,
+  })));
   if (route === "holidayschedule/notice") return { data: empty ? null : {
     Id: 1, Name: "Lễ Quốc khánh 2/9", StartDate: "2026-09-01T00:00:00", EndDate: "2026-09-02T00:00:00",
     Content: "Hoàn tất và bàn giao hồ sơ, công việc đang xử lý trước 17:00 ngày 31/08/2026.\nLịch trực: Phòng CSKH trực hotline 08:00 - 17:00 trong thời gian nghỉ.\nYêu cầu gửi trong thời gian nghỉ sẽ được xử lý từ ngày đi làm lại.",
